@@ -4,6 +4,9 @@ name: iOS Unsigned IPA
 # Built from MIT source without EXPO_PUBLIC_REVENUECAT_IOS_KEY so self-hosted mode works out of the box.
 
 on:
+  push:
+    tags:
+      - "ios-v*"
   workflow_dispatch:
 
 concurrency:
