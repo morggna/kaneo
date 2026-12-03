@@ -4714,7 +4714,19 @@
 				"message": "Dự án chứa bảng và công việc của bạn."
 			},
 			"hideArchived": "Ẩn dự án đã lưu trữ",
-			"showArchived": "Hiện dự án đã lưu trữ"
+			"showArchived": "Hiện dự án đã lưu trữ",
+			"emptyDay": "No tasks due on this day.",
+			"emptyDayTruncated": "No matching tasks in the first {{shown}} of {{total}} open tasks.",
+			"emptyToday": "All clear for today.",
+			"newTask": "New task",
+			"overdueBanner": "{{count}} overdue — needs attention",
+			"overdueSection": "Overdue ({{count}})",
+			"todaySection": "Today ({{count}})",
+			"week": {
+				"backToToday": "Today",
+				"nextWeek": "Next week",
+				"prevWeek": "Previous week"
+			}
 		},
 		"inbox": {
 			"title": "Hộp thư đến",
@@ -5126,6 +5138,12 @@
 		},
 		"permissions": {
 			"photos": "Kaneo dùng ảnh của bạn để đính kèm hình ảnh vào công việc và bình luận, cũng như làm ảnh hồ sơ."
+		},
+		"quickComplete": {
+			"action": "Complete {{title}}",
+			"done": "Task completed",
+			"recurringDone": "Completed — next recurring task created",
+			"undo": "Undo"
 		}
 	}
 }

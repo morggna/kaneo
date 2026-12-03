@@ -59,10 +59,12 @@ function friendly(e: unknown): string {
   return text;
 }
 
+const DEFAULT_SELF_HOSTED_ADDRESS = "todo.nouo.net";
+
 export default function SignInScreen() {
   const prefs = usePrefs();
   const [mode, setMode] = useState<"cloud" | "self">(
-    prefs.lastServerUrl && prefs.lastServerUrl !== CLOUD_URL ? "self" : "cloud",
+    prefs.lastServerUrl === CLOUD_URL ? "cloud" : "self",
   );
   const [serverUrl, setServerUrl] = useState<string | null>(
     mode === "cloud" ? CLOUD_URL : null,
@@ -294,7 +296,11 @@ function StartStep(props: {
   const { t } = useTranslation(["mobile"]);
   const prefs = usePrefs();
   const { mode, serverUrl, config } = props;
-  const [address, setAddress] = useState("");
+  const [address, setAddress] = useState(() => {
+    const last = prefs.lastServerUrl;
+    if (last && last !== CLOUD_URL) return last.replace(/^https:\/\//, "");
+    return DEFAULT_SELF_HOSTED_ADDRESS;
+  });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);

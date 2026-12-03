@@ -4497,7 +4497,19 @@
 			"showArchived": "显示已归档项目",
 			"switchWorkspace": "切换工作区",
 			"upNext": "接下来",
-			"viewAll": "查看全部"
+			"viewAll": "查看全部",
+			"newTask": "新建任务",
+			"todaySection": "今天 ({{count}})",
+			"overdueSection": "已逾期 ({{count}})",
+			"overdueBanner": "{{count}} 个任务已逾期",
+			"emptyToday": "今天暂无到期任务，轻松一下。",
+			"emptyDay": "这一天没有到期任务。",
+			"emptyDayTruncated": "前 {{shown}} / {{total}} 个未完成任务中无匹配项。",
+			"week": {
+				"backToToday": "回到今天",
+				"prevWeek": "上一周",
+				"nextWeek": "下一周"
+			}
 		},
 		"inbox": {
 			"allCaughtUpToast": "已全部查看",
@@ -5126,6 +5138,12 @@
 		},
 		"permissions": {
 			"photos": "Kaneo 使用你的照片为任务和评论添加图片，以及设置你的头像。"
+		},
+		"quickComplete": {
+			"action": "完成 {{title}}",
+			"done": "已完成任务",
+			"recurringDone": "已完成重复任务",
+			"undo": "撤销"
 		}
 	}
 }

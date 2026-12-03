@@ -4497,7 +4497,19 @@
 			"showArchived": "アーカイブ済みプロジェクトを表示",
 			"switchWorkspace": "ワークスペースを切り替え",
 			"upNext": "次の予定",
-			"viewAll": "すべて表示"
+			"viewAll": "すべて表示",
+			"emptyDay": "No tasks due on this day.",
+			"emptyDayTruncated": "No matching tasks in the first {{shown}} of {{total}} open tasks.",
+			"emptyToday": "All clear for today.",
+			"newTask": "New task",
+			"overdueBanner": "{{count}} overdue — needs attention",
+			"overdueSection": "Overdue ({{count}})",
+			"todaySection": "Today ({{count}})",
+			"week": {
+				"backToToday": "Today",
+				"nextWeek": "Next week",
+				"prevWeek": "Previous week"
+			}
 		},
 		"inbox": {
 			"allCaughtUpToast": "すべて確認しました",
@@ -5126,6 +5138,12 @@
 		},
 		"permissions": {
 			"photos": "Kaneo は、タスクやコメントへの画像の添付と、プロフィール写真のために写真を使用します。"
+		},
+		"quickComplete": {
+			"action": "Complete {{title}}",
+			"done": "Task completed",
+			"recurringDone": "Completed — next recurring task created",
+			"undo": "Undo"
 		}
 	}
 }

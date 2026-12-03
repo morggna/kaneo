@@ -4882,7 +4882,19 @@
 				"message": "Los proyectos reúnen tus tableros y tareas."
 			},
 			"hideArchived": "Ocultar proyectos archivados",
-			"showArchived": "Mostrar proyectos archivados"
+			"showArchived": "Mostrar proyectos archivados",
+			"emptyDay": "No tasks due on this day.",
+			"emptyDayTruncated": "No matching tasks in the first {{shown}} of {{total}} open tasks.",
+			"emptyToday": "All clear for today.",
+			"newTask": "New task",
+			"overdueBanner": "{{count}} overdue — needs attention",
+			"overdueSection": "Overdue ({{count}})",
+			"todaySection": "Today ({{count}})",
+			"week": {
+				"backToToday": "Today",
+				"nextWeek": "Next week",
+				"prevWeek": "Previous week"
+			}
 		},
 		"inbox": {
 			"title": "Notificaciones",
@@ -5316,6 +5328,12 @@
 		},
 		"permissions": {
 			"photos": "Kaneo usa tus fotos para adjuntar imágenes a tareas y comentarios, y para tu foto de perfil."
+		},
+		"quickComplete": {
+			"action": "Complete {{title}}",
+			"done": "Task completed",
+			"recurringDone": "Completed — next recurring task created",
+			"undo": "Undo"
 		}
 	}
 }

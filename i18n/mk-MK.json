@@ -4798,7 +4798,19 @@
 				"message": "Проектите ги содржат твоите табли и задачи."
 			},
 			"hideArchived": "Скриј архивирани проекти",
-			"showArchived": "Прикажи архивирани проекти"
+			"showArchived": "Прикажи архивирани проекти",
+			"emptyDay": "No tasks due on this day.",
+			"emptyDayTruncated": "No matching tasks in the first {{shown}} of {{total}} open tasks.",
+			"emptyToday": "All clear for today.",
+			"newTask": "New task",
+			"overdueBanner": "{{count}} overdue — needs attention",
+			"overdueSection": "Overdue ({{count}})",
+			"todaySection": "Today ({{count}})",
+			"week": {
+				"backToToday": "Today",
+				"nextWeek": "Next week",
+				"prevWeek": "Previous week"
+			}
 		},
 		"inbox": {
 			"title": "Сандаче",
@@ -5221,6 +5233,12 @@
 		},
 		"permissions": {
 			"photos": "Kaneo ги користи вашите фотографии за прикачување слики на задачи и коментари и за вашата профилна фотографија."
+		},
+		"quickComplete": {
+			"action": "Complete {{title}}",
+			"done": "Task completed",
+			"recurringDone": "Completed — next recurring task created",
+			"undo": "Undo"
 		}
 	}
 }

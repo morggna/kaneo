@@ -4581,7 +4581,19 @@
 			"showArchived": "Arxivləşdirilən layihələri göstər",
 			"switchWorkspace": "İş sahəsini dəyiş",
 			"upNext": "Növbəti",
-			"viewAll": "Hamısına bax"
+			"viewAll": "Hamısına bax",
+			"emptyDay": "No tasks due on this day.",
+			"emptyDayTruncated": "No matching tasks in the first {{shown}} of {{total}} open tasks.",
+			"emptyToday": "All clear for today.",
+			"newTask": "New task",
+			"overdueBanner": "{{count}} overdue — needs attention",
+			"overdueSection": "Overdue ({{count}})",
+			"todaySection": "Today ({{count}})",
+			"week": {
+				"backToToday": "Today",
+				"nextWeek": "Next week",
+				"prevWeek": "Previous week"
+			}
 		},
 		"inbox": {
 			"allCaughtUpToast": "Hər şeyə baxmısınız",
@@ -5221,6 +5233,12 @@
 		},
 		"permissions": {
 			"photos": "Kaneo şəkillərinizdən tapşırıqlara və şərhlərə şəkil əlavə etmək, həmçinin profil şəkliniz üçün istifadə edir."
+		},
+		"quickComplete": {
+			"action": "Complete {{title}}",
+			"done": "Task completed",
+			"recurringDone": "Completed — next recurring task created",
+			"undo": "Undo"
 		}
 	}
 }

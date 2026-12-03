@@ -4798,7 +4798,19 @@
 				"message": "प्रोजेक्ट में आपके बोर्ड और कार्य रहते हैं।"
 			},
 			"hideArchived": "संग्रहित प्रोजेक्ट छिपाएँ",
-			"showArchived": "संग्रहित प्रोजेक्ट दिखाएँ"
+			"showArchived": "संग्रहित प्रोजेक्ट दिखाएँ",
+			"emptyDay": "No tasks due on this day.",
+			"emptyDayTruncated": "No matching tasks in the first {{shown}} of {{total}} open tasks.",
+			"emptyToday": "All clear for today.",
+			"newTask": "New task",
+			"overdueBanner": "{{count}} overdue — needs attention",
+			"overdueSection": "Overdue ({{count}})",
+			"todaySection": "Today ({{count}})",
+			"week": {
+				"backToToday": "Today",
+				"nextWeek": "Next week",
+				"prevWeek": "Previous week"
+			}
 		},
 		"inbox": {
 			"title": "इनबॉक्स",
@@ -5221,6 +5233,12 @@
 		},
 		"permissions": {
 			"photos": "Kaneo आपकी फ़ोटो का उपयोग कार्यों और टिप्पणियों में चित्र जोड़ने और आपकी प्रोफ़ाइल फ़ोटो के लिए करता है।"
+		},
+		"quickComplete": {
+			"action": "Complete {{title}}",
+			"done": "Task completed",
+			"recurringDone": "Completed — next recurring task created",
+			"undo": "Undo"
 		}
 	}
 }

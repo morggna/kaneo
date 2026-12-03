@@ -15,6 +15,8 @@ import { addDays, compareDays, parseDay, ticketId, today } from "@/lib/format";
 import { qk } from "@/lib/query";
 import { inset, useColors } from "@/theme";
 
+import { useQuickComplete } from "./use-quick-complete";
+
 type Grouping = "due" | "project" | "status";
 
 type DueBucket = "overdue" | "today" | "thisWeek" | "later" | "none";
@@ -62,10 +64,11 @@ function group(
 export function MyTasksTab({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation(["mobile"]);
   const c = useColors();
+  const quickComplete = useQuickComplete();
   const [by, setBy] = useState<Grouping>("due");
   const query = useQuery({
     queryKey: qk.assigned(workspaceId),
-    queryFn: () => api.assignedTasks(workspaceId),
+    queryFn: () => api.assignedTasks(workspaceId, true),
   });
   const tasks = query.data?.tasks ?? [];
   const dueLabel = (bucket: DueBucket) => {
@@ -158,6 +161,16 @@ export function MyTasksTab({ workspaceId }: { workspaceId: string }) {
                   status={task.status}
                   statusIcon={task.statusIcon}
                   priority={task.priority}
+                  onQuickComplete={
+                    task.doneStatus
+                      ? () => void quickComplete.complete(task)
+                      : undefined
+                  }
+                  completing={quickComplete.isCompleting(task.id)}
+                  completed={quickComplete.isCompleted(task.id)}
+                  completeLabel={t("mobile:quickComplete.action", {
+                    title: task.title,
+                  })}
                   onPress={() =>
                     router.push({
                       pathname: "/task/[taskId]",

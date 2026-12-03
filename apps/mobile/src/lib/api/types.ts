@@ -246,6 +246,8 @@ export type AssignedTask = {
   projectIcon?: string | null;
   projectSlug: string;
   labels?: TaskLabel[];
+  doneStatus?: string | null;
+  hasRecurrence?: boolean;
 };
 
 export type AssignedTasks = { tasks: AssignedTask[]; total?: number };

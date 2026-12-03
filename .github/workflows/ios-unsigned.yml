@@ -1,0 +1,102 @@
+name: iOS Unsigned IPA
+
+# Builds a standalone Release unsigned .ipa of apps/mobile on macOS for personal sideloading/self-signing.
+# Built from MIT source without EXPO_PUBLIC_REVENUECAT_IOS_KEY so self-hosted mode works out of the box.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-unsigned-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ios-ipa:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.18.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24.22.2
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared editor
+        run: pnpm --filter @kaneo/editor build
+
+      - name: Generate iOS native project (Expo prebuild)
+        run: pnpm --filter @kaneo/mobile exec expo prebuild --platform ios --clean --no-install
+
+      - name: Configure Node path for Xcode build phase
+        working-directory: apps/mobile/ios
+        run: |
+          echo "export NODE_BINARY=$(command -v node)" > .xcode.env.local
+          cat .xcode.env.local
+
+      - name: Install CocoaPods
+        working-directory: apps/mobile/ios
+        run: pod install
+
+      - name: Archive unsigned Release iOS app
+        working-directory: apps/mobile/ios
+        env:
+          RCT_NO_LAUNCH_PACKAGER: "1"
+          CI: "true"
+        run: |
+          set -euo pipefail
+          WORKSPACE=$(find . -maxdepth 1 -name '*.xcworkspace' -print | head -n 1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          echo "Archiving workspace=$WORKSPACE scheme=$SCHEME"
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/Kaneo.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO \
+            archive
+
+      - name: Package unsigned .ipa and verify bundle
+        id: ipa
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./app.json").expo.version')
+          short_sha="${GITHUB_SHA::7}"
+          name="kaneo-${version}-${short_sha}-unsigned"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/Kaneo.xcarchive/Products/Applications/"*.app "$RUNNER_TEMP/ipa/Payload/"
+          APP_PATH=$(find "$RUNNER_TEMP/ipa/Payload" -maxdepth 1 -name '*.app' -print | head -n 1)
+          test -s "$APP_PATH/main.jsbundle"
+          (cd "$RUNNER_TEMP/ipa" && zip -r -y "$RUNNER_TEMP/$name.ipa" Payload >/dev/null)
+          ls -lh "$RUNNER_TEMP/$name.ipa"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Built \`$name.ipa\` (unsigned Release iOS build, offline JS bundle verified)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload unsigned .ipa artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.ipa.outputs.name }}
+          path: ${{ runner.temp }}/${{ steps.ipa.outputs.name }}.ipa
+          if-no-files-found: error
+          retention-days: 30

@@ -9,7 +9,7 @@
 		"userInterfaceStyle": "automatic",
 		"backgroundColor": "#FAFAFA",
 		"ios": {
-			"bundleIdentifier": "app.kaneo",
+			"bundleIdentifier": "net.nouo.kaneo",
 			"supportsTablet": true,
 			"icon": "./assets/images/icon.png",
 			"config": {

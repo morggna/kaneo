@@ -191,8 +191,11 @@ export const api = {
       relatedPage,
       limit: 100,
     }),
-  assignedTasks: (workspaceId: string) =>
-    get<AssignedTasks>("api/task/assigned", { workspaceId }),
+  assignedTasks: (workspaceId: string, includeUnassigned = false) =>
+    get<AssignedTasks>("api/task/assigned", {
+      workspaceId,
+      includeUnassigned: includeUnassigned ? "true" : undefined,
+    }),
   task: (id: string) => get<Task>(`api/task/${id}`, { view: "detail" }),
   taskByTicketId: (ticketId: string, workspaceId?: string) =>
     get<Task>(`api/task/by-ticket-id/${encodeURIComponent(ticketId)}`, {

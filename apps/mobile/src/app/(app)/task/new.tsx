@@ -30,7 +30,13 @@ import {
 } from "@/features/task/new-task-fields";
 import { api } from "@/lib/api/endpoints";
 import type { CustomFieldDefinition, Json } from "@/lib/api/types";
-import { formatDate, toApiDate, toIsoDay, type Day } from "@/lib/format";
+import {
+  formatDate,
+  parseDay,
+  toApiDate,
+  toIsoDay,
+  type Day,
+} from "@/lib/format";
 import { useMembers, useWorkspaceLabels } from "@/lib/hooks";
 import { qk, useAction } from "@/lib/query";
 import { useRequiredSession } from "@/lib/session";
@@ -71,6 +77,8 @@ export default function NewTaskScreen() {
     workspaceId: string;
     status?: string;
     parentTaskId?: string;
+    dueDate?: string;
+    assigneeId?: string;
   }>();
   const c = useColors();
   const session = useRequiredSession();
@@ -98,9 +106,11 @@ export default function NewTaskScreen() {
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<string | null>(params.status ?? null);
   const [priority, setPriority] = useState("no-priority");
-  const [assignee, setAssignee] = useState<string | null>(null);
+  const [assignee, setAssignee] = useState<string | null>(
+    () => params.assigneeId || null,
+  );
   const [start, setStart] = useState<Day | null>(null);
-  const [due, setDue] = useState<Day | null>(null);
+  const [due, setDue] = useState<Day | null>(() => parseDay(params.dueDate));
   const [labelIds, setLabelIds] = useState<string[]>([]);
   const [fieldEdits, setFieldEdits] = useState<Record<string, string>>({});
   const [picker, setPicker] = useState<Picker>(null);

@@ -5018,7 +5018,19 @@
 				"message": "В проектах хранятся ваши доски и задачи."
 			},
 			"hideArchived": "Скрыть архивные проекты",
-			"showArchived": "Показать архивные проекты"
+			"showArchived": "Показать архивные проекты",
+			"emptyDay": "No tasks due on this day.",
+			"emptyDayTruncated": "No matching tasks in the first {{shown}} of {{total}} open tasks.",
+			"emptyToday": "All clear for today.",
+			"newTask": "New task",
+			"overdueBanner": "{{count}} overdue — needs attention",
+			"overdueSection": "Overdue ({{count}})",
+			"todaySection": "Today ({{count}})",
+			"week": {
+				"backToToday": "Today",
+				"nextWeek": "Next week",
+				"prevWeek": "Previous week"
+			}
 		},
 		"inbox": {
 			"title": "Входящие",
@@ -5463,6 +5475,12 @@
 		},
 		"permissions": {
 			"photos": "Kaneo использует ваши фото, чтобы прикреплять изображения к задачам и комментариям, а также для фото профиля."
+		},
+		"quickComplete": {
+			"action": "Complete {{title}}",
+			"done": "Task completed",
+			"recurringDone": "Completed — next recurring task created",
+			"undo": "Undo"
 		}
 	}
 }
