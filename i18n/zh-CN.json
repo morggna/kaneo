@@ -3889,6 +3889,7 @@
 				"commented": "评论了",
 				"empty": "最近 30 天没有任何动态。",
 				"loadError": "动态加载失败。",
+				"recentToggle": "最近动态",
 				"title": "动态",
 				"updated": "更新了任务"
 			},
@@ -3907,12 +3908,28 @@
 			},
 			"upNext": {
 				"assigned_other": "{{count}} 个指派给你",
+				"completeError": "更新任务状态失败",
+				"completed": "已完成「{{title}}」",
+				"completedRecurring": "已完成「{{title}}」（已自动生成下一期重复任务）",
+				"dayCount_other": "{{count}} 个待办",
+				"emptyDay": "当天没有安排任务",
+				"emptyToday": "今天没有待办任务",
+				"emptyTruncated": "已加载的前 {{shown}} 个任务中当天暂无安排，可点右上角「查看全部」浏览完整列表",
+				"markDone": "将「{{title}}」标记为已完成",
+				"overdueOnly_other": "{{count}} 个已逾期",
 				"title": "接下来",
+				"todayWithOverdue_other": "{{count}} 个待办 · {{overdue}} 个已逾期",
+				"undo": "撤销",
+				"undoError": "撤销失败，请重试",
 				"viewAll": "查看全部"
 			},
 			"week": {
+				"backToToday": "回到今天",
+				"collapse": "收起",
 				"more_other": "还有 {{count}} 个",
-				"truncated": "本周预览只显示前 {{shown}} 个指派给你的任务（共 {{total}} 个）。"
+				"nextWeek": "下一周",
+				"previousWeek": "上一周",
+				"truncated": "本周预览只显示前 {{shown}} 个任务（共 {{total}} 个）。"
 			}
 		},
 		"myTasks": {

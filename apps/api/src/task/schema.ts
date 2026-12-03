@@ -36,6 +36,10 @@ export const assignedTasksQuery = z.object({
     description:
       "Return only the total, with an empty tasks array, without loading task rows or labels.",
   }),
+  includeUnassigned: z.enum(["true", "false"]).optional().openapi({
+    description:
+      "Also include unassigned open tasks in active accessible projects.",
+  }),
 });
 
 const priority = z.enum(VALID_PRIORITIES);

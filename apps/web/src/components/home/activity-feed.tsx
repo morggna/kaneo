@@ -6,11 +6,15 @@ import { SectionHeader } from "./section-header";
 
 type ActivityFeedProps = {
   workspaceId: string;
+  hideHeader?: boolean;
 };
 
 const VISIBLE_ACTIVITIES = 8;
 
-export function ActivityFeed({ workspaceId }: ActivityFeedProps) {
+export function ActivityFeed({
+  workspaceId,
+  hideHeader = false,
+}: ActivityFeedProps) {
   const { t } = useTranslation();
   const {
     data: activities,
@@ -20,7 +24,9 @@ export function ActivityFeed({ workspaceId }: ActivityFeedProps) {
 
   return (
     <section>
-      <SectionHeader title={t("workspace:home.activity.title")} />
+      {!hideHeader && (
+        <SectionHeader title={t("workspace:home.activity.title")} />
+      )}
 
       {isLoading ? (
         <div className="delayed-reveal flex flex-col gap-4 pt-4">

@@ -4,11 +4,14 @@ import updateTaskStatus from "@/fetchers/task/update-task-status";
 import { isPerTaskRelationQuery } from "@/lib/relation-query-keys";
 import type Task from "@/types/task";
 
+type UpdateTaskStatusInput = Pick<Task, "id" | "projectId" | "status">;
+
 export function useUpdateTaskStatus() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (task: Task) => updateTaskStatus(task.id, task),
+    mutationFn: (task: UpdateTaskStatusInput) =>
+      updateTaskStatus(task.id, task),
     onSuccess: (_, variables) => {
       invalidateMyWork(queryClient);
       queryClient.invalidateQueries({

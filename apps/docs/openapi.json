@@ -1099,7 +1099,7 @@
           },
           "total": {
             "type": "number",
-            "description": "All open tasks assigned to the caller, including any beyond the first 100 returned."
+            "description": "All matching open tasks (assigned to the caller, plus unassigned tasks when includeUnassigned=true), including any beyond the page limit."
           }
         },
         "required": [
@@ -1141,6 +1141,17 @@
               "string",
               "null"
             ]
+          },
+          "doneStatus": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Slug of the project's first final (completed) column, if any."
+          },
+          "hasRecurrence": {
+            "type": "boolean",
+            "description": "Whether the task currently has a recurrence schedule configured."
           },
           "priority": {
             "type": "string",
@@ -12007,7 +12018,7 @@
           "Tasks"
         ],
         "summary": "List my assigned tasks",
-        "description": "Get the open tasks assigned to the caller across a workspace's active projects. Completed and archived tasks are excluded. Ordered by due date (undated last), then priority. At most 100 tasks are returned; total counts all of them. Set countOnly=true to return just that total without loading task rows or labels.",
+        "description": "Get the open tasks assigned to the caller across a workspace's active projects. Completed and archived tasks are excluded. Ordered by due date (undated last), then priority. At most 100 tasks are returned by default (250 when includeUnassigned=true, which also includes unassigned open tasks); total counts all matching tasks. Set countOnly=true to return just that total without loading task rows or labels.",
         "parameters": [
           {
             "schema": {
@@ -12030,6 +12041,20 @@
             "required": false,
             "description": "Return only the total, with an empty tasks array, without loading task rows or labels.",
             "name": "countOnly",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "description": "Also include unassigned open tasks in active accessible projects."
+            },
+            "required": false,
+            "description": "Also include unassigned open tasks in active accessible projects.",
+            "name": "includeUnassigned",
             "in": "query"
           }
         ],

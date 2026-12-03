@@ -3966,14 +3966,33 @@
 			},
 			"newTask": "New task",
 			"week": {
-				"truncated": "The week preview includes only the first {{shown}} of {{total}} assigned tasks.",
+				"truncated": "The week preview includes only the first {{shown}} of {{total}} open tasks.",
 				"more_one": "+{{count}} more",
-				"more_other": "+{{count}} more"
+				"more_other": "+{{count}} more",
+				"collapse": "Show less",
+				"backToToday": "Back to today",
+				"previousWeek": "Previous week",
+				"nextWeek": "Next week"
 			},
 			"upNext": {
 				"title": "Up next",
 				"assigned_one": "{{count}} assigned to you",
 				"assigned_other": "{{count}} assigned to you",
+				"dayCount_one": "{{count}} task",
+				"dayCount_other": "{{count}} tasks",
+				"overdueOnly_one": "{{count}} overdue",
+				"overdueOnly_other": "{{count}} overdue",
+				"todayWithOverdue_one": "{{count}} today · {{overdue}} overdue",
+				"todayWithOverdue_other": "{{count}} today · {{overdue}} overdue",
+				"emptyToday": "No tasks due today",
+				"emptyDay": "No tasks scheduled for this day",
+				"emptyTruncated": "No tasks for this day in the first {{shown}} loaded tasks. Use View all to browse everything.",
+				"markDone": "Mark {{title}} as done",
+				"completed": "Completed \"{{title}}\"",
+				"completedRecurring": "Completed \"{{title}}\" (next occurrence scheduled)",
+				"completeError": "Failed to update task status",
+				"undo": "Undo",
+				"undoError": "Failed to undo",
 				"viewAll": "View all"
 			},
 			"projects": {
@@ -3985,6 +4004,7 @@
 			},
 			"activity": {
 				"title": "Activity",
+				"recentToggle": "Recent activity",
 				"commented": "commented",
 				"updated": "updated the task",
 				"empty": "Nothing has happened in the last 30 days.",

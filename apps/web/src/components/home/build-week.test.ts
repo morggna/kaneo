@@ -3,6 +3,7 @@ import type { AssignedTask } from "@/fetchers/task/get-assigned-tasks";
 import { buildWeek } from "./build-week";
 import { getDayPart } from "./day-part";
 
+// Friday, Oct 2, 2026
 const now = new Date(2026, 9, 2, 15, 0);
 
 function task(id: string, dueDate: Date | null): AssignedTask {
@@ -14,6 +15,8 @@ function task(id: string, dueDate: Date | null): AssignedTask {
     status: "to-do",
     statusName: "To Do",
     statusIcon: null,
+    doneStatus: "done",
+    hasRecurrence: false,
     priority: "medium",
     dueDate: dueDate ? dueDate.toISOString() : null,
     projectName: "Web",
@@ -24,23 +27,35 @@ function task(id: string, dueDate: Date | null): AssignedTask {
 }
 
 describe("buildWeek", () => {
-  it("spans three days either side of today", () => {
+  it("builds Monday through Sunday for the week containing today", () => {
     const week = buildWeek([], now);
 
     expect(week).toHaveLength(7);
     expect(week.map((day) => day.date.getDate())).toEqual([
-      29, 30, 1, 2, 3, 4, 5,
+      28, 29, 30, 1, 2, 3, 4,
     ]);
+    expect(week[0].date.getDay()).toBe(1);
+    expect(week[6].date.getDay()).toBe(0);
     expect(week.map((day) => day.isToday)).toEqual([
+      false,
       false,
       false,
       false,
       true,
       false,
       false,
-      false,
     ]);
-    expect(week.filter((day) => day.isPast)).toHaveLength(3);
+    expect(week.filter((day) => day.isPast)).toHaveLength(4);
+  });
+
+  it("shifts weeks by weekOffset while preserving today/past flags", () => {
+    const nextWeek = buildWeek([], now, 1);
+
+    expect(nextWeek.map((day) => day.date.getDate())).toEqual([
+      5, 6, 7, 8, 9, 10, 11,
+    ]);
+    expect(nextWeek.some((day) => day.isToday)).toBe(false);
+    expect(nextWeek.some((day) => day.isPast)).toBe(false);
   });
 
   it("places tasks on the day they are due and skips the rest", () => {
@@ -54,8 +69,8 @@ describe("buildWeek", () => {
       now,
     );
 
-    expect(week[1].tasks.map((item) => item.id)).toEqual(["late"]);
-    expect(week[3].tasks.map((item) => item.id)).toEqual(["today"]);
+    expect(week[2].tasks.map((item) => item.id)).toEqual(["late"]);
+    expect(week[4].tasks.map((item) => item.id)).toEqual(["today"]);
     expect(week.flatMap((day) => day.tasks)).toHaveLength(2);
   });
 });

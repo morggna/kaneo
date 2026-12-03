@@ -13,7 +13,7 @@ type HomeProjectsProps = {
   onCreateProject?: () => void;
 };
 
-const VISIBLE_PROJECTS = 3;
+const VISIBLE_PROJECTS = 6;
 
 export function HomeProjects({
   workspaceId,

@@ -38,7 +38,11 @@ export function NavMain() {
   });
   const { data: invitations = [] } = usePendingInvitations();
   const { data: notifications = [] } = useGetNotifications(workspace?.id);
-  const { data: assignedTasks } = useGetAssignedTasks(workspace?.id, true);
+  const { data: assignedTasks } = useGetAssignedTasks(
+    workspace?.id,
+    true,
+    true,
+  );
 
   if (!workspace) return null;
 

@@ -306,6 +306,14 @@ export const assignedTasksSchema = z
               "The column's display name. Null for tasks outside a column, such as planned ones.",
           }),
           statusIcon: z.string().nullable(),
+          doneStatus: z.string().nullable().optional().openapi({
+            description:
+              "Slug of the project's first final (completed) column, if any.",
+          }),
+          hasRecurrence: z.boolean().optional().openapi({
+            description:
+              "Whether the task currently has a recurrence schedule configured.",
+          }),
           priority: z.string().openapi({ description: priorityDescription }),
           dueDate: nullableResponseTimestamp,
           projectName: z.string(),
@@ -317,7 +325,7 @@ export const assignedTasksSchema = z
     ),
     total: z.number().openapi({
       description:
-        "All open tasks assigned to the caller, including any beyond the first 100 returned.",
+        "All matching open tasks (assigned to the caller, plus unassigned tasks when includeUnassigned=true), including any beyond the page limit.",
     }),
   })
   .openapi("AssignedTasks");

@@ -17,7 +17,9 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useQuickCompleteTask } from "@/hooks/mutations/task/use-quick-complete-task";
 import useGetAssignedTasks from "@/hooks/queries/task/use-get-assigned-tasks";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 
 export const Route = createFileRoute(
   "/_layout/_authenticated/dashboard/workspace/$workspaceId/my-tasks",
@@ -32,7 +34,11 @@ function RouteComponent() {
     data: assigned,
     isLoading,
     isError,
-  } = useGetAssignedTasks(workspaceId);
+  } = useGetAssignedTasks(workspaceId, false, true);
+  const { canUpdateTasks } = useWorkspacePermission();
+  const { completeTask, completingTaskIds } = useQuickCompleteTask(
+    assigned?.tasks,
+  );
   const [groupBy, setGroupBy] = useState<MyTasksGroupBy>("dueDate");
 
   return (
@@ -83,6 +89,8 @@ function RouteComponent() {
               total={assigned.total}
               groupBy={groupBy}
               workspaceId={workspaceId}
+              onCompleteTask={canUpdateTasks() ? completeTask : undefined}
+              completingTaskIds={completingTaskIds}
             />
           )}
         </div>

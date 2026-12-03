@@ -4,10 +4,16 @@ import getAssignedTasks from "@/fetchers/task/get-assigned-tasks";
 function useGetAssignedTasks(
   workspaceId: string | undefined,
   countOnly = false,
+  includeUnassigned = false,
 ) {
   return useQuery({
-    queryKey: ["assigned-tasks", workspaceId, { countOnly }],
-    queryFn: () => getAssignedTasks(workspaceId ?? "", countOnly),
+    queryKey: includeUnassigned
+      ? ["assigned-tasks", workspaceId, { countOnly, includeUnassigned: true }]
+      : ["assigned-tasks", workspaceId, { countOnly }],
+    queryFn: () =>
+      includeUnassigned
+        ? getAssignedTasks(workspaceId ?? "", countOnly, true)
+        : getAssignedTasks(workspaceId ?? "", countOnly),
     enabled: Boolean(workspaceId),
     // The app default skips refetching on mount; these lists go stale while
     // the user works elsewhere.

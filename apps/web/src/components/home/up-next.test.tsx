@@ -9,7 +9,8 @@ const { getAssignedTasks } = vi.hoisted(() => ({ getAssignedTasks: vi.fn() }));
 vi.mock("@/fetchers/task/get-assigned-tasks", () => ({
   default: getAssignedTasks,
 }));
-vi.mock("react-i18next", () => ({
+vi.mock("react-i18next", async (original) => ({
+  ...(await original<object>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock("@tanstack/react-router", () => ({
@@ -31,7 +32,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-function Harness() {
+function Harness({ selectedDate }: { selectedDate?: Date }) {
   const query = useGetAssignedTasks("workspace");
   return (
     <UpNext
@@ -40,21 +41,23 @@ function Harness() {
       isLoading={query.isLoading}
       isError={query.isError}
       workspaceId="workspace"
+      selectedDate={selectedDate}
     />
   );
 }
 
-function mount() {
+function mount(selectedDate?: Date) {
   render(
     <QueryClientProvider client={client}>
-      <Harness />
+      <Harness selectedDate={selectedDate} />
     </QueryClientProvider>,
   );
 }
 
 it("keeps loaded tasks visible after a transient background refresh failure", async () => {
+  const todayIso = new Date().toISOString();
   getAssignedTasks.mockResolvedValue({
-    tasks: [{ id: "task", title: "Still here" }],
+    tasks: [{ id: "task", title: "Still here", dueDate: todayIso }],
     total: 1,
   });
   mount();
@@ -67,6 +70,62 @@ it("keeps loaded tasks visible after a transient background refresh failure", as
   expect(
     screen.queryByText("workspace:myWork.loadError"),
   ).not.toBeInTheDocument();
+});
+
+it("shows only today and overdue tasks by default and hides future tasks", async () => {
+  const now = new Date();
+  const yesterday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - 1,
+    12,
+  );
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+  const tomorrow = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + 1,
+    12,
+  );
+
+  getAssignedTasks.mockResolvedValue({
+    tasks: [
+      { id: "late", title: "Overdue item", dueDate: yesterday.toISOString() },
+      { id: "today", title: "Today item", dueDate: today.toISOString() },
+      { id: "future", title: "Tomorrow item", dueDate: tomorrow.toISOString() },
+      { id: "undated", title: "Undated item", dueDate: null },
+    ],
+    total: 4,
+  });
+
+  mount();
+  expect(await screen.findByText("Today item")).toBeVisible();
+  expect(screen.getByText("Overdue item")).toBeVisible();
+  expect(screen.queryByText("Tomorrow item")).not.toBeInTheDocument();
+  expect(screen.queryByText("Undated item")).not.toBeInTheDocument();
+});
+
+it("shows only the selected day's tasks when jumping to another date", async () => {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+  const tomorrow = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + 1,
+    12,
+  );
+
+  getAssignedTasks.mockResolvedValue({
+    tasks: [
+      { id: "today", title: "Today item", dueDate: today.toISOString() },
+      { id: "future", title: "Tomorrow item", dueDate: tomorrow.toISOString() },
+    ],
+    total: 2,
+  });
+
+  mount(tomorrow);
+  expect(await screen.findByText("Tomorrow item")).toBeVisible();
+  expect(screen.queryByText("Today item")).not.toBeInTheDocument();
 });
 
 it("shows the load error when no tasks have been loaded", async () => {

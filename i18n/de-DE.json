@@ -3963,7 +3963,8 @@
 				"empty": "In den letzten 30 Tagen ist nichts passiert.",
 				"loadError": "Aktivitäten konnten nicht geladen werden.",
 				"title": "Aktivität",
-				"updated": "hat die Aufgabe aktualisiert"
+				"updated": "hat die Aufgabe aktualisiert",
+				"recentToggle": "Recent activity"
 			},
 			"greeting": {
 				"afternoon": "Guten Tag",
@@ -3983,12 +3984,31 @@
 				"assigned_one": "{{count}} dir zugewiesen",
 				"assigned_other": "{{count}} dir zugewiesen",
 				"title": "Als Nächstes",
-				"viewAll": "Alle ansehen"
+				"viewAll": "Alle ansehen",
+				"completed": "Completed \"{{title}}\"",
+				"completedRecurring": "Completed \"{{title}}\" (next occurrence scheduled)",
+				"completeError": "Failed to update task status",
+				"dayCount_one": "{{count}} task",
+				"dayCount_other": "{{count}} tasks",
+				"emptyDay": "No tasks scheduled for this day",
+				"emptyToday": "No tasks due today",
+				"emptyTruncated": "No tasks for this day in the first {{shown}} loaded tasks. Use View all to browse everything.",
+				"markDone": "Mark {{title}} as done",
+				"overdueOnly_one": "{{count}} overdue",
+				"overdueOnly_other": "{{count}} overdue",
+				"todayWithOverdue_one": "{{count}} today · {{overdue}} overdue",
+				"todayWithOverdue_other": "{{count}} today · {{overdue}} overdue",
+				"undo": "Undo",
+				"undoError": "Failed to undo"
 			},
 			"week": {
 				"more_one": "+{{count}} weitere",
 				"more_other": "+{{count}} weitere",
-				"truncated": "Die Wochenvorschau enthält nur die ersten {{shown}} von {{total}} zugewiesenen Aufgaben."
+				"truncated": "Die Wochenvorschau enthält nur die ersten {{shown}} von {{total}} zugewiesenen Aufgaben.",
+				"backToToday": "Back to today",
+				"collapse": "Show less",
+				"nextWeek": "Next week",
+				"previousWeek": "Previous week"
 			}
 		},
 		"myTasks": {

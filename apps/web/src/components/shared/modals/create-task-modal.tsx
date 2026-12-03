@@ -88,6 +88,9 @@ type CreateTaskModalProps = {
   status?: string;
   projectId?: string;
   instant?: boolean;
+  defaultDueDate?: Date;
+  defaultAssigneeId?: string;
+  defaultProjectId?: string;
 };
 
 type Priority = "no-priority" | "low" | "medium" | "high" | "urgent";
@@ -145,6 +148,9 @@ function CreateTaskModalContent({
   status,
   projectId,
   instant = false,
+  defaultDueDate,
+  defaultAssigneeId,
+  defaultProjectId,
 }: CreateTaskModalProps) {
   const { t } = useTranslation();
   const { project, setProject } = useProjectStore();
@@ -236,13 +242,20 @@ function CreateTaskModalContent({
   const canCreateTaskCapability = canCreateTasks();
   const canCreateLabelCapability = canCreateLabels();
 
+  const [initialDefaults] = useState(() => ({
+    assigneeId: defaultAssigneeId ?? "",
+    projectId: defaultProjectId ?? "",
+    dueDate: defaultDueDate,
+  }));
   const [title, setTitle] = useState("");
   const titleRef = useAutoGrowTextarea(title);
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<Priority>("no-priority");
-  const [assigneeId, setAssigneeId] = useState("");
+  const [assigneeId, setAssigneeId] = useState(initialDefaults.assigneeId);
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
-  const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
+  const [dueDate, setDueDate] = useState<Date | undefined>(
+    initialDefaults.dueDate,
+  );
   const [recurrence, setRecurrence] = useState<TaskRecurrence | null>(null);
   const [startDateOpen, setStartDateOpen] = useState(false);
   const [dueDateOpen, setDueDateOpen] = useState(false);
@@ -262,7 +275,9 @@ function CreateTaskModalContent({
   const routeProjectId =
     location.pathname.match(/\/project\/([^/]+)/)?.[1] ?? null;
   const explicitProjectId = projectId || routeProjectId || "";
-  const [selectedProjectId, setSelectedProjectId] = useState("");
+  const [selectedProjectId, setSelectedProjectId] = useState(
+    initialDefaults.projectId,
+  );
   const { data: workspaceProjects } = useGetProjects({
     workspaceId: workspace?.id || "",
   });
@@ -272,10 +287,11 @@ function CreateTaskModalContent({
     (candidate) => candidate.id === (explicitProjectId || selectedProjectId),
   );
   const resolvedProjectId = resolvedProject?.id ?? "";
-  const { data: projectMembers } = useGetProjectMembers({
-    workspaceId: workspace?.id || "",
-    projectId: resolvedProjectId,
-  });
+  const { data: projectMembers, isError: projectMembersError } =
+    useGetProjectMembers({
+      workspaceId: workspace?.id || "",
+      projectId: resolvedProjectId,
+    });
   const workspaceAssigneeOptions = useMemo(
     () =>
       (workspaceUsers?.members ?? []).map((member) => ({
@@ -286,7 +302,9 @@ function CreateTaskModalContent({
     [workspaceUsers?.members],
   );
   const projectMembersPending =
-    Boolean(resolvedProjectId) && projectMembers === undefined;
+    Boolean(resolvedProjectId) &&
+    projectMembers === undefined &&
+    !projectMembersError;
   const assigneeUnconfirmed = Boolean(assigneeId) && projectMembersPending;
   const assigneeOptions = useMemo(
     () =>
@@ -408,11 +426,12 @@ function CreateTaskModalContent({
     title.trim() ||
     description.trim() ||
     priority !== "no-priority" ||
-    assigneeId ||
+    assigneeId !== initialDefaults.assigneeId ||
     startDate ||
-    dueDate ||
+    (dueDate?.getTime() ?? null) !==
+      (initialDefaults.dueDate?.getTime() ?? null) ||
     recurrence ||
-    selectedProjectId ||
+    selectedProjectId !== initialDefaults.projectId ||
     labels.length > 0 ||
     stagedAssetsRef.current.length > 0 ||
     hasCustomFieldChanges,
@@ -614,9 +633,9 @@ function CreateTaskModalContent({
         setTitle("");
         setDescription("");
         setPriority("no-priority");
-        setAssigneeId("");
+        setAssigneeId(initialDefaults.assigneeId);
         setStartDate(undefined);
-        setDueDate(undefined);
+        setDueDate(initialDefaults.dueDate);
         setRecurrence(null);
         setLabels([]);
         setLabelsStep("select");

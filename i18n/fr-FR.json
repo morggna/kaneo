@@ -4036,7 +4036,8 @@
 				"empty": "Aucune activité au cours des 30 derniers jours.",
 				"loadError": "Impossible de charger l'activité.",
 				"title": "Activité",
-				"updated": "a mis à jour la tâche"
+				"updated": "a mis à jour la tâche",
+				"recentToggle": "Recent activity"
 			},
 			"greeting": {
 				"afternoon": "Bon après-midi",
@@ -4058,13 +4059,35 @@
 				"assigned_one": "{{count}} tâche vous est assignée",
 				"assigned_other": "{{count}} tâches vous sont assignées",
 				"title": "À suivre",
-				"viewAll": "Tout voir"
+				"viewAll": "Tout voir",
+				"completed": "Completed \"{{title}}\"",
+				"completedRecurring": "Completed \"{{title}}\" (next occurrence scheduled)",
+				"completeError": "Failed to update task status",
+				"dayCount_many": "{{count}} tasks",
+				"dayCount_one": "{{count}} task",
+				"dayCount_other": "{{count}} tasks",
+				"emptyDay": "No tasks scheduled for this day",
+				"emptyToday": "No tasks due today",
+				"emptyTruncated": "No tasks for this day in the first {{shown}} loaded tasks. Use View all to browse everything.",
+				"markDone": "Mark {{title}} as done",
+				"overdueOnly_many": "{{count}} overdue",
+				"overdueOnly_one": "{{count}} overdue",
+				"overdueOnly_other": "{{count}} overdue",
+				"todayWithOverdue_many": "{{count}} today · {{overdue}} overdue",
+				"todayWithOverdue_one": "{{count}} today · {{overdue}} overdue",
+				"todayWithOverdue_other": "{{count}} today · {{overdue}} overdue",
+				"undo": "Undo",
+				"undoError": "Failed to undo"
 			},
 			"week": {
 				"more_many": "+{{count}} de plus",
 				"more_one": "+{{count}} de plus",
 				"more_other": "+{{count}} de plus",
-				"truncated": "L'aperçu de la semaine ne comprend que les {{shown}} premières tâches assignées sur {{total}}."
+				"truncated": "L'aperçu de la semaine ne comprend que les {{shown}} premières tâches assignées sur {{total}}.",
+				"backToToday": "Back to today",
+				"collapse": "Show less",
+				"nextWeek": "Next week",
+				"previousWeek": "Previous week"
 			}
 		},
 		"myTasks": {

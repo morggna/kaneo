@@ -1,0 +1,11 @@
+FROM ghcr.io/usekaneo/kaneo@sha256:03ad082e33945b9c091266af60c7c88865cb2fab37ff33d91cbbcab626b0094d
+
+USER root
+
+RUN rm -rf /app/apps/api/dist /usr/share/nginx/html && \
+    mkdir -p /app/apps/api/dist /usr/share/nginx/html
+
+COPY --chown=appuser:appuser api-dist/ /app/apps/api/dist/
+COPY --chown=appuser:appuser web-dist/ /usr/share/nginx/html/
+
+USER 1001:0

@@ -1,18 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
-import { useState } from "react";
+import { isSameDay } from "date-fns";
+import { ChevronDown, ChevronRight, Plus } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TrialExpiredCallout } from "@/components/billing/trial-expired-callout";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import { ActivityFeed } from "@/components/home/activity-feed";
+import { toLocalDateKey } from "@/components/home/build-week";
 import { getDayPart } from "@/components/home/day-part";
 import { HomeProjects } from "@/components/home/home-projects";
 import { UpNext } from "@/components/home/up-next";
 import { WeekStrip } from "@/components/home/week-strip";
 import PageTitle from "@/components/page-title";
+import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import CreateProjectModal from "@/components/shared/modals/create-project-modal";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import { Button } from "@/components/ui/button";
+import { useQuickCompleteTask } from "@/hooks/mutations/task/use-quick-complete-task";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useGetAssignedTasks from "@/hooks/queries/task/use-get-assigned-tasks";
 import { useLocalDay } from "@/hooks/use-local-day";
@@ -25,23 +29,69 @@ export const Route = createFileRoute(
   component: RouteComponent,
 });
 
+function parseLocalDateKey(dateKey: string): Date {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
 function RouteComponent() {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const day = useLocalDay();
+  const today = useMemo(() => new Date(day), [day]);
   const { workspaceId } = Route.useParams();
   const {
     data: assigned,
     isLoading,
     isError,
-  } = useGetAssignedTasks(workspaceId);
+  } = useGetAssignedTasks(workspaceId, false, true);
   const { data: projects } = useGetProjects({ workspaceId }, true);
-  const { canCreateTasks, canCreateProjects } = useWorkspacePermission();
+  const { canCreateTasks, canCreateProjects, canUpdateTasks } =
+    useWorkspacePermission();
+  const { completeTask, completingTaskIds } = useQuickCompleteTask(
+    assigned?.tasks,
+  );
   const [isCreateTaskOpen, setIsCreateTaskOpen] = useState(false);
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
+  const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null);
+  const [showActivity, setShowActivity] = useState(false);
+
+  const selectedDate = useMemo(
+    () => (selectedDateKey ? parseLocalDateKey(selectedDateKey) : today),
+    [selectedDateKey, today],
+  );
+
+  const handleSelectDate = useCallback(
+    (date: Date) => {
+      if (isSameDay(date, today)) {
+        setSelectedDateKey(null);
+      } else {
+        setSelectedDateKey(toLocalDateKey(date));
+      }
+    },
+    [today],
+  );
+
+  const handleResetToToday = useCallback(() => {
+    setSelectedDateKey(null);
+  }, []);
+
+  const isTruncated = Boolean(
+    assigned && assigned.total > assigned.tasks.length,
+  );
   const needsProjectFirst = projects?.length === 0 && canCreateProjects();
   const openCreateProject = canCreateProjects()
     ? () => setIsCreateProjectOpen(true)
     : undefined;
+  const defaultProjectId = useMemo(
+    () =>
+      projects?.find(
+        (project) =>
+          project.slug.toLowerCase() === "inb" ||
+          project.name.toLowerCase() === "inbox",
+      )?.id ?? projects?.[0]?.id,
+    [projects],
+  );
 
   const greetings = {
     morning: t("workspace:home.greeting.morning"),
@@ -59,7 +109,7 @@ function RouteComponent() {
             <header className="flex items-end justify-between gap-4">
               <div className="flex flex-col gap-1.5">
                 <p className="font-medium text-[13px] text-muted-foreground">
-                  {formatDate(new Date(day), {
+                  {formatDate(today, {
                     weekday: "long",
                     month: "long",
                     day: "numeric",
@@ -87,9 +137,12 @@ function RouteComponent() {
             <WeekStrip
               tasks={assigned?.tasks ?? []}
               workspaceId={workspaceId}
+              selectedDate={selectedDate}
+              onSelectDate={handleSelectDate}
+              onResetToToday={handleResetToToday}
             />
 
-            {assigned && assigned.total > assigned.tasks.length && (
+            {isTruncated && assigned && (
               <p className="text-muted-foreground text-xs">
                 {t("workspace:home.week.truncated", {
                   shown: assigned.tasks.length,
@@ -98,21 +151,49 @@ function RouteComponent() {
               </p>
             )}
 
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-              <div className="flex min-w-0 flex-col gap-9">
-                <UpNext
-                  tasks={assigned?.tasks}
-                  total={assigned?.total ?? 0}
-                  isLoading={isLoading}
-                  isError={isError}
-                  workspaceId={workspaceId}
-                />
-                <HomeProjects
-                  workspaceId={workspaceId}
-                  onCreateProject={openCreateProject}
-                />
-              </div>
-              <ActivityFeed workspaceId={workspaceId} />
+            <div className="flex min-w-0 flex-col gap-9">
+              <UpNext
+                tasks={assigned?.tasks}
+                total={assigned?.total ?? 0}
+                isLoading={isLoading}
+                isError={isError}
+                workspaceId={workspaceId}
+                selectedDate={selectedDate}
+                isTruncated={isTruncated}
+                onResetToToday={handleResetToToday}
+                onCompleteTask={canUpdateTasks() ? completeTask : undefined}
+                completingTaskIds={completingTaskIds}
+              />
+
+              <HomeProjects
+                workspaceId={workspaceId}
+                onCreateProject={openCreateProject}
+              />
+
+              <section className="border-border/70 border-t pt-4">
+                <button
+                  type="button"
+                  aria-expanded={showActivity}
+                  onClick={() => setShowActivity((prev) => !prev)}
+                  className="flex w-full items-center justify-between rounded-md py-1 text-left text-[13px] font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span>
+                    {t("workspace:home.activity.recentToggle", {
+                      defaultValue: "最近动态",
+                    })}
+                  </span>
+                  {showActivity ? (
+                    <ChevronDown className="size-4 shrink-0" />
+                  ) : (
+                    <ChevronRight className="size-4 shrink-0" />
+                  )}
+                </button>
+                {showActivity && (
+                  <div className="mt-2">
+                    <ActivityFeed workspaceId={workspaceId} hideHeader />
+                  </div>
+                )}
+              </section>
             </div>
           </div>
         </div>
@@ -121,6 +202,9 @@ function RouteComponent() {
       <CreateTaskModal
         open={isCreateTaskOpen}
         onClose={() => setIsCreateTaskOpen(false)}
+        defaultDueDate={selectedDate}
+        defaultAssigneeId={user?.id}
+        defaultProjectId={defaultProjectId}
       />
       <CreateProjectModal
         open={isCreateProjectOpen}

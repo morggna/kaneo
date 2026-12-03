@@ -9,9 +9,17 @@ export type AssignedTasks = InferResponseType<
 
 export type AssignedTask = AssignedTasks["tasks"][number];
 
-async function getAssignedTasks(workspaceId: string, countOnly = false) {
+async function getAssignedTasks(
+  workspaceId: string,
+  countOnly = false,
+  includeUnassigned = false,
+) {
   const response = await client.task.assigned.$get({
-    query: { workspaceId, countOnly: countOnly ? "true" : "false" },
+    query: {
+      workspaceId,
+      countOnly: countOnly ? "true" : "false",
+      ...(includeUnassigned ? { includeUnassigned: "true" } : {}),
+    },
   });
 
   if (!response.ok) {

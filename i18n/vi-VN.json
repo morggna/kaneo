@@ -3890,7 +3890,8 @@
 				"empty": "Nothing has happened in the last 30 days.",
 				"loadError": "Activity couldn't be loaded.",
 				"title": "Activity",
-				"updated": "updated the task"
+				"updated": "updated the task",
+				"recentToggle": "Recent activity"
 			},
 			"greeting": {
 				"afternoon": "Good afternoon",
@@ -3908,11 +3909,27 @@
 			"upNext": {
 				"assigned_other": "{{count}} assigned to you",
 				"title": "Up next",
-				"viewAll": "View all"
+				"viewAll": "View all",
+				"completed": "Completed \"{{title}}\"",
+				"completedRecurring": "Completed \"{{title}}\" (next occurrence scheduled)",
+				"completeError": "Failed to update task status",
+				"dayCount_other": "{{count}} tasks",
+				"emptyDay": "No tasks scheduled for this day",
+				"emptyToday": "No tasks due today",
+				"emptyTruncated": "No tasks for this day in the first {{shown}} loaded tasks. Use View all to browse everything.",
+				"markDone": "Mark {{title}} as done",
+				"overdueOnly_other": "{{count}} overdue",
+				"todayWithOverdue_other": "{{count}} today · {{overdue}} overdue",
+				"undo": "Undo",
+				"undoError": "Failed to undo"
 			},
 			"week": {
 				"more_other": "+{{count}} more",
-				"truncated": "The week preview includes only the first {{shown}} of {{total}} assigned tasks."
+				"truncated": "The week preview includes only the first {{shown}} of {{total}} assigned tasks.",
+				"backToToday": "Back to today",
+				"collapse": "Show less",
+				"nextWeek": "Next week",
+				"previousWeek": "Previous week"
 			}
 		},
 		"myTasks": {

@@ -16,6 +16,8 @@ type MyTasksListProps = {
   total: number;
   groupBy: MyTasksGroupBy;
   workspaceId: string;
+  onCompleteTask?: (task: AssignedTask) => void;
+  completingTaskIds?: ReadonlySet<string>;
 };
 
 export function MyTasksList({
@@ -23,6 +25,8 @@ export function MyTasksList({
   total,
   groupBy,
   workspaceId,
+  onCompleteTask,
+  completingTaskIds,
 }: MyTasksListProps) {
   const { t } = useTranslation();
   const day = useLocalDay();
@@ -68,6 +72,8 @@ export function MyTasksList({
                 task={task}
                 workspaceId={workspaceId}
                 showLabels
+                onComplete={onCompleteTask}
+                isCompleting={completingTaskIds?.has(task.id)}
               />
             ))}
           </div>

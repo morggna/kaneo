@@ -7,6 +7,7 @@ import {
   inArray,
   isNull,
   ne,
+  or,
   sql,
 } from "drizzle-orm";
 import db from "../../database";
@@ -34,11 +35,16 @@ async function getAssignedTasks(
   workspaceId: string,
   userId: string,
   countOnly = false,
+  includeUnassigned = false,
 ) {
+  const assigneeCondition = includeUnassigned
+    ? or(eq(taskTable.userId, userId), isNull(taskTable.userId))
+    : eq(taskTable.userId, userId);
+
   const openAndMine = and(
     eq(projectTable.workspaceId, workspaceId),
     isNull(projectTable.archivedAt),
-    eq(taskTable.userId, userId),
+    assigneeCondition,
     ne(taskTable.status, "archived"),
     sql`not coalesce((
       select ${columnTable.isFinal} from ${columnTable}
@@ -89,6 +95,7 @@ async function getAssignedTasks(
         status: taskTable.status,
         statusName: statusColumn.name,
         statusIcon: statusColumn.icon,
+        hasRecurrence: sql<boolean>`${taskTable.recurrence} is not null`,
         priority: taskTable.priority,
         dueDate: taskTable.dueDate,
         projectName: projectTable.name,
@@ -105,27 +112,54 @@ async function getAssignedTasks(
         asc(taskTable.createdAt),
         asc(taskTable.id),
       )
-      .limit(ASSIGNED_TASKS_LIMIT),
+      .limit(includeUnassigned ? 250 : ASSIGNED_TASKS_LIMIT),
     totalsQuery,
   ]);
 
-  const labels = tasks.length
-    ? await db
-        .select({
-          id: labelTable.id,
-          name: labelTable.name,
-          color: labelTable.color,
-          taskId: labelTable.taskId,
-        })
-        .from(labelTable)
-        .where(
-          inArray(
-            labelTable.taskId,
-            tasks.map((task) => task.id),
+  const projectIds = [...new Set(tasks.map((task) => task.projectId))];
+  const [labels, finalColumns] = tasks.length
+    ? await Promise.all([
+        db
+          .select({
+            id: labelTable.id,
+            name: labelTable.name,
+            color: labelTable.color,
+            taskId: labelTable.taskId,
+          })
+          .from(labelTable)
+          .where(
+            inArray(
+              labelTable.taskId,
+              tasks.map((task) => task.id),
+            ),
+          )
+          .orderBy(asc(labelTable.name), asc(labelTable.id)),
+        db
+          .select({
+            projectId: columnTable.projectId,
+            slug: columnTable.slug,
+          })
+          .from(columnTable)
+          .where(
+            and(
+              inArray(columnTable.projectId, projectIds),
+              eq(columnTable.isFinal, true),
+            ),
+          )
+          .orderBy(
+            asc(columnTable.position),
+            asc(columnTable.createdAt),
+            asc(columnTable.id),
           ),
-        )
-        .orderBy(asc(labelTable.name), asc(labelTable.id))
-    : [];
+      ])
+    : [[], []];
+
+  const doneStatusByProject = new Map<string, string>();
+  for (const col of finalColumns) {
+    if (!doneStatusByProject.has(col.projectId)) {
+      doneStatusByProject.set(col.projectId, col.slug);
+    }
+  }
 
   const labelsByTask = new Map<
     string,
@@ -141,6 +175,7 @@ async function getAssignedTasks(
   return {
     tasks: tasks.map((task) => ({
       ...task,
+      doneStatus: doneStatusByProject.get(task.projectId) ?? null,
       labels: labelsByTask.get(task.id) ?? [],
     })),
     total: Number(totals?.total ?? 0),
