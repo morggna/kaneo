@@ -421,7 +421,9 @@ describe("CreateTaskModal", () => {
     });
   });
 
-  it("creates Home tasks in the first open custom column and shows its name", async () => {
+  it("creates undated Home tasks with the default project, assignee, and first open column", async () => {
+    projects = [{ id: "project-2", name: "Inbox", slug: "inb" }];
+    projectMembers = [{ id: "user-1", name: "Ada", image: null }];
     projectColumns = [
       { id: "done", slug: "done", name: "Finished", isFinal: true },
       {
@@ -431,16 +433,33 @@ describe("CreateTaskModal", () => {
         isFinal: false,
       },
     ];
-    render(<CreateTaskModal open onClose={vi.fn()} />, {
-      wrapper: createWrapper(),
-    });
-    await chooseBeta();
+    render(
+      <CreateTaskModal
+        open
+        onClose={vi.fn()}
+        defaultAssigneeId="user-1"
+        defaultProjectId="project-2"
+      />,
+      { wrapper: createWrapper() },
+    );
     expect(screen.getByText("Ready for work")).toBeInTheDocument();
+    expect(
+      screen.getByText("common:modals.createTask.startDate"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("common:modals.createTask.dueDate"),
+    ).toBeInTheDocument();
     enterTitle();
     submit();
     await vi.waitFor(() =>
       expect(createTask).toHaveBeenCalledWith(
-        expect.objectContaining({ status: "ready-for-work" }),
+        expect.objectContaining({
+          status: "ready-for-work",
+          projectId: "project-2",
+          userId: "user-1",
+          startDate: undefined,
+          dueDate: undefined,
+        }),
       ),
     );
   });

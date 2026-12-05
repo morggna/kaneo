@@ -202,7 +202,6 @@ function RouteComponent() {
       <CreateTaskModal
         open={isCreateTaskOpen}
         onClose={() => setIsCreateTaskOpen(false)}
-        defaultDueDate={selectedDate}
         defaultAssigneeId={user?.id}
         defaultProjectId={defaultProjectId}
       />
