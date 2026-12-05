@@ -10,6 +10,7 @@
 		"backgroundColor": "#FAFAFA",
 		"ios": {
 			"bundleIdentifier": "net.nouo.kaneo",
+			"buildNumber": "2",
 			"supportsTablet": true,
 			"icon": "./assets/images/icon.png",
 			"config": {

@@ -30,7 +30,6 @@ import {
   sameDay,
   ticketId,
   today,
-  toIsoDay,
   type Day,
 } from "@/lib/format";
 import { useMe } from "@/lib/hooks";
@@ -274,7 +273,6 @@ export function HomeTabView({
       params: {
         projectId,
         workspaceId: workspace.id,
-        dueDate: toIsoDay(selectedDay),
         ...(me.data?.id ? { assigneeId: me.data.id } : {}),
       },
     });

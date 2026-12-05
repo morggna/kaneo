@@ -103,3 +103,30 @@ jobs:
           path: ${{ runner.temp }}/${{ steps.ipa.outputs.name }}.ipa
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish signed Kaneo
+        env:
+          ZSIGN_PUBLISH_TOKEN: ${{ secrets.ZSIGN_PUBLISH_TOKEN }}
+          IPA_PATH: ${{ runner.temp }}/${{ steps.ipa.outputs.name }}.ipa
+        if: ${{ env.ZSIGN_PUBLISH_TOKEN != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          response=$(mktemp "$RUNNER_TEMP/publish.XXXXXXXX")
+          trap 'rm -f -- "$response"' EXIT
+          changelog=$(git log -1 --format=%s)
+          changelog=${changelog//"$ZSIGN_PUBLISH_TOKEN"/[redacted]}
+          printf 'header = "Authorization: Bearer %s"\n' "$ZSIGN_PUBLISH_TOKEN" | \
+            curl --config - -fsS -X POST --max-time 420 \
+              --form "ipa_file=@$IPA_PATH" \
+              --form-string 'bundle_id=com.H0NZ.5DhV' \
+              --form-string 'bundle_name=Kaneo' \
+              --form-string 'url_scheme=kaneo' \
+              --form-string 'source_repo=morggna/kaneo' \
+              --form-string "commit_sha=$GITHUB_SHA" \
+              --form-string "changelog=$changelog" \
+              --output "$response" https://sign.nouo.net/api/publish
+          jq -e --arg sha "$GITHUB_SHA" \
+            '.bundle_id == "com.H0NZ.5DhV" and .commit_sha == $sha and .source == "ci"' "$response" >/dev/null
+          echo 'Kaneo signed release published.' >> "$GITHUB_STEP_SUMMARY"
