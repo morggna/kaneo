@@ -3434,7 +3434,9 @@
 			"deleteAction": "Tapşırığı sil",
 			"completeAria": "Alt tapşırığı tamamlanmış kimi işarələ",
 			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
-			"progress": "{{completed}} of {{total}} subtasks completed"
+			"progress": "{{completed}} of {{total}} subtasks completed",
+			"collapse": "Yığ",
+			"expand": "Genişləndir"
 		},
 		"properties": {
 			"title": "Xüsusiyyətlər",

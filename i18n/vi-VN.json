@@ -3380,7 +3380,9 @@
 			"deleteAction": "Xóa công việc",
 			"completeAria": "Đánh dấu hoàn thành công việc con",
 			"progress": "Đã hoàn thành {{completed}} trên {{total}} công việc con",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"collapse": "Thu gọn",
+			"expand": "Mở rộng"
 		},
 		"properties": {
 			"title": "Thuộc tính",

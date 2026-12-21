@@ -134,7 +134,7 @@ function TaskCardContent({
             onPointerLeave={() => setIsPressed(false)}
             onPointerCancel={() => setIsPressed(false)}
             className={cn(
-              "group relative flex flex-col rounded-[10px] border p-3 transition-[background-color,border-color,box-shadow,scale] duration-150 ease-out",
+              "group relative flex flex-col overflow-visible rounded-xl border p-4 transition-[background-color,border-color,box-shadow,scale] duration-150 ease-out",
               isPressed && "scale-[0.98]",
               disableDragDrop ? "cursor-default" : "cursor-move",
               taskIsCompleted
@@ -185,11 +185,11 @@ function TaskCardContent({
 
             <div
               className={cn(
-                "line-clamp-3 break-words text-[13px] leading-[18px]",
+                "line-clamp-3 break-words text-[14.5px] leading-[21px]",
                 showIdRow && "mt-1",
                 taskIsCompleted
                   ? "text-board-title-done"
-                  : "font-medium text-board-title",
+                  : "font-semibold text-board-title",
               )}
             >
               {task.title}

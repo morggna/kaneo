@@ -3409,6 +3409,8 @@
 			"parentPlaceholder": "Set parent task…"
 		},
 		"subtasks": {
+			"expand": "Expand",
+			"collapse": "Collapse",
 			"progress": "{{completed}} of {{total}} subtasks completed",
 			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
 			"title": "Sub-tasks",

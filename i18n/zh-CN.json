@@ -3368,6 +3368,8 @@
 			"parentPlaceholder": "设置父任务…"
 		},
 		"subtasks": {
+			"expand": "展开",
+			"collapse": "收起",
 			"title": "子任务",
 			"inputPlaceholder": "子任务标题…",
 			"addAction": "添加",

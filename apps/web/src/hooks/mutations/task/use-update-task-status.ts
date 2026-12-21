@@ -17,7 +17,7 @@ export function useUpdateTaskStatus() {
       queryClient.invalidateQueries({
         queryKey: ["task", variables.id],
       });
-      queryClient.invalidateQueries({
+      const refreshed = queryClient.invalidateQueries({
         queryKey: ["tasks", variables.projectId],
       });
       queryClient.invalidateQueries({
@@ -33,6 +33,7 @@ export function useUpdateTaskStatus() {
       // assignee, so they stale here; the project-scoped query returns edges
       // alone and does not.
       queryClient.invalidateQueries({ predicate: isPerTaskRelationQuery });
+      return refreshed;
     },
   });
 }

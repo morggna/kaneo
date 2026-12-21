@@ -3434,7 +3434,9 @@
 			"deleteAction": "Избриши задача",
 			"completeAria": "Означи ја подзадачата како завршена",
 			"progress": "Завршени се {{completed}} од {{total}} подзадачи",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"collapse": "Собери",
+			"expand": "Прошири"
 		},
 		"properties": {
 			"title": "Својства",

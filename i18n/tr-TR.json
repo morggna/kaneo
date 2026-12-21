@@ -3434,7 +3434,9 @@
 			"deleteAction": "Talebi Sil",
 			"completeAria": "Alt talebi tamamlandı olarak işaretle",
 			"progress": "{{total}} alt görevin {{completed}} tanesi tamamlandı",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"collapse": "Daralt",
+			"expand": "Genişlet"
 		},
 		"properties": {
 			"title": "Özellikler",

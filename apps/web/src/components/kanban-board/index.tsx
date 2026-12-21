@@ -1,5 +1,6 @@
 import { useProjectSubtasks } from "@/hooks/use-project-subtasks";
 import type Task from "@/types/task";
+import { useSubtaskCompletion } from "./use-subtask-completion";
 import { BoardSubtasks } from "./board-subtasks";
 import { invalidateMyWork } from "@/lib/invalidate-my-work";
 import { markBoardCacheChanged } from "@/lib/board-cache-version";
@@ -91,10 +92,12 @@ function KanbanBoard({
     }),
     [project, roots],
   );
+  const completion = useSubtaskCompletion(fullProject);
   const hierarchy = useMemo(
     () => ({
       subtaskChildren,
       tasksById,
+      completion,
       expandedCardIds,
       toggleTaskExpanded,
       columns: fullProject.columns,
@@ -103,6 +106,7 @@ function KanbanBoard({
     [
       subtaskChildren,
       tasksById,
+      completion,
       expandedCardIds,
       toggleTaskExpanded,
       fullProject.columns,
@@ -337,7 +341,7 @@ function KanbanBoard({
             {[0, 1, 2, 3].map((i) => (
               <div
                 key={`kanban-column-skeleton-${i}`}
-                className="h-full min-w-[min(20rem,calc(100vw-4.5rem))] w-full flex-1 rounded-xl border border-border/70 bg-card"
+                className="h-full max-w-[26rem] min-w-[min(22rem,calc(100vw-4.5rem))] w-full flex-1 rounded-xl border border-border/70 bg-card"
               >
                 <div className="px-4 py-3 flex items-center justify-between">
                   <div className="w-24 h-5 bg-muted/50 rounded animate-pulse" />
@@ -403,7 +407,7 @@ function KanbanBoard({
               {(dragPreview.preview ?? queuedProject).columns.map((column) => (
                 <div
                   key={column.id}
-                  className="h-full max-w-96 min-w-[min(20rem,calc(100vw-4.5rem))] shrink-0 flex-1 snap-start"
+                  className="h-full max-w-[26rem] min-w-[min(22rem,calc(100vw-4.5rem))] shrink-0 flex-1 snap-start"
                 >
                   <Column
                     column={column}

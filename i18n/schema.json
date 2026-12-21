@@ -13951,6 +13951,12 @@
 					"type": "object",
 					"additionalProperties": false,
 					"properties": {
+						"expand": {
+							"type": "string"
+						},
+						"collapse": {
+							"type": "string"
+						},
 						"progress": {
 							"type": "string"
 						},
@@ -13992,6 +13998,8 @@
 						}
 					},
 					"required": [
+						"expand",
+						"collapse",
 						"progress",
 						"noCompletionColumn",
 						"title",
@@ -18982,6 +18990,24 @@
 								"moved": {
 									"type": "string"
 								},
+								"movedWithChildren_one": {
+									"type": "string"
+								},
+								"movedWithChildren_zero": {
+									"type": "string"
+								},
+								"movedWithChildren_two": {
+									"type": "string"
+								},
+								"movedWithChildren_few": {
+									"type": "string"
+								},
+								"movedWithChildren_many": {
+									"type": "string"
+								},
+								"movedWithChildren_other": {
+									"type": "string"
+								},
 								"deleted": {
 									"type": "string"
 								},
@@ -19480,6 +19506,9 @@
 						"showArchived": {
 							"type": "string"
 						},
+						"showSubtasks": {
+							"type": "string"
+						},
 						"refresh": {
 							"type": "string"
 						},
@@ -19554,6 +19583,7 @@
 						"showPlanned",
 						"hideArchived",
 						"showArchived",
+						"showSubtasks",
 						"refresh",
 						"planned",
 						"archived",

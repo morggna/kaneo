@@ -16,6 +16,8 @@ import type { ProjectWithTasks } from "@/types/project";
 import KanbanBoard from "./index";
 
 const mocks = vi.hoisted(() => ({
+  update: vi.fn(),
+  error: vi.fn(),
   navigate: vi.fn(),
   project: null as unknown,
   edges: [] as {
@@ -36,6 +38,10 @@ const mocks = vi.hoisted(() => ({
       ) => void)
     | undefined,
 }));
+vi.mock("@/hooks/mutations/task/use-update-task-status", () => ({
+  useUpdateTaskStatus: () => ({ mutateAsync: mocks.update }),
+}));
+vi.mock("@/lib/toast", () => ({ toast: { error: mocks.error } }));
 vi.mock("@tanstack/react-query", () => ({
   useIsFetching: () => Number(mocks.isFetching),
   useQueryClient: () => ({
@@ -61,7 +67,13 @@ vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: vi.fn() },
   useTranslation: () => ({
     t: (key: string, options?: { sort?: string }) =>
-      options?.sort ? `${key}:${options.sort}` : key,
+      options?.sort
+        ? `${key}:${options.sort}`
+        : key === "tasks:subtasks.expand"
+          ? "展开"
+          : key === "tasks:subtasks.collapse"
+            ? "收起"
+            : key,
   }),
 }));
 vi.mock("@/store/project", () => ({
@@ -600,6 +612,83 @@ it("folds across columns, opens the completed child, persists per project and co
   fireEvent.click(view.getByText("1/2"));
   expect(view.queryByText("Task c")).toBeNull();
   expect(localStorage.getItem(key)).toBeNull();
+});
+
+it("checks immediately, blocks repeats, and rolls back a failed request without opening the sheet", async () => {
+  const project = hierarchyBoard();
+  let fail!: (error: Error) => void;
+  const request = new Promise<void>((_, reject) => {
+    fail = reject;
+  });
+  mocks.update.mockReturnValueOnce(request);
+  const view = render(<KanbanBoard project={project} />);
+  const expand = view.getByText("1/2").closest("button");
+  expect(expand).toHaveClass("ml-auto");
+  expect(expand).toHaveTextContent("展开");
+  fireEvent.click(view.getByText("1/2"));
+  expect(expand).toHaveTextContent("收起");
+  const box = view.getByRole("checkbox", { name: "Task hidden" });
+  fireEvent.click(box);
+  fireEvent.click(box);
+  expect(mocks.update).toHaveBeenCalledOnce();
+  expect(mocks.update).toHaveBeenCalledWith({
+    id: "hidden",
+    projectId: "p",
+    status: "done",
+  });
+  expect(box).toBeDisabled();
+  expect(expand).toHaveTextContent("2/2");
+  expect(view.getByText("Task hidden")).toHaveClass("line-through");
+  await act(async () => fail(new Error("offline")));
+  expect(expand).toHaveTextContent("1/2");
+  expect(box).toHaveAttribute("aria-checked", "false");
+  expect(mocks.error).toHaveBeenCalledOnce();
+  expect(mocks.navigate).not.toHaveBeenCalled();
+});
+
+it("restores the previous column and falls back to the first open column", async () => {
+  const project = hierarchyBoard();
+  project.columns.unshift({
+    ...project.columns[0],
+    id: "backlog",
+    slug: "backlog",
+    tasks: [],
+  });
+  const view = render(<KanbanBoard project={project} />);
+  fireEvent.click(view.getByText("1/2"));
+  const box = view.getByRole("checkbox", { name: "Task hidden" });
+  await act(async () => {
+    fireEvent.click(box);
+  });
+  const refreshed = structuredClone(project);
+  const child = refreshed.columns[1].tasks.splice(1, 1)[0];
+  refreshed.columns[2].tasks.push({ ...child, status: "done" });
+  mocks.project = refreshed;
+  view.rerender(<KanbanBoard project={refreshed} />);
+  await act(async () => {
+    fireEvent.click(view.getByRole("checkbox", { name: "Task hidden" }));
+  });
+  expect(mocks.update).toHaveBeenLastCalledWith({
+    id: "hidden",
+    projectId: "p",
+    status: "todo",
+  });
+  await act(async () => {
+    fireEvent.click(view.getByRole("checkbox", { name: "Task c" }));
+  });
+  expect(mocks.update).toHaveBeenLastCalledWith({
+    id: "c",
+    projectId: "p",
+    status: "backlog",
+  });
+});
+
+it("disables completion without a final column", () => {
+  const project = hierarchyBoard();
+  project.columns[1].isFinal = false;
+  const view = render(<KanbanBoard project={project} />);
+  fireEvent.click(view.getByText("0/2"));
+  expect(view.getAllByRole("checkbox")[0]).toBeDisabled();
 });
 
 it("can expand lookup-only children with Include subtasks disabled", () => {

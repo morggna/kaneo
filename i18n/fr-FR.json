@@ -3488,7 +3488,9 @@
 			"deleteAction": "Supprimer la tâche",
 			"completeAria": "Marquer la sous-tâche comme terminée",
 			"progress": "{{completed}} sous-tâches terminées sur {{total}}",
-			"noCompletionColumn": "Ce projet ne possède aucune colonne correspondante pour terminer ou rouvrir cette sous-tâche."
+			"noCompletionColumn": "Ce projet ne possède aucune colonne correspondante pour terminer ou rouvrir cette sous-tâche.",
+			"collapse": "Réduire",
+			"expand": "Développer"
 		},
 		"properties": {
 			"title": "Propriétés",

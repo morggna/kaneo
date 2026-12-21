@@ -43,7 +43,7 @@ export default defineConfig({
   },
   define: {
     __APP_VERSION__: JSON.stringify(
-      process.env.KANEO_APP_VERSION || `${packageJson.version}-mona5`,
+      process.env.KANEO_APP_VERSION || `${packageJson.version}-mona6`,
     ),
   },
   base: "/",

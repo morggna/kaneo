@@ -3488,7 +3488,9 @@
 			"deleteAction": "Eliminar tarea",
 			"completeAria": "Marcar subtarea como completada",
 			"progress": "{{completed}} de {{total}} subtareas completadas",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"collapse": "Contraer",
+			"expand": "Expandir"
 		},
 		"properties": {
 			"title": "Propiedades",

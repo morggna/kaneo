@@ -1,13 +1,12 @@
 import { useNavigate } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { stopCardEvents } from "@/components/task-chips/stop-card-events";
 import { SubtaskProgressGlyph } from "@/components/task-chips/subtask-progress-glyph";
 import { SubtasksChip } from "@/components/task-chips/subtasks-chip";
-import { taskChipClass } from "@/components/task-chips/task-chip-class";
+import { CompletionCheckbox } from "@/components/task-chips/completion-checkbox";
 import { cn } from "@/lib/cn";
-import { getColumnIcon } from "@/lib/column";
 import { formatDateMedium } from "@/lib/format";
 import { flattenSubtaskRows } from "@/lib/subtask-tree";
 import type Task from "@/types/task";
@@ -49,64 +48,91 @@ export function InlineSubtasks({
   const children = (board.subtaskChildren.get(task.id) ?? []).flatMap(
     (id) => board.tasksById.get(id) ?? [],
   );
+  const { optimisticStatusById, toggle } = board.completion;
+  const isDone = (child: Task) =>
+    board.columns.some(
+      (column) =>
+        column.isFinal &&
+        column.slug === (optimisticStatusById.get(child.id) ?? child.status),
+    );
   const counts = {
-    completed: children.filter(
-      (child) =>
-        board.columns.find((column) => column.slug === child.status)?.isFinal,
-    ).length,
+    completed: children.filter(isDone).length,
     total: children.length,
   };
+  const label = expanded
+    ? t("tasks:subtasks.collapse")
+    : t("tasks:subtasks.expand");
+  const button = (
+    <button
+      type="button"
+      {...events}
+      aria-expanded={expanded}
+      aria-label={`${label} · ${t("tasks:subtasks.progress", counts)}`}
+      className="ml-auto inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-border/80 bg-muted/75 px-2.5 text-xs font-medium text-foreground shadow-2xs transition-all hover:border-border hover:bg-accent active:scale-95 [&>svg]:size-3.5"
+      onClick={(event) => {
+        event.stopPropagation();
+        board.toggleTaskExpanded(task.id);
+      }}
+    >
+      <SubtaskProgressGlyph {...counts} />
+      <span className="tabular-nums">
+        {counts.completed}/{counts.total}
+      </span>
+      <span>{label}</span>
+      <ChevronDown
+        className={cn(
+          "size-3.5 transition-transform duration-200",
+          expanded && "rotate-180",
+        )}
+      />
+    </button>
+  );
   return (
     <>
-      <button
-        type="button"
-        {...events}
-        aria-expanded={expanded}
-        aria-label={t("tasks:subtasks.progress", counts)}
-        className={cn(
-          taskChipClass,
-          "tabular-nums",
-          completed && "mt-2 self-start",
-        )}
-        onClick={(event) => {
-          event.stopPropagation();
-          board.toggleTaskExpanded(task.id);
-        }}
-      >
-        <SubtaskProgressGlyph {...counts} />
-        {counts.completed}/{counts.total}
-        <ChevronRight
-          className={cn("transition-transform", expanded && "rotate-90")}
-        />
-      </button>
+      {completed ? (
+        <div className="mt-2.5 flex w-full items-center justify-end">
+          {button}
+        </div>
+      ) : (
+        button
+      )}
       {expanded && (
-        <div className="mt-2 w-full min-w-0 basis-full border-t border-border/50 pt-1.5">
+        <div className="mt-2 w-full min-w-0 basis-full space-y-1 overflow-visible border-t border-border/50 pt-1.5">
           {rows.map(({ task: child, depth, rowId }) => {
-            const column = board.columns.find(
-              (column) => column.slug === child.status,
+            const done = isDone(child);
+            const available = board.columns.some(
+              (column) => Boolean(column.isFinal) !== done,
             );
-            const done = column?.isFinal ?? false;
             return (
-              <button
+              <div
                 key={rowId}
-                type="button"
-                {...events}
-                className="flex w-full cursor-pointer items-center gap-1.5 rounded-md py-1 pr-1 text-left text-xs hover:bg-chip-hover [&_svg]:size-3.5 [&_svg]:shrink-0"
+                className="flex min-h-[34px] w-full items-center gap-2.5 overflow-visible rounded-lg px-2 py-1.5 text-[13.5px] leading-snug hover:bg-chip-hover"
                 style={{ paddingLeft: Math.min(depth, 5) * 8 }}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  void navigate({ to: ".", search: { taskId: child.id } });
-                }}
               >
-                {getColumnIcon(child.status, done, column?.icon)}
-                <span
+                <CompletionCheckbox
+                  checked={done}
+                  disabled={!available || optimisticStatusById.has(child.id)}
+                  label={
+                    available
+                      ? child.title
+                      : t("tasks:subtasks.noCompletionColumn")
+                  }
+                  onToggle={() => void toggle(child, done)}
+                />
+                <button
+                  type="button"
+                  {...events}
                   className={cn(
-                    "truncate",
+                    "min-w-0 flex-1 cursor-pointer truncate text-left",
                     done && "text-muted-foreground line-through",
                   )}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    void navigate({ to: ".", search: { taskId: child.id } });
+                  }}
                 >
                   {child.title}
-                </span>
+                </button>
                 {child.dueDate && (
                   <time
                     className="ml-auto shrink-0 text-[11px] text-muted-foreground"
@@ -115,7 +141,7 @@ export function InlineSubtasks({
                     {formatDateMedium(child.dueDate)}
                   </time>
                 )}
-              </button>
+              </div>
             );
           })}
         </div>

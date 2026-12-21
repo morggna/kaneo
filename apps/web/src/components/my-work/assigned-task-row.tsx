@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Check } from "lucide-react";
+import { CompletionCheckbox } from "@/components/task-chips/completion-checkbox";
 import { useTranslation } from "react-i18next";
 import type { AssignedTask } from "@/fetchers/task/get-assigned-tasks";
 import { cn } from "@/lib/cn";
@@ -81,23 +81,13 @@ export function AssignedTaskRow({
         <span className="flex w-4 shrink-0 justify-center [&_svg]:size-3.5">
           {getPriorityIcon(task.priority)}
         </span>
-        <button
-          type="button"
+        <CompletionCheckbox
+          checked={isCompleting}
           disabled={isCompleting}
-          onClick={() => onComplete(task)}
-          title={completeLabel}
-          aria-label={completeLabel}
-          className="group/check relative flex size-5 shrink-0 items-center justify-center rounded-full outline-none transition-colors hover:bg-emerald-500/15 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-        >
-          <span className="flex items-center justify-center transition-opacity group-hover/check:opacity-0">
-            {getColumnIcon(task.status, false, task.statusIcon)}
-          </span>
-          <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover/check:opacity-100">
-            <span className="flex size-4 items-center justify-center rounded-full border border-emerald-500/80 bg-emerald-500/15 text-emerald-500">
-              <Check className="size-2.5 stroke-[2.75]" />
-            </span>
-          </span>
-        </button>
+          label={completeLabel}
+          onToggle={() => onComplete(task)}
+          action
+        />
         <Link
           to="/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId"
           params={{ workspaceId, projectId: task.projectId, taskId: task.id }}
