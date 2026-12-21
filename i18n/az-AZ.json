@@ -4503,7 +4503,8 @@
 			"showTasks_other": "{{count}} tapşırığı göstər",
 			"switchProject": "Layihəni dəyiş",
 			"tasksNotOnTheBoardYet": "Hələ lövhədə olmayan tapşırıqlar",
-			"unassigned": "Təyin olunmayıb"
+			"unassigned": "Təyin olunmayıb",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"common": {
 			"cancel": "Ləğv et",
@@ -5056,7 +5057,9 @@
 				"moved": "Tapşırıq köçürüldü",
 				"moveTitle": "Layihəyə köçür",
 				"refresh": "Yenilə",
-				"share": "Paylaş"
+				"share": "Paylaş",
+				"movedWithChildren_one": "Moved task and {{count}} subtask",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"relations": {
 				"blockedBy": "Bloklayan",

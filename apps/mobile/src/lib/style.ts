@@ -1,5 +1,21 @@
 import { i18n } from "@/lib/i18n";
 
+const defaultColumns = {
+  "to-do": "To Do",
+  "in-progress": "In Progress",
+  "in-review": "In Review",
+  done: "Done",
+} as const;
+
+export function columnDisplayName(slug: string, name?: string | null): string {
+  if (Object.hasOwn(defaultColumns, slug)) {
+    const key = slug as keyof typeof defaultColumns;
+    if (!name?.trim() || name.trim() === defaultColumns[key])
+      return i18n.t(`tasks:status.${key}`);
+  }
+  return name || slug;
+}
+
 export const PRIORITIES = [
   {
     value: "no-priority",

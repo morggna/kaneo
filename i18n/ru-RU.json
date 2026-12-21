@@ -4779,7 +4779,11 @@
 				"moved": "Задача перемещена",
 				"deleted": "Задача удалена",
 				"deleteTitle": "Удалить задачу?",
-				"deleteMessage": "«{{title}}» и её комментарии будут удалены безвозвратно."
+				"deleteMessage": "«{{title}}» и её комментарии будут удалены безвозвратно.",
+				"movedWithChildren_few": "Moved task and {{count}} subtasks",
+				"movedWithChildren_many": "Moved task and {{count}} subtasks",
+				"movedWithChildren_one": "Moved task and {{count}} subtask",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"screen": {
 				"copyLink": "Скопировать ссылку",
@@ -4912,7 +4916,8 @@
 			"sendToTopOfColumn": "В начало колонки",
 			"sendToBottomOfColumn": "В конец колонки",
 			"openTask": "Открыть задачу",
-			"searchPeople": "Поиск людей"
+			"searchPeople": "Поиск людей",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"projectSettings": {
 			"deleteNamedTitle": "Удалить «{{name}}»?",

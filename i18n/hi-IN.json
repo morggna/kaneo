@@ -4567,7 +4567,9 @@
 				"moved": "कार्य ले जाया गया",
 				"deleted": "कार्य हटा दिया गया",
 				"deleteTitle": "कार्य हटाएँ?",
-				"deleteMessage": "“{{title}}” और उसकी टिप्पणियाँ हमेशा के लिए हटा दी जाएँगी।"
+				"deleteMessage": "“{{title}}” और उसकी टिप्पणियाँ हमेशा के लिए हटा दी जाएँगी।",
+				"movedWithChildren_one": "Moved task and {{count}} subtask",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"screen": {
 				"copyLink": "लिंक कॉपी करें",
@@ -4694,7 +4696,8 @@
 			"sendToTopOfColumn": "कॉलम में सबसे ऊपर भेजें",
 			"sendToBottomOfColumn": "कॉलम में सबसे नीचे भेजें",
 			"openTask": "कार्य खोलें",
-			"searchPeople": "लोगों को खोजें"
+			"searchPeople": "लोगों को खोजें",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"projectSettings": {
 			"deleteNamedTitle": "“{{name}}” हटाएँ?",

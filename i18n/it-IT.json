@@ -4647,7 +4647,10 @@
 				"moved": "Attività spostata",
 				"deleted": "Attività eliminata",
 				"deleteTitle": "Eliminare l'attività?",
-				"deleteMessage": "“{{title}}” e i suoi commenti verranno eliminati definitivamente."
+				"deleteMessage": "“{{title}}” e i suoi commenti verranno eliminati definitivamente.",
+				"movedWithChildren_many": "Moved task and {{count}} subtasks",
+				"movedWithChildren_one": "Moved task and {{count}} subtask",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"screen": {
 				"copyLink": "Copia link",
@@ -4777,7 +4780,8 @@
 			"openTask": "Apri attività",
 			"searchPeople": "Cerca persone",
 			"dueDateOverdue_many": "{{date}}, {{count}} g di ritardo",
-			"showTasks_many": "Mostra {{count}} attività"
+			"showTasks_many": "Mostra {{count}} attività",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"projectSettings": {
 			"deleteNamedTitle": "Eliminare “{{name}}”?",

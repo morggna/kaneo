@@ -23,6 +23,7 @@ export type InstanceConfig = {
 };
 
 export type CurrentUser = {
+  locale?: string | null;
   id: string;
   name: string;
   email: string;

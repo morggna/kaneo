@@ -26,6 +26,9 @@ import {
   requestNotificationPermission,
   setBackgroundChecks,
 } from "@/lib/background";
+import { Platform, Settings } from "react-native";
+import { useMe } from "@/lib/hooks";
+import { api } from "@/lib/api/endpoints";
 import { loadDeviceLocale } from "@/lib/i18n";
 import { queryClient } from "@/lib/query";
 import { sessionStore, useSessionState } from "@/lib/session";
@@ -42,6 +45,14 @@ Notifications.setNotificationHandler({
   }),
 });
 
+function deviceLanguage(): string | undefined {
+  if (Platform.OS !== "ios") return;
+  const languages = Settings.get("AppleLanguages");
+  return Array.isArray(languages) && typeof languages[0] === "string"
+    ? languages[0]
+    : undefined;
+}
+
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
     Geist_400Regular,
@@ -56,7 +67,9 @@ export default function RootLayout() {
 
   useEffect(() => {
     void sessionStore.hydrate();
-    void loadDeviceLocale().finally(() => setLocaleLoaded(true));
+    void loadDeviceLocale(null, deviceLanguage()).finally(() =>
+      setLocaleLoaded(true),
+    );
   }, []);
 
   const loaded = fontsLoaded && ready && localeLoaded;
@@ -85,6 +98,24 @@ function AppStack() {
   const toast = useToast();
   const { t } = useTranslation(["mobile"]);
   const signedIn = !!session;
+  const preferred = useMe().data?.locale;
+  useEffect(() => {
+    let active = true;
+    async function syncLocale() {
+      // Older /user/me responses omit locale. Better Auth includes it on bearer sessions.
+      const locale =
+        session &&
+        (preferred ??
+          (session.credentialType === "bearer"
+            ? await api.sessionLocale().catch(() => null)
+            : null));
+      if (active) await loadDeviceLocale(locale, deviceLanguage());
+    }
+    void syncLocale();
+    return () => {
+      active = false;
+    };
+  }, [preferred, session]);
 
   // A 401 on a signed-in request means the session was revoked elsewhere.
   useEffect(

@@ -4487,7 +4487,8 @@
 				"moved": "Tugas dipindahkan",
 				"deleted": "Tugas dihapus",
 				"deleteTitle": "Hapus tugas?",
-				"deleteMessage": "“{{title}}” dan komentarnya akan dihapus permanen."
+				"deleteMessage": "“{{title}}” dan komentarnya akan dihapus permanen.",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"screen": {
 				"copyLink": "Salin tautan",
@@ -4611,7 +4612,8 @@
 			"sendToTopOfColumn": "Pindahkan ke atas kolom",
 			"sendToBottomOfColumn": "Pindahkan ke bawah kolom",
 			"openTask": "Buka tugas",
-			"searchPeople": "Cari orang"
+			"searchPeople": "Cari orang",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"projectSettings": {
 			"deleteNamedTitle": "Hapus “{{name}}”?",

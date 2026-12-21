@@ -4567,7 +4567,9 @@
 				"moved": "Η εργασία μετακινήθηκε",
 				"deleted": "Η εργασία διαγράφηκε",
 				"deleteTitle": "Διαγραφή εργασίας;",
-				"deleteMessage": "Η «{{title}}» και τα σχόλιά της θα διαγραφούν οριστικά."
+				"deleteMessage": "Η «{{title}}» και τα σχόλιά της θα διαγραφούν οριστικά.",
+				"movedWithChildren_one": "Moved task and {{count}} subtask",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"screen": {
 				"copyLink": "Αντιγραφή συνδέσμου",
@@ -4694,7 +4696,8 @@
 			"sendToTopOfColumn": "Στην κορυφή της στήλης",
 			"sendToBottomOfColumn": "Στο τέλος της στήλης",
 			"openTask": "Άνοιγμα εργασίας",
-			"searchPeople": "Αναζήτηση ατόμων"
+			"searchPeople": "Αναζήτηση ατόμων",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"projectSettings": {
 			"deleteNamedTitle": "Διαγραφή «{{name}}»;",

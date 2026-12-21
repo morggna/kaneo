@@ -53,6 +53,12 @@ const del = <T>(
 /** Kaneo REST API. Every route lives under `/api`; Better Auth routes are under `/api/auth`. */
 export const api = {
   // --- User ---
+  sessionLocale: async () =>
+    (
+      await get<{ user?: { locale?: string | null } } | null>(
+        "api/auth/get-session",
+      )
+    )?.user?.locale,
   me: () => get<CurrentUser>("api/user/me"),
   updateUser: (body: { name?: string; image?: string | null }) =>
     request<unknown>("api/auth/update-user", {
@@ -228,10 +234,17 @@ export const api = {
     id: string,
     destinationProjectId: string,
     destinationStatus?: string,
+    includeSubtasks = true,
   ) =>
-    put<unknown>(`api/task/move/${id}`, {
+    put<{
+      task?: Task;
+      sourceProjectId?: string;
+      destinationProjectId?: string;
+      movedSubtaskCount?: number;
+    }>(`api/task/move/${id}`, {
       destinationProjectId,
       destinationStatus,
+      includeSubtasks,
     }),
   duplicateTask: (id: string) => post<Task>(`api/task/duplicate/${id}`, {}),
   reorderTasks: (
@@ -317,6 +330,8 @@ export const api = {
   ) => put<TimeEntry>(`api/time-entry/${id}`, body),
 
   // --- Relations & links ---
+  projectRelations: (projectId: string) =>
+    get<TaskRelation[]>(`api/task-relation/project/${projectId}`),
   relations: (taskId: string) =>
     get<TaskRelation[]>(`api/task-relation/${taskId}`),
   createRelation: (

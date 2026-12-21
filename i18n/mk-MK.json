@@ -4567,7 +4567,9 @@
 				"moved": "Задачата е преместена",
 				"deleted": "Задачата е избришана",
 				"deleteTitle": "Да се избрише задачата?",
-				"deleteMessage": "„{{title}}“ и нејзините коментари ќе бидат трајно избришани."
+				"deleteMessage": "„{{title}}“ и нејзините коментари ќе бидат трајно избришани.",
+				"movedWithChildren_one": "Moved task and {{count}} subtask",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"screen": {
 				"copyLink": "Копирај врска",
@@ -4694,7 +4696,8 @@
 			"sendToTopOfColumn": "На врвот на колоната",
 			"sendToBottomOfColumn": "На дното на колоната",
 			"openTask": "Отвори задача",
-			"searchPeople": "Пребарај луѓе"
+			"searchPeople": "Пребарај луѓе",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"projectSettings": {
 			"deleteNamedTitle": "Да се избрише „{{name}}“?",

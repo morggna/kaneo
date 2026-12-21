@@ -1,4 +1,5 @@
-import { CalendarDays, CalendarPlus, Tag } from "lucide-react-native";
+import { columnDisplayName } from "@/lib/style";
+import { Folder, CalendarDays, CalendarPlus, Tag } from "lucide-react-native";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -72,11 +73,13 @@ function PropChip({
 
 export function Properties({
   detail,
+  onPickProject,
   members,
   currentUserId,
   workspaceId,
 }: {
   detail: TaskDetail;
+  onPickProject?: () => void;
   members: WorkspaceMember[];
   currentUserId: string;
   workspaceId?: string | null;
@@ -97,6 +100,14 @@ export function Properties({
 
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+      {onPickProject ? (
+        <PropChip onPress={onPickProject}>
+          <Folder size={15} color={c.muted} />
+          <Txt variant="bodySm" numberOfLines={1} style={{ maxWidth: 180 }}>
+            {detail.project?.name ?? t("mobile:taskDetail.menu.moveTitle")}
+          </Txt>
+        </PropChip>
+      ) : null}
       <PropChip onPress={() => setPicker("status")}>
         <StatusIcon
           status={task.status}
@@ -223,7 +234,7 @@ export function Properties({
           },
           ...columns.map((col) => ({
             value: col.slug,
-            label: col.name,
+            label: columnDisplayName(col.slug, col.name),
             hint: col.isFinal ? t("mobile:taskFields.doneColumn") : null,
             leading: (
               <StatusIcon

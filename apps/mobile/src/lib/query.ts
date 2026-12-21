@@ -22,6 +22,7 @@ export const qk = {
   projects: (workspaceId: string, archived = false) =>
     ["projects", workspaceId, archived] as const,
   project: (id: string) => ["project", id] as const,
+  projectRelations: (id: string) => ["projectRelations", id] as const,
   board: (projectId: string) => ["board", projectId] as const,
   assigned: (workspaceId: string) => ["assigned", workspaceId] as const,
   notifications: (workspaceId: string) =>

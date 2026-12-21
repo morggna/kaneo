@@ -4586,7 +4586,8 @@
 			"showTasks_other": "Mostrar {{count}} tarefas",
 			"switchProject": "Trocar de projeto",
 			"tasksNotOnTheBoardYet": "Tarefas que ainda não estão no quadro",
-			"unassigned": "Não atribuído"
+			"unassigned": "Não atribuído",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"common": {
 			"cancel": "Cancelar",
@@ -5143,7 +5144,10 @@
 				"moved": "Tarefa movida",
 				"moveTitle": "Mover para projeto",
 				"refresh": "Atualizar",
-				"share": "Compartilhar"
+				"share": "Compartilhar",
+				"movedWithChildren_many": "Moved task and {{count}} subtasks",
+				"movedWithChildren_one": "Moved task and {{count}} subtask",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"relations": {
 				"blockedBy": "Bloqueada por",

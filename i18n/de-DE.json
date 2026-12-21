@@ -4567,7 +4567,9 @@
 				"moved": "Aufgabe verschoben",
 				"deleted": "Aufgabe gelöscht",
 				"deleteTitle": "Aufgabe löschen?",
-				"deleteMessage": "„{{title}}“ und die zugehörigen Kommentare werden endgültig gelöscht."
+				"deleteMessage": "„{{title}}“ und die zugehörigen Kommentare werden endgültig gelöscht.",
+				"movedWithChildren_one": "Moved task and {{count}} subtask",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"screen": {
 				"copyLink": "Link kopieren",
@@ -4694,7 +4696,8 @@
 			"sendToTopOfColumn": "An den Anfang der Spalte",
 			"sendToBottomOfColumn": "An das Ende der Spalte",
 			"openTask": "Aufgabe öffnen",
-			"searchPeople": "Personen suchen"
+			"searchPeople": "Personen suchen",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"projectSettings": {
 			"deleteNamedTitle": "„{{name}}“ löschen?",

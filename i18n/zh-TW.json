@@ -4420,7 +4420,8 @@
 			"showTasks_other": "顯示 {{count}} 個任務",
 			"switchProject": "切換專案",
 			"tasksNotOnTheBoardYet": "尚未加入看板的任務",
-			"unassigned": "未指派"
+			"unassigned": "未指派",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"common": {
 			"cancel": "取消",
@@ -4969,7 +4970,8 @@
 				"moved": "任務已移動",
 				"moveTitle": "移至專案",
 				"refresh": "重新整理",
-				"share": "分享"
+				"share": "分享",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"relations": {
 				"blockedBy": "受阻於",

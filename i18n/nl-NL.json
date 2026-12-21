@@ -4503,7 +4503,8 @@
 			"showTasks_other": "{{count}} taken tonen",
 			"switchProject": "Project wisselen",
 			"tasksNotOnTheBoardYet": "Taken die nog niet op het bord staan",
-			"unassigned": "Niet toegewezen"
+			"unassigned": "Niet toegewezen",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"common": {
 			"cancel": "Annuleren",
@@ -5056,7 +5057,9 @@
 				"moved": "Taak verplaatst",
 				"moveTitle": "Naar project verplaatsen",
 				"refresh": "Vernieuwen",
-				"share": "Delen"
+				"share": "Delen",
+				"movedWithChildren_one": "Moved task and {{count}} subtask",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"relations": {
 				"blockedBy": "Geblokkeerd door",

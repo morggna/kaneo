@@ -4727,7 +4727,11 @@
 				"moved": "Завдання переміщено",
 				"deleted": "Завдання видалено",
 				"deleteTitle": "Видалити завдання?",
-				"deleteMessage": "«{{title}}» і коментарі до нього буде видалено назавжди."
+				"deleteMessage": "«{{title}}» і коментарі до нього буде видалено назавжди.",
+				"movedWithChildren_few": "Moved task and {{count}} subtasks",
+				"movedWithChildren_many": "Moved task and {{count}} subtasks",
+				"movedWithChildren_one": "Moved task and {{count}} subtask",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"screen": {
 				"copyLink": "Скопіювати посилання",
@@ -4860,7 +4864,8 @@
 			"sendToTopOfColumn": "На початок колонки",
 			"sendToBottomOfColumn": "У кінець колонки",
 			"openTask": "Відкрити завдання",
-			"searchPeople": "Пошук людей"
+			"searchPeople": "Пошук людей",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"projectSettings": {
 			"deleteNamedTitle": "Видалити «{{name}}»?",

@@ -3,7 +3,9 @@ import { CalendarDays, ListTree } from "lucide-react-native";
 import { View } from "react-native";
 
 import { Avatar } from "@/components/avatar";
-import { PriorityIcon } from "@/components/icons";
+import { flattenSubtaskRows, type SubtaskTree } from "./subtask-tree";
+import { SubtaskToggle } from "./subtask-toggle";
+import { StatusIcon, PriorityIcon } from "@/components/icons";
 import { Txt } from "@/components/text";
 import { LabelTag, Touch } from "@/components/ui";
 import type { BoardTask } from "@/lib/api/types";
@@ -13,11 +15,21 @@ import { useColors } from "@/theme";
 /** The web board card: mono ID, title, label dots, a meta row; overdue cards get a red ring. */
 export function TaskCard({
   task,
+  tree,
+  expanded,
+  toggle,
+  openTask,
+  onChildLongPress,
   projectSlug,
   onPress,
   onLongPress,
 }: {
   task: BoardTask;
+  tree: SubtaskTree;
+  expanded: Record<string, boolean>;
+  toggle: (id: string) => void;
+  openTask: (task: BoardTask) => void;
+  onChildLongPress: (task: BoardTask) => void;
   projectSlug?: string;
   onPress: () => void;
   onLongPress: () => void;
@@ -26,12 +38,15 @@ export function TaskCard({
   const c = useColors();
   const overdue = isOverdue(task.dueDate);
   const late = daysOverdue(task.dueDate);
+  const rows = flattenSubtaskRows([task], tree, expanded);
+  const root = rows[0]!;
   const subtasks = task.subtaskCounts?.total
     ? `${task.subtaskCounts.completed ?? 0}/${task.subtaskCounts.total}`
     : null;
   const hasMeta =
     (task.priority && task.priority !== "no-priority") ||
     task.dueDate ||
+    root.childCount > 0 ||
     subtasks;
   return (
     <Touch
@@ -108,7 +123,15 @@ export function TaskCard({
           {task.priority && task.priority !== "no-priority" ? (
             <PriorityIcon priority={task.priority} />
           ) : null}
-          {subtasks ? (
+          {root.childCount ? (
+            <SubtaskToggle
+              card
+              expanded={!!expanded[task.id]}
+              onPress={() => toggle(task.id)}
+              completed={root.completed}
+              total={root.childCount}
+            />
+          ) : subtasks ? (
             <View
               style={{ flexDirection: "row", alignItems: "center", gap: 5 }}
             >
@@ -143,6 +166,58 @@ export function TaskCard({
           ) : null}
         </View>
       ) : null}
+      {rows.slice(1).map(({ task: child, depth, childCount, completed }) => {
+        const lane = tree.lanesByStatus.get(child.status);
+        return (
+          <View
+            key={child.id}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 6,
+              paddingLeft: Math.min(depth - 1, 4) * 12,
+            }}
+          >
+            {childCount ? (
+              <SubtaskToggle
+                expanded={!!expanded[child.id]}
+                onPress={() => toggle(child.id)}
+                completed={completed}
+                total={childCount}
+              />
+            ) : null}
+            <Touch
+              onPress={() => openTask(child)}
+              onLongPress={() => onChildLongPress(child)}
+              style={{
+                flex: 1,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 6,
+                minHeight: 34,
+              }}
+            >
+              <StatusIcon
+                status={child.status}
+                icon={lane?.icon}
+                isFinal={lane?.isFinal}
+                size={14}
+              />
+              <Txt
+                variant="bodySm"
+                numberOfLines={2}
+                tone={lane?.isFinal ? "muted" : "ink"}
+                style={{
+                  flex: 1,
+                  textDecorationLine: lane?.isFinal ? "line-through" : "none",
+                }}
+              >
+                {child.title}
+              </Txt>
+            </Touch>
+          </View>
+        );
+      })}
     </Touch>
   );
 }

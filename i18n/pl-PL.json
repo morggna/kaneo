@@ -4727,7 +4727,11 @@
 				"moved": "Przeniesiono zadanie",
 				"deleted": "Usunięto zadanie",
 				"deleteTitle": "Usunąć zadanie?",
-				"deleteMessage": "„{{title}}” i jego komentarze zostaną trwale usunięte."
+				"deleteMessage": "„{{title}}” i jego komentarze zostaną trwale usunięte.",
+				"movedWithChildren_few": "Moved task and {{count}} subtasks",
+				"movedWithChildren_many": "Moved task and {{count}} subtasks",
+				"movedWithChildren_one": "Moved task and {{count}} subtask",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"screen": {
 				"copyLink": "Kopiuj link",
@@ -4860,7 +4864,8 @@
 			"sendToTopOfColumn": "Na górę kolumny",
 			"sendToBottomOfColumn": "Na dół kolumny",
 			"openTask": "Otwórz zadanie",
-			"searchPeople": "Szukaj osób"
+			"searchPeople": "Szukaj osób",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"projectSettings": {
 			"deleteNamedTitle": "Usunąć „{{name}}”?",

@@ -1,3 +1,4 @@
+import { columnDisplayName } from "@/lib/style";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -39,7 +40,7 @@ function group(
     map.set(key, [...(map.get(key) ?? []), t]);
   if (by === "project") tasks.forEach((t) => add(t.projectName, t));
   else if (by === "status")
-    tasks.forEach((t) => add(t.statusName ?? t.status, t));
+    tasks.forEach((t) => add(columnDisplayName(t.status, t.statusName), t));
   else {
     const now = today();
     const weekEnd = addDays(now, 7);

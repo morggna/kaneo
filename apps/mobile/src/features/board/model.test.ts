@@ -20,6 +20,21 @@ function task(overrides: Partial<BoardTask> = {}): BoardTask {
   };
 }
 
+import { loadDeviceLocale } from "@/lib/i18n";
+import { columnDisplayName } from "@/lib/style";
+it("uses account language before device, localizing only default titles", async () => {
+  await loadDeviceLocale("zh-Hans-CN", "en-US");
+  try {
+    expect(columnDisplayName("to-do", "To Do")).toBe("待办");
+    expect(columnDisplayName("in-review", null)).toBe("审核中");
+    expect(columnDisplayName("in-progress", "In Progress")).toBe("进行中");
+    expect(columnDisplayName("done", "Done")).toBe("已完成");
+    expect(columnDisplayName("done", "Shipped")).toBe("Shipped");
+    expect(columnDisplayName("custom", "Done")).toBe("Done");
+  } finally {
+    await loadDeviceLocale("en-US");
+  }
+});
 describe("matches", () => {
   it("finds tasks by title or ticket number", () => {
     expect(matches({ ...emptyFilters, query: "LOGIN" }, task())).toBe(true);

@@ -1,4 +1,6 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { columnDisplayName } from "@/lib/style";
+import { useMoveTask } from "@/features/task/use-move-task";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ellipsis, Link2 } from "lucide-react-native";
@@ -37,7 +39,7 @@ import { userMessage } from "@/lib/api/client";
 import { api } from "@/lib/api/endpoints";
 import { ticketId } from "@/lib/format";
 import { useMembers } from "@/lib/hooks";
-import { useAction } from "@/lib/query";
+import { qk, useAction } from "@/lib/query";
 import { useRealtime } from "@/lib/realtime";
 import { useRequiredSession } from "@/lib/session";
 import { font, useColors } from "@/theme";
@@ -65,9 +67,15 @@ export default function TaskScreen() {
     detail.data?.description ?? "",
   );
   const caret = useCaretFollow(description.focused, description.formats);
-  const [projects, setProjects] = useState<
-    { id: string; name: string; slug: string }[]
-  >([]);
+  const moveTask = useMoveTask();
+  const destinations = useQuery({
+    queryKey: qk.projects(workspaceId ?? "", false),
+    queryFn: () => api.projects(workspaceId!),
+    enabled: !!workspaceId,
+  });
+  const projects = (destinations.data ?? []).filter(
+    (p) => p.id !== task?.projectId && !p.archivedAt,
+  );
 
   useRealtime(task ? `api/ws/${task.projectId}` : null, (event) => {
     if (!event.taskId || event.taskId === taskId) {
@@ -106,7 +114,9 @@ export default function TaskScreen() {
     planned: t("mobile:taskDetail.status.planned"),
     archived: t("mobile:taskDetail.status.archived"),
   };
-  d.columns.forEach((col) => (statusNames[col.slug] = col.name));
+  d.columns.forEach(
+    (col) => (statusNames[col.slug] = columnDisplayName(col.slug, col.name)),
+  );
   const lastCommenter = [...(ex?.activities ?? [])]
     .reverse()
     .find(
@@ -230,6 +240,11 @@ export default function TaskScreen() {
             )}
 
             <Properties
+              onPickProject={
+                workspaceId && projects.length
+                  ? () => setMovePicker(true)
+                  : undefined
+              }
               detail={d}
               members={members.data ?? []}
               currentUserId={session.userId}
@@ -318,7 +333,9 @@ export default function TaskScreen() {
             ? [{ value: "share", label: t("mobile:taskDetail.menu.share") }]
             : []),
           { value: "duplicate", label: t("mobile:taskDetail.menu.duplicate") },
-          { value: "move", label: t("mobile:taskDetail.menu.move") },
+          ...(projects.length
+            ? [{ value: "move", label: t("mobile:taskDetail.menu.move") }]
+            : []),
           { value: "refresh", label: t("mobile:taskDetail.menu.refresh") },
           {
             value: "delete",
@@ -342,10 +359,6 @@ export default function TaskScreen() {
               });
           }
           if (v === "move" && workspaceId) {
-            const list = await api.projects(workspaceId).catch(() => []);
-            setProjects(
-              list.filter((p) => p.id !== task.projectId && !p.archivedAt),
-            );
             setMovePicker(true);
           }
           if (v === "refresh")
@@ -362,11 +375,7 @@ export default function TaskScreen() {
           label: p.name,
           hint: p.slug.toUpperCase(),
         }))}
-        onSelect={(projectId) =>
-          run(() => api.moveTask(task.id, projectId), {
-            success: t("mobile:taskDetail.menu.moved"),
-          })
-        }
+        onSelect={(projectId) => void moveTask(task.id, projectId)}
       />
       <ConfirmDialog
         visible={confirmDelete}

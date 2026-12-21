@@ -4503,7 +4503,8 @@
 			"showTasks_other": "{{count}} talebi göster",
 			"switchProject": "Proje değiştir",
 			"tasksNotOnTheBoardYet": "Henüz panoda olmayan talepler",
-			"unassigned": "Atanmamış"
+			"unassigned": "Atanmamış",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"common": {
 			"cancel": "İptal",
@@ -5056,7 +5057,9 @@
 				"moved": "Talep taşındı",
 				"moveTitle": "Projeye taşı",
 				"refresh": "Yenile",
-				"share": "Paylaş"
+				"share": "Paylaş",
+				"movedWithChildren_one": "Moved task and {{count}} subtask",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"relations": {
 				"blockedBy": "Engelleyen",

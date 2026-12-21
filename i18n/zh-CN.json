@@ -4416,6 +4416,7 @@
 			"sendToBottomOfColumn": "移至列底部",
 			"sendToTopOfColumn": "移至列顶部",
 			"showArchived": "显示已归档",
+			"showSubtasks": "平铺显示子任务",
 			"showPlanned": "显示已计划",
 			"showTasks_other": "显示 {{count}} 个任务",
 			"switchProject": "切换项目",
@@ -4967,6 +4968,7 @@
 				"duplicated": "任务副本已创建",
 				"move": "移至项目…",
 				"moved": "任务已移动",
+				"movedWithChildren_other": "已移动任务及 {{count}} 个子任务",
 				"moveTitle": "移至项目",
 				"refresh": "刷新",
 				"share": "分享"

@@ -3,6 +3,7 @@ import {
   ArrowDown,
   ArrowUp,
   ChevronRight,
+  Folder,
   ExternalLink,
   UserRound,
   Users,
@@ -52,6 +53,8 @@ export function FilterSheet({
   currentUserId,
   showPlanned,
   setShowPlanned,
+  showSubtasks,
+  setShowSubtasks,
   showArchived,
   setShowArchived,
   matching,
@@ -65,6 +68,8 @@ export function FilterSheet({
   currentUserId: string;
   showPlanned: boolean;
   setShowPlanned: (v: boolean) => void;
+  showSubtasks: boolean;
+  setShowSubtasks: (value: boolean) => void;
   showArchived: boolean;
   setShowArchived: (v: boolean) => void;
   matching: number;
@@ -194,6 +199,12 @@ export function FilterSheet({
           />
           <Divider />
           <ToggleRow
+            label={t("mobile:board.showSubtasks")}
+            value={showSubtasks}
+            onChange={setShowSubtasks}
+          />
+          <Divider />
+          <ToggleRow
             label={t("mobile:board.showArchived")}
             value={showArchived}
             onChange={setShowArchived}
@@ -251,6 +262,8 @@ export function QuickActionsSheet({
   members,
   currentUserId,
   onClose,
+  projects,
+  onMoveToProject,
   onMove,
   onAssign,
   onPriority,
@@ -264,6 +277,8 @@ export function QuickActionsSheet({
   members: WorkspaceMember[];
   currentUserId: string;
   onClose: () => void;
+  projects: { id: string; name: string; slug: string }[];
+  onMoveToProject: (id: string) => void;
   onMove: (status: string) => void;
   onAssign: (userId: string | null) => void;
   onPriority: (priority: string) => void;
@@ -272,7 +287,9 @@ export function QuickActionsSheet({
 }) {
   const { t } = useTranslation(["mobile"]);
   const c = useColors();
-  const [picker, setPicker] = useState<"assignee" | "priority" | null>(null);
+  const [picker, setPicker] = useState<
+    "project" | "assignee" | "priority" | null
+  >(null);
   const targets = lanes.filter((l) => l.status !== STATUS_ARCHIVED);
   const assignee = members.find(
     (m) => m.id === (task?.assigneeId ?? task?.userId),
@@ -397,6 +414,13 @@ export function QuickActionsSheet({
               ) : null}
             </View>
             <View style={{ padding: 8 }}>
+              {projects.length
+                ? row(
+                    <Folder size={18} color={c.ink2} />,
+                    t("mobile:taskDetail.menu.moveTitle"),
+                    () => setPicker("project"),
+                  )
+                : null}
               {task.assigneeId !== currentUserId
                 ? row(
                     <UserRound size={18} color={c.ink2} />,
@@ -448,6 +472,20 @@ export function QuickActionsSheet({
           </>
         ) : null}
       </Sheet>
+      <OptionSheet
+        visible={picker === "project"}
+        onClose={() => {
+          setPicker(null);
+          onClose();
+        }}
+        title={t("mobile:taskDetail.menu.moveTitle")}
+        options={projects.map((p) => ({
+          value: p.id,
+          label: p.name,
+          hint: p.slug.toUpperCase(),
+        }))}
+        onSelect={onMoveToProject}
+      />
       <OptionSheet
         visible={picker === "assignee"}
         onClose={() => {

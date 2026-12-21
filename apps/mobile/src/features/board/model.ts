@@ -1,3 +1,4 @@
+import { columnDisplayName } from "@/lib/style";
 import { i18n } from "@/lib/i18n";
 import type { BoardData, BoardTask } from "@/lib/api/types";
 import { isOverdue } from "@/lib/format";
@@ -87,7 +88,7 @@ export function lanes(
     const tasks = col.tasks ?? [];
     out.push({
       status: col.slug,
-      name: col.name,
+      name: columnDisplayName(col.slug, col.name),
       icon: col.icon,
       isFinal: !!col.isFinal,
       tasks: tasks.filter((t) => matches(f, t)),

@@ -46,6 +46,12 @@ import {
   type Lane,
 } from "@/features/board/model";
 import { FilterSheet, QuickActionsSheet } from "@/features/board/sheets";
+import { useMoveTask } from "@/features/task/use-move-task";
+import {
+  buildSubtaskTree,
+  flattenSubtaskRows,
+} from "@/features/board/subtask-tree";
+import { SubtaskToggle } from "@/features/board/subtask-toggle";
 import { TaskCard } from "@/features/board/task-card";
 import { userMessage } from "@/lib/api/client";
 import { loadFullBoard } from "@/lib/api/board";
@@ -76,6 +82,13 @@ export default function BoardScreen() {
 
   const [view, setView] = useState<"board" | "list">("board");
   const [filters, setFilters] = useState<BoardFilters>(emptyFilters);
+  const moveTask = useMoveTask();
+  const [showSubtasks, setShowSubtasks] = useState(false);
+  const [expandedTasks, setExpandedTasks] = useState<Record<string, boolean>>(
+    {},
+  );
+  const toggle = (id: string) =>
+    setExpandedTasks((prev) => ({ ...prev, [id]: !prev[id] }));
   const [showPlanned, setShowPlanned] = useState(true);
   const [showArchived, setShowArchived] = useState(false);
   const [filterSheet, setFilterSheet] = useState(false);
@@ -93,6 +106,12 @@ export default function BoardScreen() {
     queryKey: qk.board(projectId),
     queryFn: () => loadFullBoard(projectId),
   });
+  const relations = useQuery({
+    queryKey: qk.projectRelations(projectId),
+    queryFn: () => api.projectRelations(projectId),
+  });
+  const refresh = () =>
+    void Promise.all([board.refetch(), relations.refetch()]);
   const members = useMembers(workspaceId, projectId);
   const labels = useWorkspaceLabels(workspaceId);
   const workspaces = useWorkspaces();
@@ -107,13 +126,15 @@ export default function BoardScreen() {
   // Collapse bursts of realtime hints (a reorder touches many tasks) into one reload.
   useRealtime(`api/ws/${projectId}`, () => {
     if (reloadTimer.current) clearTimeout(reloadTimer.current);
-    reloadTimer.current = setTimeout(
-      () => void client.invalidateQueries({ queryKey: qk.board(projectId) }),
-      400,
-    );
+    reloadTimer.current = setTimeout(() => {
+      void client.invalidateQueries({ queryKey: qk.board(projectId) });
+      void client.invalidateQueries({
+        queryKey: qk.projectRelations(projectId),
+      });
+    }, 400);
   });
 
-  const lanes = useMemo(
+  const filtered = useMemo(
     () =>
       board.data
         ? buildLanes(board.data, filters, showPlanned, showArchived)
@@ -121,6 +142,11 @@ export default function BoardScreen() {
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- buildLanes resolves virtual lane labels through i18n.
     [board.data, filters, showPlanned, showArchived, t],
   );
+  const tree = useMemo(
+    () => buildSubtaskTree(filtered, relations.data ?? [], showSubtasks),
+    [filtered, relations.data, showSubtasks],
+  );
+  const { lanes } = tree;
   const laneWidth = Math.min(width - inset * 2 - 36, 360);
   const current = lanes[Math.min(page, Math.max(0, lanes.length - 1))];
   const matching = lanes.reduce((n, l) => n + l.tasks.length, 0);
@@ -373,7 +399,7 @@ export default function BoardScreen() {
             <View style={{ width: laneWidth, marginRight: LANE_GAP }}>
               <Scroll
                 refreshing={board.isRefetching}
-                onRefresh={() => void board.refetch()}
+                onRefresh={refresh}
                 bottomPadding={120 + bottom}
                 contentContainerStyle={{
                   gap: 10,
@@ -385,6 +411,16 @@ export default function BoardScreen() {
                   <TaskCard
                     key={t.id}
                     task={t}
+                    tree={tree}
+                    expanded={expandedTasks}
+                    toggle={toggle}
+                    openTask={openTask}
+                    onChildLongPress={(child) =>
+                      setQuick({
+                        task: child,
+                        lane: tree.lanesByStatus.get(child.status) ?? lane,
+                      })
+                    }
                     projectSlug={slug}
                     onPress={() => openTask(t)}
                     onLongPress={() => setQuick({ task: t, lane })}
@@ -446,7 +482,7 @@ export default function BoardScreen() {
       ) : (
         <Scroll
           refreshing={board.isRefetching}
-          onRefresh={() => void board.refetch()}
+          onRefresh={refresh}
           bottomPadding={120 + bottom}
           style={{
             backgroundColor: c.surface,
@@ -468,59 +504,100 @@ export default function BoardScreen() {
                   />
                 }
               />
-              {lane.tasks.map((t) => {
-                const overdue = isOverdue(t.dueDate);
-                return (
-                  <Touch
-                    key={t.id}
-                    onPress={() => openTask(t)}
-                    onLongPress={() => setQuick({ task: t, lane })}
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: 12,
-                      height: 52,
-                      paddingHorizontal: inset,
-                      borderBottomWidth: 1,
-                      borderBottomColor: c.divider,
-                    }}
-                  >
-                    <Txt
-                      variant="mono"
-                      color={overdue ? c.danger : c.muted}
-                      style={{ width: 56 }}
+              {flattenSubtaskRows(lane.tasks, tree, expandedTasks).map(
+                ({ task: t, depth, childCount, completed }) => {
+                  const actual = tree.lanesByStatus.get(t.status) ?? lane;
+                  const overdue = isOverdue(t.dueDate);
+                  return (
+                    <View
+                      key={t.id}
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        paddingLeft: inset + Math.min(depth, 4) * 20,
+                        backgroundColor: depth ? c.fill : undefined,
+                      }}
                     >
-                      {ticketId(slug, t.number)}
-                    </Txt>
-                    <Txt variant="body" numberOfLines={1} style={{ flex: 1 }}>
-                      {t.title}
-                    </Txt>
-                    {overdue ? (
-                      <Txt variant="caption" weight="medium" tone="danger">
-                        {formatDueShort(t.dueDate)}
-                      </Txt>
-                    ) : null}
-                    {t.assigneeName ? (
-                      <Avatar
-                        name={t.assigneeName}
-                        image={t.assigneeImage}
-                        size={22}
-                      />
-                    ) : (
-                      <View
+                      {childCount ? (
+                        <SubtaskToggle
+                          expanded={!!expandedTasks[t.id]}
+                          onPress={() => toggle(t.id)}
+                          completed={completed}
+                          total={childCount}
+                        />
+                      ) : null}
+                      <Touch
+                        onPress={() => openTask(t)}
+                        onLongPress={() => setQuick({ task: t, lane: actual })}
                         style={{
-                          width: 22,
-                          height: 22,
-                          borderRadius: 11,
-                          borderWidth: 1,
-                          borderStyle: "dashed",
-                          borderColor: c.fillStrong,
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: 12,
+                          height: 52,
+                          flex: 1,
+                          paddingLeft: childCount ? 6 : 0,
+                          paddingRight: inset,
+                          borderBottomWidth: 1,
+                          borderBottomColor: c.divider,
                         }}
-                      />
-                    )}
-                  </Touch>
-                );
-              })}
+                      >
+                        {depth ? (
+                          <StatusIcon
+                            status={t.status}
+                            icon={actual.icon}
+                            isFinal={actual.isFinal}
+                            size={15}
+                          />
+                        ) : (
+                          <Txt
+                            variant="mono"
+                            color={overdue ? c.danger : c.muted}
+                            style={{ width: 56 }}
+                          >
+                            {ticketId(slug, t.number)}
+                          </Txt>
+                        )}
+                        <Txt
+                          variant="body"
+                          numberOfLines={1}
+                          tone={actual.isFinal ? "muted" : "ink"}
+                          style={{
+                            flex: 1,
+                            textDecorationLine: actual.isFinal
+                              ? "line-through"
+                              : "none",
+                          }}
+                        >
+                          {t.title}
+                        </Txt>
+                        {overdue ? (
+                          <Txt variant="caption" weight="medium" tone="danger">
+                            {formatDueShort(t.dueDate)}
+                          </Txt>
+                        ) : null}
+                        {t.assigneeName ? (
+                          <Avatar
+                            name={t.assigneeName}
+                            image={t.assigneeImage}
+                            size={22}
+                          />
+                        ) : (
+                          <View
+                            style={{
+                              width: 22,
+                              height: 22,
+                              borderRadius: 11,
+                              borderWidth: 1,
+                              borderStyle: "dashed",
+                              borderColor: c.fillStrong,
+                            }}
+                          />
+                        )}
+                      </Touch>
+                    </View>
+                  );
+                },
+              )}
             </View>
           ))}
         </Scroll>
@@ -659,6 +736,8 @@ export default function BoardScreen() {
           setPage(0);
           pager.current?.scrollToOffset({ offset: 0, animated: false });
         }}
+        showSubtasks={showSubtasks}
+        setShowSubtasks={setShowSubtasks}
         showArchived={showArchived}
         setShowArchived={setShowArchived}
         matching={matching}
@@ -671,6 +750,12 @@ export default function BoardScreen() {
         members={members.data ?? []}
         currentUserId={session.userId}
         onClose={() => setQuick(null)}
+        projects={(projects.data ?? []).filter(
+          (p) => p.id !== projectId && !p.archivedAt,
+        )}
+        onMoveToProject={(id) => {
+          if (quick) void moveTask(quick.task.id, id);
+        }}
         onMove={(status) => {
           if (!quick) return;
           const task = quick.task;
@@ -736,7 +821,7 @@ export default function BoardScreen() {
             pager.current?.scrollToOffset({ offset: 0, animated: false });
           }
           if (v === "archived") setShowArchived(!showArchived);
-          if (v === "refresh") void board.refetch();
+          if (v === "refresh") refresh();
         }}
       />
       <OptionSheet

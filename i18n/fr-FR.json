@@ -4647,7 +4647,10 @@
 				"moved": "Tâche déplacée",
 				"deleted": "Tâche supprimée",
 				"deleteTitle": "Supprimer la tâche ?",
-				"deleteMessage": "« {{title}} » et ses commentaires seront définitivement supprimés."
+				"deleteMessage": "« {{title}} » et ses commentaires seront définitivement supprimés.",
+				"movedWithChildren_many": "Moved task and {{count}} subtasks",
+				"movedWithChildren_one": "Moved task and {{count}} subtask",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"screen": {
 				"copyLink": "Copier le lien",
@@ -4777,7 +4780,8 @@
 			"openTask": "Ouvrir la tâche",
 			"searchPeople": "Rechercher des personnes",
 			"dueDateOverdue_many": "{{date}}, {{count}} j de retard",
-			"showTasks_many": "Afficher {{count}} tâches"
+			"showTasks_many": "Afficher {{count}} tâches",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"projectSettings": {
 			"deleteNamedTitle": "Supprimer « {{name}} » ?",

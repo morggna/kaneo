@@ -1,3 +1,4 @@
+import { columnDisplayName } from "@/lib/style";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import {
@@ -124,8 +125,10 @@ export default function NewTaskScreen() {
   const statusLabel =
     effectiveStatus === STATUS_PLANNED
       ? t("mobile:taskFields.planned")
-      : (sortedColumns.find((col) => col.slug === effectiveStatus)?.name ??
-        effectiveStatus);
+      : columnDisplayName(
+          effectiveStatus,
+          sortedColumns.find((col) => col.slug === effectiveStatus)?.name,
+        );
   const statusIdx = sortedColumns.findIndex(
     (col) => col.slug === effectiveStatus,
   );
@@ -544,7 +547,7 @@ export default function NewTaskScreen() {
           },
           ...sortedColumns.map((col) => ({
             value: col.slug,
-            label: col.name,
+            label: columnDisplayName(col.slug, col.name),
             leading: (
               <StatusIcon
                 status={col.slug}

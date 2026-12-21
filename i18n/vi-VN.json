@@ -4487,7 +4487,8 @@
 				"moved": "Đã chuyển công việc",
 				"deleted": "Đã xóa công việc",
 				"deleteTitle": "Xóa công việc?",
-				"deleteMessage": "“{{title}}” và các bình luận của nó sẽ bị xóa vĩnh viễn."
+				"deleteMessage": "“{{title}}” và các bình luận của nó sẽ bị xóa vĩnh viễn.",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"screen": {
 				"copyLink": "Sao chép liên kết",
@@ -4611,7 +4612,8 @@
 			"sendToTopOfColumn": "Đưa lên đầu cột",
 			"sendToBottomOfColumn": "Đưa xuống cuối cột",
 			"openTask": "Mở công việc",
-			"searchPeople": "Tìm người"
+			"searchPeople": "Tìm người",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"projectSettings": {
 			"deleteNamedTitle": "Xóa “{{name}}”?",

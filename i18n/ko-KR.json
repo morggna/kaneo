@@ -4420,7 +4420,8 @@
 			"showTasks_other": "작업 {{count}}개 표시",
 			"switchProject": "프로젝트 전환",
 			"tasksNotOnTheBoardYet": "아직 보드에 없는 작업",
-			"unassigned": "미할당"
+			"unassigned": "미할당",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"common": {
 			"cancel": "취소",
@@ -4969,7 +4970,8 @@
 				"moved": "작업이 이동되었습니다",
 				"moveTitle": "프로젝트로 이동",
 				"refresh": "새로고침",
-				"share": "공유"
+				"share": "공유",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"relations": {
 				"blockedBy": "차단한 작업",

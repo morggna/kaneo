@@ -4420,7 +4420,8 @@
 			"showTasks_other": "{{count}}件のタスクを表示",
 			"switchProject": "プロジェクトを切り替え",
 			"tasksNotOnTheBoardYet": "まだボードにないタスク",
-			"unassigned": "未割り当て"
+			"unassigned": "未割り当て",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"common": {
 			"cancel": "キャンセル",
@@ -4969,7 +4970,8 @@
 				"moved": "タスクを移動しました",
 				"moveTitle": "プロジェクトに移動",
 				"refresh": "更新",
-				"share": "共有"
+				"share": "共有",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"relations": {
 				"blockedBy": "ブロック元",

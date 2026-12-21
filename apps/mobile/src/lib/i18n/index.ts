@@ -1,5 +1,6 @@
 // i18next plurals need Intl.PluralRules, which Hermes may lack; this installs only when missing.
 import "intl-pluralrules";
+import zh from "@i18n/zh-CN.json";
 import en from "@i18n/en-US.json";
 import { defaultLocale, loadLocale } from "@i18n/resources";
 import i18n from "i18next";
@@ -27,11 +28,19 @@ function deviceLocale(): string | null {
   }
 }
 
-export async function loadDeviceLocale(): Promise<void> {
-  const locale = resolveLocale([deviceLocale()]);
+let requestId = 0;
+export async function loadDeviceLocale(
+  preferred?: string | null,
+  device?: string,
+): Promise<void> {
+  const id = ++requestId;
+  const locale = resolveLocale([preferred, device, deviceLocale()]);
   if (locale === i18n.language) return;
   try {
-    const catalog = (await loadLocale(locale)) as Record<string, object>;
+    const catalog = (
+      locale === "zh-CN" ? zh : await loadLocale(locale)
+    ) as Record<string, object>;
+    if (id !== requestId) return;
     for (const [ns, resources] of Object.entries(catalog))
       i18n.addResourceBundle(locale, ns, resources, true, true);
     await i18n.changeLanguage(locale);

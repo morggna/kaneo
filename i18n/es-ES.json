@@ -4647,7 +4647,10 @@
 				"moved": "Tarea movida",
 				"deleted": "Tarea eliminada",
 				"deleteTitle": "¿Eliminar la tarea?",
-				"deleteMessage": "«{{title}}» y sus comentarios se eliminarán de forma permanente."
+				"deleteMessage": "«{{title}}» y sus comentarios se eliminarán de forma permanente.",
+				"movedWithChildren_many": "Moved task and {{count}} subtasks",
+				"movedWithChildren_one": "Moved task and {{count}} subtask",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks"
 			},
 			"screen": {
 				"copyLink": "Copiar enlace",
@@ -4777,7 +4780,8 @@
 			"openTask": "Abrir tarea",
 			"searchPeople": "Buscar personas",
 			"dueDateOverdue_many": "{{date}}, {{count}} d de retraso",
-			"showTasks_many": "Mostrar {{count}} tareas"
+			"showTasks_many": "Mostrar {{count}} tareas",
+			"showSubtasks": "Show subtasks as separate tasks"
 		},
 		"projectSettings": {
 			"deleteNamedTitle": "¿Eliminar «{{name}}»?",

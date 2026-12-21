@@ -4565,6 +4565,8 @@
 				"moveTitle": "Move to project",
 				"duplicated": "Task duplicated",
 				"moved": "Task moved",
+				"movedWithChildren_one": "Moved task and {{count}} subtask",
+				"movedWithChildren_other": "Moved task and {{count}} subtasks",
 				"deleted": "Task deleted",
 				"deleteTitle": "Delete task?",
 				"deleteMessage": "“{{title}}” and its comments will be permanently deleted."
@@ -4679,6 +4681,7 @@
 			"showPlanned": "Show planned",
 			"hideArchived": "Hide archived",
 			"showArchived": "Show archived",
+			"showSubtasks": "Show subtasks as separate tasks",
 			"refresh": "Refresh",
 			"planned": "Planned",
 			"archived": "Archived",
