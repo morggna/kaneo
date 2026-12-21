@@ -25,6 +25,23 @@ import { PublicTaskRow } from "../public-project/task-row";
 import TaskRow from "./task-row";
 
 const testQueryClient = new QueryClient();
+it.each([0, 1])(
+  "renames at depth %i by pencil or F2 without navigating",
+  (depth) => {
+    const view = render(
+      <TaskRow task={task} depth={depth} projectSlug="kan" canEdit />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "tasks:inline.rename" }),
+    );
+    fireEvent.keyDown(screen.getByDisplayValue(task.title), { key: "Escape" });
+    fireEvent.keyDown(view.container.querySelector("[data-task-id]")!, {
+      key: "F2",
+    });
+    expect(screen.getByDisplayValue(task.title)).toHaveFocus();
+    expect(navigate).not.toHaveBeenCalled();
+  },
+);
 const render = (ui: ReactElement) =>
   renderWithoutClient(ui, {
     wrapper: ({ children }: { children: ReactNode }) => (

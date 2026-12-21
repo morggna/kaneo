@@ -16289,6 +16289,117 @@
 						"durationMinutes",
 						"durationHoursMinutes"
 					]
+				},
+				"inline": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"rename": {
+							"type": "string"
+						},
+						"renameError": {
+							"type": "string"
+						},
+						"add": {
+							"type": "string"
+						},
+						"created": {
+							"type": "string"
+						},
+						"created_zero": {
+							"type": "string"
+						},
+						"created_one": {
+							"type": "string"
+						},
+						"created_two": {
+							"type": "string"
+						},
+						"created_few": {
+							"type": "string"
+						},
+						"created_many": {
+							"type": "string"
+						},
+						"created_other": {
+							"type": "string"
+						},
+						"createError": {
+							"type": "string"
+						},
+						"createError_zero": {
+							"type": "string"
+						},
+						"createError_one": {
+							"type": "string"
+						},
+						"createError_two": {
+							"type": "string"
+						},
+						"createError_few": {
+							"type": "string"
+						},
+						"createError_many": {
+							"type": "string"
+						},
+						"createError_other": {
+							"type": "string"
+						},
+						"linkError": {
+							"type": "string"
+						},
+						"linkError_zero": {
+							"type": "string"
+						},
+						"linkError_one": {
+							"type": "string"
+						},
+						"linkError_two": {
+							"type": "string"
+						},
+						"linkError_few": {
+							"type": "string"
+						},
+						"linkError_many": {
+							"type": "string"
+						},
+						"linkError_other": {
+							"type": "string"
+						},
+						"comments": {
+							"type": "string"
+						},
+						"all": {
+							"type": "string"
+						},
+						"empty": {
+							"type": "string"
+						},
+						"copy": {
+							"type": "string"
+						},
+						"copied": {
+							"type": "string"
+						},
+						"copyError": {
+							"type": "string"
+						},
+						"notes": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"rename",
+						"renameError",
+						"add",
+						"comments",
+						"all",
+						"empty",
+						"copy",
+						"copied",
+						"copyError",
+						"notes"
+					]
 				}
 			},
 			"required": [
@@ -16340,7 +16451,8 @@
 				"due",
 				"datePicker",
 				"dateFilter",
-				"timeTracking"
+				"timeTracking",
+				"inline"
 			]
 		},
 		"invitations": {

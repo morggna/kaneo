@@ -1,5 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  Pencil,
+  ListPlus,
   Archive,
   CircleDot,
   Clock,
@@ -55,12 +57,16 @@ type TaskCardContext = {
 type TaskCardContextMenuContentProps = {
   task: Task;
   taskCardContext: TaskCardContext;
+  onRenameClick?: () => void;
+  onAddSubtaskClick?: () => void;
   onDeleteClick: () => void;
 };
 
 export default function TaskCardContextMenuContent({
   task,
   taskCardContext,
+  onRenameClick,
+  onAddSubtaskClick,
   onDeleteClick,
 }: TaskCardContextMenuContentProps) {
   const { t } = useTranslation();
@@ -178,6 +184,18 @@ export default function TaskCardContextMenuContent({
 
   return (
     <ContextMenuContent className="w-46">
+      {canEdit && onRenameClick && (
+        <ContextMenuItem onClick={onRenameClick}>
+          <Pencil />
+          {t("tasks:inline.rename")}
+        </ContextMenuItem>
+      )}
+      {canEdit && canCreate && onAddSubtaskClick && (
+        <ContextMenuItem onClick={onAddSubtaskClick}>
+          <ListPlus />
+          {t("tasks:inline.add")}
+        </ContextMenuItem>
+      )}
       <ContextMenuItem className="[&>svg]:mx-0" onClick={handleCopyTaskLink}>
         <LinkIcon className="size-3.5 text-muted-foreground" />
         <span>{t("tasks:contextMenu.copyLink")}</span>

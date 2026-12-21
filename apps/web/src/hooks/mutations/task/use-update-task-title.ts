@@ -21,6 +21,17 @@ export function useUpdateTaskTitle() {
     },
     onSuccess: (updated, variables, context) => {
       invalidateMyWork(queryClient);
+      void queryClient.invalidateQueries({
+        queryKey: ["task-relations"],
+        refetchType: "all",
+        predicate: (query) =>
+          query.state.data instanceof Array &&
+          query.state.data.some(
+            (rel) =>
+              rel.targetTaskId === variables.id ||
+              rel.sourceTaskId === variables.id,
+          ),
+      });
       queryClient.invalidateQueries({
         queryKey: ["task", variables.id],
       });

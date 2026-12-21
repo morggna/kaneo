@@ -1,4 +1,9 @@
-import { Trash2Icon } from "lucide-react";
+import { TaskRename } from "@/components/task/task-rename";
+import { RenameButton } from "@/components/task/rename-button";
+import { BoardSubtasks } from "../board-subtasks";
+import { inlineEvents } from "@/components/task-chips/stop-card-events";
+import { useContext } from "react";
+import { ListPlus, Trash2Icon } from "lucide-react";
 import { memo, type TouchEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TaskPullRequests } from "@/components/task/task-pull-requests";
@@ -40,6 +45,8 @@ import { useTaskCardClick } from "./use-task-card-click";
 import { useTouchDragMenu } from "./use-touch-drag-menu";
 
 type TaskCardContentProps = {
+  editing?: boolean;
+  setEditing?: (editing: boolean) => void;
   task: Task;
   disableDragDrop: boolean;
   isFinalColumn?: boolean;
@@ -48,6 +55,8 @@ type TaskCardContentProps = {
 };
 
 function TaskCardContent({
+  editing,
+  setEditing,
   task,
   disableDragDrop,
   isFinalColumn,
@@ -55,6 +64,21 @@ function TaskCardContent({
   onDragTouchStart,
 }: TaskCardContentProps) {
   const { t } = useTranslation();
+  const board = useContext(BoardSubtasks);
+  const [adding, setAdding] = useState(false);
+  const rename =
+    board?.canEdit && setEditing && task.status !== "archived"
+      ? () => setEditing(true)
+      : undefined;
+  const add =
+    board?.canAdd && setEditing && task.status !== "archived"
+      ? () => {
+          if (!board.expandedCardIds[task.id])
+            board.toggleTaskExpanded(task.id);
+          setAdding(true);
+        }
+      : undefined;
+  const actions = { adding, add, close: () => setAdding(false) };
   const columns = useProjectStore((state) =>
     isFinalColumn === undefined ? state.project?.columns : undefined,
   );
@@ -148,6 +172,28 @@ function TaskCardContent({
               isTaskFocused && "border-board-card-focus",
             )}
           >
+            {rename && !editing && (
+              <div
+                {...inlineEvents}
+                className={cn(
+                  "absolute top-2 z-10 flex rounded-md border bg-popover p-0.5 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 focus-within:opacity-100",
+                  showAssignees ? "right-11" : "right-2",
+                )}
+              >
+                <RenameButton onRename={rename} />
+                {add && (
+                  <button
+                    type="button"
+                    title={t("tasks:inline.add")}
+                    aria-label={t("tasks:inline.add")}
+                    className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+                    onClick={add}
+                  >
+                    <ListPlus className="size-3.5" />
+                  </button>
+                )}
+              </div>
+            )}
             {showIdRow && (
               <div className="flex h-4.5 items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-1.5">
@@ -192,11 +238,20 @@ function TaskCardContent({
                   : "font-semibold text-board-title",
               )}
             >
-              {task.title}
+              {editing && rename ? (
+                <TaskRename task={task} close={() => setEditing?.(false)} />
+              ) : (
+                task.title
+              )}
             </div>
 
             {taskIsCompleted ? (
-              <InlineSubtasks task={task} workspaceId={workspaceId} completed />
+              <InlineSubtasks
+                {...actions}
+                task={task}
+                workspaceId={workspaceId}
+                completed
+              />
             ) : (
               <div className="mt-2.5 flex flex-wrap items-center gap-1 empty:hidden">
                 {showPriority && hasPriority && <PriorityChip task={task} />}
@@ -216,6 +271,7 @@ function TaskCardContent({
                   className="contents"
                 />
                 <InlineSubtasks
+                  {...actions}
                   task={task}
                   workspaceId={workspaceId}
                   completed={false}
@@ -227,6 +283,8 @@ function TaskCardContent({
 
         {hasOpenedMenu && projectId && workspace && (
           <TaskCardContextMenuContent
+            onRenameClick={rename}
+            onAddSubtaskClick={add}
             task={task}
             taskCardContext={{
               projectId,

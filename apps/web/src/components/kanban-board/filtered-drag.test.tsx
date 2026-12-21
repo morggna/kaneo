@@ -978,3 +978,9 @@ it("never replays a queued card drop into a replaced same-slug column", () => {
   expect(mocks.reorder).not.toHaveBeenCalled();
   expect(mocks.setQueryData).not.toHaveBeenCalled();
 });
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({
+    canUpdateTasks: () => true,
+    canCreateTasks: () => true,
+  }),
+}));

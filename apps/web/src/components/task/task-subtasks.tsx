@@ -14,10 +14,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import CircularProgress from "@/components/ui/circular-progress";
-import { Input } from "@/components/ui/input";
-import useCreateTask from "@/hooks/mutations/task/use-create-task";
+import { InlineSubtaskComposer } from "@/components/task/inline-subtask-composer";
 import { useDeleteTask } from "@/hooks/mutations/task/use-delete-task";
-import useCreateTaskRelation from "@/hooks/mutations/task-relation/use-create-task-relation";
+
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import useGetTaskRelations from "@/hooks/queries/task-relation/use-get-task-relations";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
@@ -48,7 +47,7 @@ export default function TaskSubtasks({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [isAdding, setIsAdding] = useState(false);
-  const [newTitle, setNewTitle] = useState("");
+
   const [deleteTaskId, setDeleteTaskId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [focusedIndex, setFocusedIndex] = useState(-1);
@@ -60,8 +59,6 @@ export default function TaskSubtasks({
   const { data: workspaceUsers } = useGetActiveWorkspaceUsers(
     workspace?.id ?? "",
   );
-  const createTask = useCreateTask();
-  const createRelation = useCreateTaskRelation();
   const { mutateAsync: deleteTask } = useDeleteTask();
   const { data: columns = [], isLoading: isLoadingColumns } =
     useGetColumns(projectId);
@@ -241,33 +238,6 @@ export default function TaskSubtasks({
     toggleSelection,
   ]);
 
-  const handleAddSubtask = async () => {
-    if (!canCreate || !canEdit || !newTitle.trim()) return;
-    const initialStatus = parentStatus === "planned" ? "planned" : todoSlug;
-    if (!initialStatus) return;
-
-    try {
-      const newTask = await createTask.mutateAsync({
-        title: newTitle.trim(),
-        description: "",
-        projectId,
-        status: initialStatus,
-        priority: "no-priority",
-      });
-
-      await createRelation.mutateAsync({
-        sourceTaskId: taskId,
-        targetTaskId: newTask.id,
-        relationType: "subtask",
-      });
-
-      setNewTitle("");
-      setIsAdding(false);
-    } catch {
-      toast.error(t("tasks:subtasks.createError"));
-    }
-  };
-
   const handleDeleteTask = async () => {
     if (!deleteTaskId) return;
     try {
@@ -378,44 +348,14 @@ export default function TaskSubtasks({
         </div>
 
         {isAdding && canEdit && canCreate && (
-          <div className="flex items-center gap-2 px-1 pt-1">
-            <Input
-              size="sm"
-              placeholder={t("tasks:subtasks.inputPlaceholder")}
-              value={newTitle}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setNewTitle(e.target.value)
-              }
-              onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
-                if (e.key === "Enter") handleAddSubtask();
-                if (e.key === "Escape") {
-                  e.stopPropagation();
-                  setIsAdding(false);
-                  setNewTitle("");
-                }
-              }}
-              autoFocus
-            />
-            <Button
-              size="xs"
-              onClick={handleAddSubtask}
-              disabled={
-                !newTitle.trim() || createTask.isPending || !canCreateSubtask
-              }
-            >
-              {t("tasks:subtasks.addAction")}
-            </Button>
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={() => {
-                setIsAdding(false);
-                setNewTitle("");
-              }}
-            >
-              {t("common:actions.cancel")}
-            </Button>
-          </div>
+          <InlineSubtaskComposer
+            key={taskId}
+            parentTaskId={taskId}
+            projectId={projectId}
+            columns={columns}
+            parentStatus={parentStatus}
+            onClose={() => setIsAdding(false)}
+          />
         )}
 
         {!isAdding && totalCount === 0 && (

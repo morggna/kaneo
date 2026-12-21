@@ -24,7 +24,10 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
-  useWorkspacePermission: () => ({ canUpdateTasks: () => true }),
+  useWorkspacePermission: () => ({
+    canCreateTasks: () => true,
+    canUpdateTasks: () => true,
+  }),
 }));
 vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
   default: () => ({}),
@@ -62,7 +65,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-it("completes only the expanded child without activating the row", async () => {
+function renderExpanded() {
   const project = {
     id: "p",
     workspaceId: "w",
@@ -90,6 +93,22 @@ it("completes only the expanded child without activating the row", async () => {
   fireEvent.click(
     screen.getByRole("button", { name: "tasks:listView.expandSubtasks" }),
   );
+}
+
+it("opens the composer below expanded children and closes on Escape", () => {
+  renderExpanded();
+  fireEvent.click(screen.getByText("+ tasks:inline.add"));
+  const input = screen.getByRole("textbox");
+  expect(input).toHaveFocus();
+  expect(screen.getByText("child").compareDocumentPosition(input)).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+  fireEvent.keyDown(input, { key: "Escape" });
+  expect(screen.queryByRole("textbox")).toBeNull();
+});
+
+it("completes only the expanded child without activating the row", async () => {
+  renderExpanded();
   const box = screen.getByRole("checkbox");
   fireEvent.click(box);
   expect(box).toBeChecked();

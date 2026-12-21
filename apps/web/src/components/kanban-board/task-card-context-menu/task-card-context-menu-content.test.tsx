@@ -179,6 +179,23 @@ function renderTask(taskToRender: Task) {
 }
 
 describe("TaskCardContextMenuContent", () => {
+  it("offers rename and add subtask callbacks", () => {
+    const rename = vi.fn(),
+      add = vi.fn();
+    render(
+      <TaskCardContextMenuContent
+        task={task}
+        taskCardContext={taskCardContext}
+        onDeleteClick={vi.fn()}
+        onRenameClick={rename}
+        onAddSubtaskClick={add}
+      />,
+    );
+    fireEvent.click(screen.getByText("tasks:inline.rename"));
+    fireEvent.click(screen.getByText("tasks:inline.add"));
+    expect(rename).toHaveBeenCalledOnce();
+    expect(add).toHaveBeenCalledOnce();
+  });
   it("moves the subtree to another project without forcing a status", () => {
     renderTask(task);
     expect(screen.queryByText("Source")).toBeNull();

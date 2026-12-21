@@ -44,7 +44,10 @@ vi.mock("@dnd-kit/core", async (original) => ({
   },
 }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
-  useWorkspacePermission: () => ({ canUpdateTasks: () => true }),
+  useWorkspacePermission: () => ({
+    canCreateTasks: () => true,
+    canUpdateTasks: () => true,
+  }),
 }));
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),

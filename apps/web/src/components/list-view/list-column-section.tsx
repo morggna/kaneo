@@ -1,3 +1,4 @@
+import { InlineSubtaskComposer } from "@/components/task/inline-subtask-composer";
 import { getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { useDroppable } from "@dnd-kit/core";
 import {
@@ -26,6 +27,9 @@ type ListColumnSectionProps = {
   disableDragDrop: boolean;
   projectSlug: string;
   completion: ReturnType<typeof useToggleTaskCompletion>;
+  canAdd: boolean;
+  columns: ProjectWithTasks["columns"];
+  expandedTasks: Record<string, boolean>;
   canEdit: boolean;
   isExpanded: boolean;
   showDropIndicator: boolean;
@@ -46,6 +50,9 @@ const ListColumnSection = memo(function ListColumnSection({
   disableDragDrop,
   projectSlug,
   completion,
+  canAdd,
+  columns,
+  expandedTasks,
   canEdit,
   isExpanded,
   showDropIndicator,
@@ -60,6 +67,21 @@ const ListColumnSection = memo(function ListColumnSection({
 }: ListColumnSectionProps) {
   const { t } = useTranslation();
   const [animateExpand, setAnimateExpand] = useState(false);
+  const [adding, setAdding] = useState<string>();
+  const footerAt = new Map<number, SubtaskRow<ColumnTask>>();
+  if (canAdd) {
+    let end = rows.length - 1;
+    for (let i = end; i >= 0; i--) {
+      const row = rows[i];
+      if (row.depth !== 0) continue;
+      if (
+        row.task.status !== "archived" &&
+        (row.isExpanded || adding === row.rowId)
+      )
+        footerAt.set(end, row);
+      end = i - 1;
+    }
+  }
   const topLevelTasks = rows
     .filter((row) => row.depth === 0)
     .map((row) => row.task);
@@ -151,30 +173,64 @@ const ListColumnSection = memo(function ListColumnSection({
             strategy={verticalListSortingStrategy}
           >
             <AnimatePresence initial={false} mode="popLayout">
-              {rows.map((row) => (
-                <motion.div
-                  key={row.rowId}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15, ease: EASE_OUT }}
-                >
-                  <TaskRow
-                    task={row.task}
-                    disableDragDrop={disableDragDrop}
-                    projectSlug={projectSlug}
-                    depth={row.depth}
-                    completion={row.depth > 0 ? completion : undefined}
-                    canEdit={canEdit}
-                    rowId={row.rowId}
-                    childCount={row.childCount}
-                    isExpanded={row.isExpanded}
-                    onToggleExpanded={onToggleTaskExpanded}
-                    reserveToggleSpace={groupHasSubtasks}
-                    isTaskDragging={draggingTaskId === row.task.id}
-                  />
-                </motion.div>
-              ))}
+              {rows.flatMap((row, index) => {
+                const root =
+                  row.depth === 0 && canAdd && row.task.status !== "archived";
+                const open = () => {
+                  if (!expandedTasks[row.rowId])
+                    onToggleTaskExpanded(row.rowId);
+                  setAdding(row.rowId);
+                };
+                const elements = [
+                  <motion.div
+                    key={row.rowId}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.15, ease: EASE_OUT }}
+                  >
+                    <TaskRow
+                      onAddSubtaskClick={root ? open : undefined}
+                      task={row.task}
+                      disableDragDrop={disableDragDrop}
+                      projectSlug={projectSlug}
+                      depth={row.depth}
+                      completion={row.depth > 0 ? completion : undefined}
+                      canEdit={canEdit}
+                      rowId={row.rowId}
+                      childCount={row.childCount}
+                      isExpanded={row.isExpanded}
+                      onToggleExpanded={onToggleTaskExpanded}
+                      reserveToggleSpace={groupHasSubtasks}
+                      isTaskDragging={draggingTaskId === row.task.id}
+                    />
+                  </motion.div>,
+                ];
+                const parent = footerAt.get(index);
+                if (parent)
+                  elements.push(
+                    <div key={`add:${parent.rowId}`} className="pl-14 pr-4">
+                      {adding === parent.rowId ? (
+                        <InlineSubtaskComposer
+                          parentTaskId={parent.task.id}
+                          parentStatus={parent.task.status}
+                          projectId={parent.task.projectId}
+                          columns={columns}
+                          onClose={() => setAdding(undefined)}
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          className="rounded px-2 py-1 text-xs text-muted-foreground hover:bg-accent"
+                          onClick={() => setAdding(parent.rowId)}
+                        >
+                          + {t("tasks:inline.add")}
+                        </button>
+                      )}
+                    </div>,
+                  );
+                return elements;
+              })}
             </AnimatePresence>
           </SortableContext>
 

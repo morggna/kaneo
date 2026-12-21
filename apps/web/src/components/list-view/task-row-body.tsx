@@ -1,3 +1,5 @@
+import { TaskRename } from "@/components/task/task-rename";
+import { RenameButton } from "@/components/task/rename-button";
 import { useTranslation } from "react-i18next";
 import { CardFieldList } from "@/components/custom-fields/card-field-list";
 import { useTaskCardFields } from "@/components/custom-fields/use-task-card-fields";
@@ -23,6 +25,8 @@ const rowButtonClass =
   "flex shrink-0 cursor-pointer items-center rounded-md outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/25 data-popup-open:bg-accent";
 
 type TaskRowBodyProps = {
+  editing?: boolean;
+  setEditing?: (value: boolean) => void;
   task: Task;
   projectSlug: string | undefined;
   workspaceId: string;
@@ -34,6 +38,8 @@ type TaskRowBodyProps = {
 };
 
 export function TaskRowBody({
+  editing,
+  setEditing,
   task,
   projectSlug,
   workspaceId,
@@ -80,14 +86,24 @@ export function TaskRowBody({
       )}
 
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <span
-          className={cn(
-            "truncate text-foreground text-sm",
-            nested && isCompleted && "line-through text-muted-foreground",
-          )}
-        >
-          {task.title}
-        </span>
+        {editing && setEditing ? (
+          <TaskRename task={task} close={() => setEditing(false)} />
+        ) : (
+          <span
+            className={cn(
+              "truncate text-foreground text-sm",
+              nested && isCompleted && "line-through text-muted-foreground",
+            )}
+          >
+            {task.title}
+          </span>
+        )}
+        {setEditing && !editing && (
+          <RenameButton
+            className="opacity-0 group-hover/row:opacity-100"
+            onRename={() => setEditing(true)}
+          />
+        )}
         <div className="flex shrink-0 items-center gap-0.5">
           <SubtasksChip
             task={task}

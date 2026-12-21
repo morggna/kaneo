@@ -3833,6 +3833,21 @@
 			"durationSeconds": "{{seconds, number}}秒",
 			"durationMinutes": "{{minutes, number}}分",
 			"durationHoursMinutes": "{{hours, number}}時間 {{minutes, number}}分"
+		},
+		"inline": {
+			"add": "Add subtask",
+			"all": "All activity",
+			"comments": "Notes only",
+			"copied": "Copied as Markdown",
+			"copy": "Copy Markdown",
+			"copyError": "Could not copy Markdown",
+			"created": "Created {{count}} subtasks",
+			"createError": "Could not create subtask. Added: {{count}}.",
+			"empty": "No notes yet. Jot something down below…",
+			"linkError": "Task created but not linked. Check the project. Linked: {{count}}.",
+			"notes": "Notes",
+			"rename": "Rename",
+			"renameError": "Could not rename task"
 		}
 	},
 	"invitations": {

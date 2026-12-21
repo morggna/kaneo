@@ -43,6 +43,7 @@ type TaskRowProps = {
   /** Nesting level; 0 for a task shown in its own status group. */
   depth?: number;
   completion?: ReturnType<typeof useToggleTaskCompletion>;
+  onAddSubtaskClick?: () => void;
   canEdit?: boolean;
   /**
    * Identifies the row rather than the task. The task id is not unique when a
@@ -71,6 +72,7 @@ function TaskRow({
   projectSlug,
   depth = 0,
   completion,
+  onAddSubtaskClick,
   canEdit = false,
   rowId = task.id,
   childCount = 0,
@@ -80,6 +82,8 @@ function TaskRow({
   isTaskDragging = false,
 }: TaskRowProps) {
   const { t } = useTranslation();
+  const [editing, setEditing] = useState(false);
+  const editable = canEdit && task.status !== "archived";
   const navigate = useNavigate();
   const showToggleColumn = depth > 0 || childCount > 0 || reserveToggleSpace;
   // Only roots participate in status group reordering.
@@ -189,6 +193,12 @@ function TaskRow({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.defaultPrevented || e.target !== e.currentTarget) return;
+    if (e.key === "F2" && editable) {
+      e.preventDefault();
+      e.stopPropagation();
+      setEditing(true);
+      return;
+    }
     if (e.key === "Enter" && e.shiftKey) {
       e.preventDefault();
       selectRange(task.id);
@@ -337,6 +347,8 @@ function TaskRow({
               </span>
             )}
             <TaskRowBody
+              editing={editing}
+              setEditing={editable ? setEditing : undefined}
               task={task}
               projectSlug={projectSlug}
               workspaceId={workspace?.id ?? ""}
@@ -350,6 +362,8 @@ function TaskRow({
 
         {hasOpenedMenu && project && workspace && (
           <TaskCardContextMenuContent
+            onRenameClick={editable ? () => setEditing(true) : undefined}
+            onAddSubtaskClick={onAddSubtaskClick}
             task={task}
             taskCardContext={{
               projectId: project.id,

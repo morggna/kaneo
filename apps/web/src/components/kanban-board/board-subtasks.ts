@@ -10,6 +10,8 @@ export const BoardSubtasks = createContext<
       Hierarchy,
       "subtaskChildren" | "tasksById" | "toggleTaskExpanded" | "archiveFor"
     > & {
+      canEdit: boolean;
+      canAdd: boolean;
       completion: ReturnType<typeof useSubtaskCompletion>;
       expandedCardIds: Record<string, boolean>;
       columns: ProjectWithTasks["columns"];

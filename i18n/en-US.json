@@ -3456,7 +3456,7 @@
 			"progress": "{{completed}} of {{total}} subtasks completed",
 			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
 			"title": "Sub-tasks",
-			"inputPlaceholder": "Subtask title...",
+			"inputPlaceholder": "Enter a subtask title, press Enter to keep adding, or paste multiple lines…",
 			"addAction": "Add",
 			"empty": "No subtasks yet",
 			"createError": "Failed to create subtask",
@@ -3905,6 +3905,21 @@
 			"durationSeconds": "{{seconds, number}}s",
 			"durationMinutes": "{{minutes, number}}m",
 			"durationHoursMinutes": "{{hours, number}}h {{minutes, number}}m"
+		},
+		"inline": {
+			"rename": "Rename",
+			"renameError": "Could not rename task",
+			"add": "Add subtask",
+			"created": "Created {{count}} subtasks",
+			"createError": "Could not create subtask. Added: {{count}}.",
+			"linkError": "Task created but not linked. Check the project. Linked: {{count}}.",
+			"comments": "Notes only",
+			"all": "All activity",
+			"empty": "No notes yet. Jot something down below…",
+			"copy": "Copy Markdown",
+			"copied": "Copied as Markdown",
+			"copyError": "Could not copy Markdown",
+			"notes": "Notes"
 		}
 	},
 	"invitations": {

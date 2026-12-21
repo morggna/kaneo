@@ -3465,7 +3465,7 @@
 		},
 		"subtasks": {
 			"title": "子任务",
-			"inputPlaceholder": "子任务标题…",
+			"inputPlaceholder": "输入子任务标题，回车连续添加，支持粘贴多行…",
 			"addAction": "添加",
 			"empty": "暂无子任务",
 			"createError": "创建子任务失败",
@@ -3905,6 +3905,21 @@
 			"durationSeconds": "{{seconds, number}}秒",
 			"durationMinutes": "{{minutes, number}}分",
 			"durationHoursMinutes": "{{hours, number}}小时 {{minutes, number}}分"
+		},
+		"inline": {
+			"rename": "重命名",
+			"renameError": "重命名失败",
+			"add": "添加子任务",
+			"created": "已添加 {{count}} 个子任务",
+			"createError": "创建子任务失败，已添加 {{count}} 个。",
+			"linkError": "任务已创建但关联失败，请在项目中查看。已关联 {{count}} 个。",
+			"comments": "仅看随笔",
+			"all": "全部动态",
+			"empty": "还没有随笔，在下方随手记点什么…",
+			"copy": "复制 Markdown",
+			"copied": "已复制为 Markdown",
+			"copyError": "复制 Markdown 失败",
+			"notes": "随笔"
 		}
 	},
 	"invitations": {

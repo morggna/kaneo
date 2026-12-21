@@ -18,7 +18,10 @@ import ListView from ".";
 
 const mocks = vi.hoisted(() => ({ reorder: vi.fn() }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
-  useWorkspacePermission: () => ({ canUpdateTasks: () => true }),
+  useWorkspacePermission: () => ({
+    canCreateTasks: () => true,
+    canUpdateTasks: () => true,
+  }),
 }));
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),

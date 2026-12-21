@@ -1,3 +1,6 @@
+import { TaskRename } from "@/components/task/task-rename";
+import { RenameButton } from "@/components/task/rename-button";
+import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { CompletionCheckbox } from "@/components/task-chips/completion-checkbox";
@@ -51,6 +54,8 @@ export default function SubtaskRow({
   const reduceMotion = useReducedMotion();
   const { t } = useTranslation();
   const archived = task.status === "archived";
+  const [editing, setEditing] = useState(false);
+  const rename = canEdit && !archived ? () => setEditing(true) : undefined;
   const archivedIcon = isCompleted ? "CheckCircle2" : "Circle";
 
   return (
@@ -91,6 +96,20 @@ export default function SubtaskRow({
             }
             displayId={displayId}
             title={task.title}
+            editor={
+              editing && rename ? (
+                <TaskRename task={task} close={() => setEditing(false)} />
+              ) : undefined
+            }
+            action={
+              rename &&
+              !editing && (
+                <RenameButton
+                  onRename={rename}
+                  className="opacity-0 group-hover:opacity-100"
+                />
+              )
+            }
             done={isCompleted}
             onOpen={onNavigate}
             tag={
@@ -118,6 +137,7 @@ export default function SubtaskRow({
             worskpaceId: workspaceId,
             workspaceSlug,
           }}
+          onRenameClick={rename}
           onDeleteClick={onDeleteClick}
         />
       </ContextMenu>

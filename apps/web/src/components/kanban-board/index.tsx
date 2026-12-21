@@ -1,3 +1,4 @@
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { useProjectSubtasks } from "@/hooks/use-project-subtasks";
 
 import { useSubtaskCompletion } from "./use-subtask-completion";
@@ -103,10 +104,15 @@ function KanbanBoard({
     [project, roots],
   );
   const completion = useSubtaskCompletion(fullProject);
+  const permissions = useWorkspacePermission();
+  const canEdit = permissions.canUpdateTasks();
+  const canAdd = canEdit && permissions.canCreateTasks();
   const hierarchy = useMemo(
     () => ({
       subtaskChildren,
       tasksById,
+      canEdit,
+      canAdd,
       completion,
       expandedCardIds,
       toggleTaskExpanded,
@@ -116,6 +122,8 @@ function KanbanBoard({
     [
       subtaskChildren,
       tasksById,
+      canEdit,
+      canAdd,
       completion,
       expandedCardIds,
       toggleTaskExpanded,

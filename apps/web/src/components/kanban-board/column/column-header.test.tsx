@@ -145,6 +145,8 @@ it("counts visible roots but archives only approved tasks and keeps protected ch
     tasksById: new Map(),
     toggleTaskExpanded: vi.fn(),
     expandedCardIds: {},
+    canEdit: true,
+    canAdd: true,
   };
   render(
     <BoardSubtasks.Provider value={board}>

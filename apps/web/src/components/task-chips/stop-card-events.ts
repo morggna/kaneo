@@ -7,3 +7,10 @@ export const stopCardEvents = {
   onPointerDown: stop,
   onTouchStart: stop,
 };
+
+export const inlineEvents = {
+  ...stopCardEvents,
+  onMouseDown: stop,
+  onContextMenu: stop,
+  onKeyDown: stop,
+};

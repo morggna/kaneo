@@ -53,6 +53,9 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/hooks/mutations/task/use-create-task", () => ({
   default: () => ({ mutateAsync: mocks.createTask, isPending: false }),
 }));
+vi.mock("@/hooks/mutations/task/use-update-task-title", () => ({
+  useUpdateTaskTitle: () => ({ mutateAsync: vi.fn() }),
+}));
 vi.mock("@/hooks/mutations/task-relation/use-create-task-relation", () => ({
   default: () => ({ mutateAsync: mocks.createRelation }),
 }));
@@ -395,6 +398,14 @@ describe("cross-project subtask progress", () => {
       ),
     );
     expect(mocks.updateStatus).not.toHaveBeenCalled();
+  });
+  it("edits a child title without navigating", () => {
+    renderCrossProjectChild(false);
+    fireEvent.click(
+      screen.getByRole("button", { name: "tasks:inline.rename" }),
+    );
+    fireEvent.keyDown(screen.getByDisplayValue("Child"), { key: "Escape" });
+    expect(screen.getByText("Child")).toBeInTheDocument();
   });
   it("opens the child in its own project", () => {
     renderCrossProjectChild(true);

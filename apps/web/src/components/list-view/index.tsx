@@ -62,7 +62,9 @@ function ListView({
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
   const completion = useToggleTaskCompletion();
-  const canEdit = useWorkspacePermission().canUpdateTasks();
+  const permissions = useWorkspacePermission();
+  const canEdit = permissions.canUpdateTasks();
+  const canAdd = canEdit && permissions.canCreateTasks();
   const setAvailableTasks = useBulkSelectionStore(
     (state) => state.setAvailableTasks,
   );
@@ -316,6 +318,9 @@ function ListView({
               projectSlug={project.slug ?? ""}
               completion={completion}
               canEdit={canEdit}
+              canAdd={canAdd}
+              columns={completeProject.columns}
+              expandedTasks={expandedTasks}
               isExpanded={isExpanded(sectionId(column))}
               showDropIndicator={
                 Boolean(activeId) && overColumnId === columnKey(column)

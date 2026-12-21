@@ -8,6 +8,8 @@ type TaskReferenceRowProps = ComponentProps<"div"> & {
   title: string;
   done: boolean;
   onOpen: () => void;
+  editor?: ReactNode;
+  action?: ReactNode;
   tag?: ReactNode;
   assignee: ReactNode;
 };
@@ -18,6 +20,8 @@ export function TaskReferenceRow({
   title,
   done,
   onOpen,
+  editor,
+  action,
   tag,
   assignee,
   className,
@@ -30,18 +34,21 @@ export function TaskReferenceRow({
     >
       {status}
       <span className={sectionIdClass}>{displayId}</span>
-      <button
-        type="button"
-        onClick={onOpen}
-        className={cn(
-          "min-w-0 flex-1 text-left text-[13px] outline-none focus-visible:underline max-sm:line-clamp-2 sm:truncate",
-          done
-            ? "text-muted-foreground line-through"
-            : "text-foreground/85 group-hover:text-foreground",
-        )}
-      >
-        {title}
-      </button>
+      {editor ?? (
+        <button
+          type="button"
+          onClick={onOpen}
+          className={cn(
+            "min-w-0 flex-1 text-left text-[13px] outline-none focus-visible:underline max-sm:line-clamp-2 sm:truncate",
+            done
+              ? "text-muted-foreground line-through"
+              : "text-foreground/85 group-hover:text-foreground",
+          )}
+        >
+          {title}
+        </button>
+      )}
+      {action}
       {tag}
       {assignee}
     </div>

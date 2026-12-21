@@ -5,8 +5,22 @@ import type { ProjectWithTasks } from "@/types/project";
 import useProjectStore from "@/store/project";
 import KanbanBoard from "./index";
 import TaskCard from "./task-card";
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({
+    canUpdateTasks: () => true,
+    canCreateTasks: () => true,
+  }),
+}));
+vi.mock("@/hooks/mutations/task/use-create-task", () => ({
+  default: () => ({ mutateAsync: m.create }),
+}));
+vi.mock("@/hooks/mutations/task-relation/use-create-task-relation", () => ({
+  default: () => ({ mutateAsync: m.link }),
+}));
 
 const m = vi.hoisted(() => ({
+  create: vi.fn(async () => ({ id: "new" })),
+  link: vi.fn(),
   navigate: vi.fn(),
   update: vi.fn(),
   edges: Array.from({ length: 7 }, (_, i) => ({
@@ -102,6 +116,33 @@ function setup() {
   };
   return { view, box, project, client, parentMenu, rerender };
 }
+
+it("renames by F2 and child pencil, then adds inside a collapsed card", async () => {
+  const { view, box } = setup();
+  const card = view.container.querySelector('[data-task-id="parent"]')!;
+  fireEvent.keyDown(card, { key: "F2" });
+  fireEvent.keyDown(view.getByDisplayValue("parent"), { key: "Escape" });
+  fireEvent.click(
+    box
+      .parentElement!.closest(".group\\/subtask")!
+      .querySelector("button:has(.lucide-pencil)")!,
+  );
+  fireEvent.keyDown(view.getByDisplayValue("child-0"), { key: "Escape" });
+  fireEvent.click(view.getByText("0/7").closest("button")!);
+  fireEvent.click(card.querySelector("button:has(.lucide-list-plus)")!);
+  const input = view.getByRole("textbox");
+  fireEvent.change(input, { target: { value: "new child" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  await vi.waitFor(() =>
+    expect(m.link).toHaveBeenCalledWith({
+      sourceTaskId: "parent",
+      targetTaskId: "new",
+      relationType: "subtask",
+    }),
+  );
+  expect(input).toHaveFocus();
+  expect(view.getByText("child-0")).toBeInTheDocument();
+});
 
 function deferred() {
   let resolve!: () => void;

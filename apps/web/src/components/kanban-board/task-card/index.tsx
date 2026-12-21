@@ -7,9 +7,12 @@ import {
   useCallback,
   useEffect,
   useRef,
+  useState,
+  useContext,
 } from "react";
 import useBulkSelectionStore from "@/store/bulk-selection";
 import type Task from "@/types/task";
+import { BoardSubtasks } from "../board-subtasks";
 import TaskCardContent from "./task-card-content";
 import { useTaskCardClick } from "./use-task-card-click";
 import { useTaskHoverPrefetch } from "@/hooks/use-task-hover-prefetch";
@@ -51,6 +54,8 @@ function TaskCard({
     (event: TouchEvent<HTMLElement>) => touchStartRef.current?.(event),
     [],
   );
+  const [editing, setEditing] = useState(false);
+  const board = useContext(BoardSubtasks);
   const { handleKeyDown } = useTaskCardClick(task);
   const hoverPrefetch = useTaskHoverPrefetch(task.id);
   const setFocusedTask = useBulkSelectionStore((state) => state.setFocusedTask);
@@ -76,7 +81,15 @@ function TaskCard({
       {...hoverPrefetch}
       role="button"
       tabIndex={0}
-      onKeyDown={handleKeyDown}
+      onKeyDown={(e) => {
+        if (e.target === e.currentTarget && e.key === "F2" && board?.canEdit) {
+          e.preventDefault();
+          e.stopPropagation();
+          setEditing(true);
+          return;
+        }
+        handleKeyDown(e);
+      }}
       onFocus={(event) => {
         if (event.target !== event.currentTarget) return;
         setFocusedTask(isKeyboardFocus(event) ? task.id : null);
@@ -84,6 +97,8 @@ function TaskCard({
       className="select-none outline-none"
     >
       <TaskCardContent
+        editing={editing}
+        setEditing={setEditing}
         task={task}
         disableDragDrop={disableDragDrop}
         isFinalColumn={isFinalColumn}
