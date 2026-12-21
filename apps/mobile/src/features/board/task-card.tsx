@@ -21,6 +21,7 @@ export function TaskCard({
   openTask,
   onChildLongPress,
   projectSlug,
+  isFinal = false,
   onPress,
   onLongPress,
 }: {
@@ -31,15 +32,17 @@ export function TaskCard({
   openTask: (task: BoardTask) => void;
   onChildLongPress: (task: BoardTask) => void;
   projectSlug?: string;
+  isFinal?: boolean;
   onPress: () => void;
   onLongPress: () => void;
 }) {
   const { t } = useTranslation(["mobile"]);
   const c = useColors();
-  const overdue = isOverdue(task.dueDate);
-  const late = daysOverdue(task.dueDate);
+
   const rows = flattenSubtaskRows([task], tree, expanded);
   const root = rows[0]!;
+  const overdue = !isFinal && isOverdue(task.dueDate);
+  const late = overdue ? daysOverdue(task.dueDate) : 0;
   const subtasks = task.subtaskCounts?.total
     ? `${task.subtaskCounts.completed ?? 0}/${task.subtaskCounts.total}`
     : null;

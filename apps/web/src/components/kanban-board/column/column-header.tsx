@@ -1,17 +1,16 @@
 import { getStatusDisplayLabel } from "@/lib/i18n/domain";
-import { produce } from "immer";
-import { Archive, Plus, ArchiveIcon } from "lucide-react";
 import { BoardSubtasks } from "../board-subtasks";
-import { useContext, useMemo, useState } from "react";
+
+import { Archive, Plus } from "lucide-react";
+import { useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
-import { useUpdateTask } from "@/hooks/mutations/task/use-update-task";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { getColumnIcon } from "@/lib/column";
-import { toast } from "@/lib/toast";
 import useProjectStore from "@/store/project";
 import type { ProjectWithTasks } from "@/types/project";
 import { ArchiveTasksModal } from "../../shared/modals/archive-tasks-modal";
+import { useArchiveTasks } from "../../shared/modals/use-archive-tasks";
 
 type ColumnHeaderProps = {
   column: ProjectWithTasks["columns"][number];
@@ -23,53 +22,32 @@ export function ColumnHeader({
   disableCollectionActions = false,
 }: ColumnHeaderProps) {
   const { t } = useTranslation();
-  const { project, setProject } = useProjectStore();
-  const { mutate: updateTask } = useUpdateTask();
+  const { project } = useProjectStore();
   const { canUpdateTasks, canCreateTasks } = useWorkspacePermission();
   const canTask = canUpdateTasks();
   const canCreate = canCreateTasks();
 
-  const [isArchiveModalOpen, setIsArchiveModalOpen] = useState(false);
-  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
-
   const board = useContext(BoardSubtasks);
-  const archiveIds = useMemo(
-    () =>
-      column.isFinal
-        ? (board?.archiveFor(column.id) ??
-          new Set(column.tasks.map((task) => task.id)))
-        : new Set<string>(),
-    [board, column],
+  const approved =
+    column.isFinal && board?.archiveFor(column.columnId ?? column.id);
+  const archiveColumn =
+    board && approved
+      ? {
+          ...column,
+          tasks:
+            board.columns
+              .find(
+                (c) => (c.columnId ?? c.id) === (column.columnId ?? column.id),
+              )
+              ?.tasks.filter((task) => approved.has(task.id)) ?? [],
+        }
+      : column;
+  const { openArchive, archiveModal } = useArchiveTasks(
+    project,
+    [archiveColumn],
+    disableCollectionActions || !canTask,
   );
-  const archiveDisabled = disableCollectionActions || !archiveIds.size;
-  const handleConfirmArchive = () => {
-    if (archiveDisabled || !column.isFinal || !project) return;
-
-    const updatedProject = produce(project, (draft) => {
-      const archivedColumn = draft?.columns?.find(
-        (col) => col.id === column.id,
-      );
-      if (!archivedColumn) return;
-
-      for (const task of archivedColumn.tasks) {
-        if (!archiveIds.has(task.id)) continue;
-        updateTask({
-          ...task,
-          status: "archived",
-        });
-      }
-
-      archivedColumn.tasks = archivedColumn.tasks.filter(
-        (task) => !archiveIds.has(task.id),
-      );
-    });
-
-    setProject(updatedProject);
-    toast.success(t("tasks:archive.success", { count: archiveIds.size }), {
-      icon: ArchiveIcon,
-    });
-    setIsArchiveModalOpen(false);
-  };
+  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
 
   return (
     <div className="flex h-8 items-center justify-between gap-2">
@@ -89,8 +67,8 @@ export function ColumnHeader({
         {canTask && column.isFinal && column.tasks.length > 0 && (
           <button
             type="button"
-            disabled={archiveDisabled}
-            onClick={() => setIsArchiveModalOpen(true)}
+            disabled={disableCollectionActions || !archiveColumn.tasks.length}
+            onClick={() => openArchive(column)}
             className="flex size-6 cursor-pointer items-center justify-center rounded-md text-chip-icon transition-colors hover:bg-chip-hover hover:text-board-title"
             title={t("tasks:listView.archiveAllTooltip")}
             aria-label={t("tasks:listView.archiveAllTooltip")}
@@ -117,13 +95,7 @@ export function ColumnHeader({
         status={column.id}
       />
 
-      <ArchiveTasksModal
-        open={isArchiveModalOpen}
-        onClose={() => setIsArchiveModalOpen(false)}
-        disabled={archiveDisabled}
-        onConfirm={handleConfirmArchive}
-        taskCount={archiveIds.size}
-      />
+      <ArchiveTasksModal {...archiveModal} />
     </div>
   );
 }

@@ -79,7 +79,7 @@ export function useProjectSubtasks(
       );
       const columnIds =
         fullProject.columns
-          .find((column) => column.id === columnId)
+          .find((column) => (column.columnId ?? column.id) === columnId)
           ?.tasks.map((task) => task.id) ?? [];
       const reachable = reachableTasks(
         columnIds.filter((id) => roots.has(id) && fullRoots.has(id)),

@@ -18,6 +18,7 @@ import type { BoardFilters } from "./use-task-filters";
 import { useStoredState } from "./use-stored-state";
 
 const DEFAULT_FILTERS: BoardFilters = {
+  multiselectVersion: 2,
   status: null,
   priority: null,
   assignee: null,
@@ -30,7 +31,7 @@ const DEFAULT_FILTERS: BoardFilters = {
 
 const NO_IGNORED_FILTERS: ReadonlyArray<keyof BoardFilters> = [];
 
-const FILTER_KEYS: Array<keyof BoardFilters> = [
+const FILTER_KEYS: Array<Exclude<keyof BoardFilters, "multiselectVersion">> = [
   "status",
   "priority",
   "assignee",
@@ -75,6 +76,8 @@ function normalizeFilters(raw: unknown): BoardFilters {
     }
   }
 
+  if (normalized.customFields && candidate.multiselectVersion !== 2)
+    delete normalized.multiselectVersion;
   return normalized;
 }
 
@@ -178,9 +181,18 @@ export function useTaskFiltersWithLabelsSupport(
     [createMatcher],
   );
 
-  const filteredProject = useMemo(
-    () => (project ? filterProjectTasks(project, createMatcher()) : null),
+  // Hiding subtasks only removes their own rows. Nested rows still respect
+  // the other filters, which we only need to evaluate once per task.
+  const subtaskSource = useMemo(
+    () => (project ? filterProjectTasks(project, createMatcher(true)) : null),
     [project, createMatcher],
+  );
+  const filteredProject = useMemo(
+    () =>
+      includeSubtasks || !subtaskSource
+        ? subtaskSource
+        : filterProjectTasks(subtaskSource, (task) => !task.isSubtask),
+    [includeSubtasks, subtaskSource],
   );
 
   const activeFilterCount = countActiveFilters(effectiveFilters);
@@ -292,6 +304,7 @@ export function useTaskFiltersWithLabelsSupport(
     updateCustomFieldFilter,
     filterTasks,
     filteredProject,
+    subtaskSource,
     activeFilterCount,
     hasActiveFilters,
     clearFilters,

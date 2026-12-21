@@ -422,6 +422,7 @@ export default function BoardScreen() {
                       })
                     }
                     projectSlug={slug}
+                    isFinal={lane.isFinal}
                     onPress={() => openTask(t)}
                     onLongPress={() => setQuick({ task: t, lane })}
                   />
@@ -507,7 +508,7 @@ export default function BoardScreen() {
               {flattenSubtaskRows(lane.tasks, tree, expandedTasks).map(
                 ({ task: t, depth, childCount, completed }) => {
                   const actual = tree.lanesByStatus.get(t.status) ?? lane;
-                  const overdue = isOverdue(t.dueDate);
+                  const overdue = !actual.isFinal && isOverdue(t.dueDate);
                   return (
                     <View
                       key={t.id}

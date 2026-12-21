@@ -9,9 +9,11 @@ import {
   integrationTable,
   projectTable,
   taskRelationTable,
+  tangledTaskOwnershipTable,
   taskTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { prepareGithubMove } from "../../plugins/github/services/detached-issue";
 import { assertProjectAccess } from "../../project-access/assert-project-access";
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
 import claimTaskNumbers from "./claim-task-numbers";
@@ -78,11 +80,16 @@ async function getDescendants(
   sourceProjectId: string,
 ) {
   const visited = new Set([taskId]);
-  const descendants: { id: string; status: string }[] = [];
+  const descendants: { id: string; status: string; statusRevision: number }[] =
+    [];
   let parents = [taskId];
   while (parents.length) {
     const children = await tx
-      .select({ id: taskTable.id, status: taskTable.status })
+      .select({
+        id: taskTable.id,
+        status: taskTable.status,
+        statusRevision: taskTable.statusRevision,
+      })
       .from(taskRelationTable)
       .innerJoin(taskTable, eq(taskRelationTable.targetTaskId, taskTable.id))
       .where(
@@ -195,6 +202,7 @@ async function moveTask({
       [sourceProject.id, destinationProjectId],
       tx,
     );
+    await prepareGithubMove(tx, taskId, sourceProject.id, destinationProjectId);
     const [lockedRoot] = await tx
       .select({ id: taskTable.id })
       .from(taskTable)
@@ -206,6 +214,7 @@ async function moveTask({
             authorizedSource?.projectId ?? sourceProject.id,
           ),
           eq(taskTable.status, existingTask.status),
+          eq(taskTable.statusRevision, existingTask.statusRevision),
         ),
       )
       .for("update");
@@ -222,6 +231,13 @@ async function moveTask({
     const descendants = includeSubtasks
       ? await getDescendants(tx, taskId, sourceProject.id)
       : [];
+    for (const child of descendants)
+      await prepareGithubMove(
+        tx,
+        child.id,
+        sourceProject.id,
+        destinationProjectId,
+      );
     let nextTaskNumber = await claimTaskNumbers(
       destinationProjectId,
       descendants.length + 1,
@@ -256,6 +272,7 @@ async function moveTask({
           and(
             eq(taskTable.id, current.id),
             eq(taskTable.status, current.status),
+            eq(taskTable.statusRevision, current.statusRevision),
             eq(taskTable.projectId, sourceProject.id),
           ),
         )
@@ -315,6 +332,9 @@ async function moveTask({
           ),
         );
 
+      await tx
+        .delete(tangledTaskOwnershipTable)
+        .where(eq(tangledTaskOwnershipTable.taskId, current.id));
       await tx
         .update(assetTable)
         .set({ projectId: destinationProjectId })

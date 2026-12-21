@@ -3,7 +3,8 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import useProjectStore from "@/store/project";
 import type { ProjectWithTasks } from "@/types/project";
-import { useListReorder } from "./use-list-reorder";
+import { useListTaskMove } from "@/hooks/mutations/task/use-list-task-move";
+import { moveBoardTask } from "../kanban-board/move-task";
 
 const mocks = vi.hoisted(() => ({ reorder: vi.fn(), error: vi.fn() }));
 vi.mock("@/fetchers/task/reorder-tasks", () => ({ default: mocks.reorder }));
@@ -38,11 +39,20 @@ const client = new QueryClient();
 function mount() {
   client.setQueryData(["tasks", "p"], project);
   useProjectStore.getState().setProject(project);
-  return renderHook(() => useListReorder(project, new Set(["a", "b"]), false), {
-    wrapper: ({ children }) => (
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
-    ),
-  });
+  return renderHook(
+    () =>
+      useListTaskMove({
+        projectId: project.id,
+        completeProject: project,
+        disabled: false,
+        move: moveBoardTask,
+      }).moveTask,
+    {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    },
+  );
 }
 afterEach(() => {
   client.clear();
@@ -86,6 +96,8 @@ it("rolls back a rejected reorder without losing concurrent edits", async () => 
     position: 1,
   });
   expect(restored.columns[1].tasks[0].title).toBe("New title");
-  expect(mocks.error).toHaveBeenCalledWith("tasks:board.reorderFailed");
+  expect(mocks.error).toHaveBeenCalledWith("tasks:board.reorderFailed", {
+    description: undefined,
+  });
   unmount();
 });

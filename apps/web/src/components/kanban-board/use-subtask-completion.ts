@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useEffect, useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useUpdateTaskStatus } from "@/hooks/mutations/task/use-update-task-status";
 import { toast } from "@/lib/toast";
@@ -18,6 +18,23 @@ export function useSubtaskCompletion({
   const [optimisticStatusById, setOptimistic] = useState(
     new Map<string, string>(),
   );
+  useEffect(() => {
+    if (!optimisticStatusById.size) return;
+    const confirmed = new Set<string>();
+    for (const column of columns) {
+      for (const task of column.tasks) {
+        if (optimisticStatusById.get(task.id) === task.status)
+          confirmed.add(task.id);
+      }
+    }
+    if (!confirmed.size) return;
+    setOptimistic((current) => {
+      const next = new Map(current);
+      for (const id of confirmed)
+        if (current.get(id) === optimisticStatusById.get(id)) next.delete(id);
+      return next;
+    });
+  }, [columns, optimisticStatusById]);
   const toggle = useCallback(
     async (task: Task, done: boolean) => {
       const { id, status } = task;
@@ -36,13 +53,13 @@ export function useSubtaskCompletion({
         else previous.current.delete(id);
       } catch {
         toast.error(t("tasks:popover.status.updateError"));
-      } finally {
-        pending.current.delete(id);
         setOptimistic((current) => {
           const next = new Map(current);
           next.delete(id);
           return next;
         });
+      } finally {
+        pending.current.delete(id);
       }
     },
     [columns, projectId, t, updateTaskStatus],

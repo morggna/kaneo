@@ -97,7 +97,10 @@ export function InlineSubtasks({
         button
       )}
       {expanded && (
-        <div className="mt-2 w-full min-w-0 basis-full space-y-1 overflow-visible border-t border-border/50 pt-1.5">
+        <div
+          {...events}
+          className="mt-2 w-full min-w-0 basis-full space-y-1 overflow-visible border-t border-border/50 pt-1.5"
+        >
           {rows.map(({ task: child, depth, rowId }) => {
             const done = isDone(child);
             const available = board.columns.some(
@@ -106,7 +109,8 @@ export function InlineSubtasks({
             return (
               <div
                 key={rowId}
-                className="flex min-h-[34px] w-full items-center gap-2.5 overflow-visible rounded-lg px-2 py-1.5 text-[13.5px] leading-snug hover:bg-chip-hover"
+                {...events}
+                className="flex min-h-[34px] w-full items-center overflow-visible rounded-lg text-[13.5px] leading-snug hover:bg-chip-hover"
                 style={{ paddingLeft: Math.min(depth, 5) * 8 }}
               >
                 <CompletionCheckbox
@@ -123,7 +127,7 @@ export function InlineSubtasks({
                   type="button"
                   {...events}
                   className={cn(
-                    "min-w-0 flex-1 cursor-pointer truncate text-left",
+                    "flex min-w-0 flex-1 self-stretch cursor-pointer items-center gap-2.5 px-2.5 py-1.5 text-left",
                     done && "text-muted-foreground line-through",
                   )}
                   onClick={(event) => {
@@ -131,16 +135,16 @@ export function InlineSubtasks({
                     void navigate({ to: ".", search: { taskId: child.id } });
                   }}
                 >
-                  {child.title}
+                  <span className="truncate">{child.title}</span>
+                  {child.dueDate && (
+                    <time
+                      className="ml-auto shrink-0 text-[11px] text-muted-foreground"
+                      dateTime={child.dueDate}
+                    >
+                      {formatDateMedium(child.dueDate)}
+                    </time>
+                  )}
                 </button>
-                {child.dueDate && (
-                  <time
-                    className="ml-auto shrink-0 text-[11px] text-muted-foreground"
-                    dateTime={child.dueDate}
-                  >
-                    {formatDateMedium(child.dueDate)}
-                  </time>
-                )}
               </div>
             );
           })}

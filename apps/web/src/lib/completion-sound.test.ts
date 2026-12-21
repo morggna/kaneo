@@ -18,7 +18,7 @@ it("safely skips absent or blocked audio", () => {
   playCompleteSound();
 });
 
-it("resumes one prefixed context and schedules the two notes, transient and soft tap", () => {
+it("resumes one prefixed context and schedules the two notes, transient and soft tap", async () => {
   const resume = vi.fn().mockResolvedValue(undefined);
   const start = vi.fn();
   const stop = vi.fn();
@@ -52,6 +52,8 @@ it("resumes one prefixed context and schedules the two notes, transient and soft
   );
   playCompleteSound();
   playUncompleteSound();
+  expect(start).not.toHaveBeenCalled();
+  await Promise.resolve();
   expect(created).toHaveBeenCalledOnce();
   expect(resume).toHaveBeenCalled();
   expect(start).toHaveBeenCalledTimes(6);

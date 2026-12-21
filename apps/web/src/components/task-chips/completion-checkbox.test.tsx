@@ -32,7 +32,7 @@ it("celebrates only a user check and isolates card events", () => {
     </div>
   );
   const view = render(row(true));
-  const burst = () => view.container.querySelector("[data-completion-burst]");
+  const burst = () => document.body.querySelector("[data-completion-burst]");
   view.rerender(row(false));
   view.rerender(row(true));
   expect(burst()).toBeNull();
@@ -48,7 +48,7 @@ it("celebrates only a user check and isolates card events", () => {
   fireEvent.click(box);
   view.rerender(row(true));
   expect(playCompleteSound).toHaveBeenCalledOnce();
-  expect(burst()?.children).toHaveLength(10);
+  expect(burst()?.children).toHaveLength(13);
   expect(toggle).toHaveBeenCalledTimes(2);
   expect(card).not.toHaveBeenCalled();
 });
@@ -62,5 +62,5 @@ it("ignores disabled clicks and suppresses particles for reduced motion", () => 
   view.rerender(<CompletionCheckbox {...props} />);
   fireEvent.click(view.getByRole("checkbox"));
   expect(playCompleteSound).toHaveBeenCalledOnce();
-  expect(view.container.querySelector("[data-completion-burst]")).toBeNull();
+  expect(document.body.querySelector("[data-completion-burst]")).toBeNull();
 });

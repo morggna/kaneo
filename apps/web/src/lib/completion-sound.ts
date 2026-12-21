@@ -8,7 +8,14 @@ function play(render: (ctx: AudioContext, now: number) => void) {
         .webkitAudioContext;
     if (!Audio) return;
     if (!context || context.state === "closed") context = new Audio();
-    if (context.state === "suspended") void context.resume().catch(() => {});
+    if (context.state === "suspended") {
+      const audio = context;
+      void audio
+        .resume()
+        .then(() => render(audio, audio.currentTime))
+        .catch(() => {});
+      return;
+    }
     render(context, context.currentTime);
   } catch {
     // Audio is optional in embedded and restricted browsers.
@@ -42,7 +49,7 @@ function tone(
 export function playCompleteSound() {
   play((ctx, now) => {
     const master = ctx.createGain();
-    master.gain.value = 0.14;
+    master.gain.value = 0.16;
     master.connect(ctx.destination);
     const click = ctx.createBiquadFilter();
     click.type = "bandpass";

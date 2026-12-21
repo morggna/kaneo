@@ -3,6 +3,7 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 import {
   assetTable,
+  tangledTaskOwnershipTable,
   columnTable,
   taskRelationTable,
 } from "../../database/schema";
@@ -10,6 +11,8 @@ import moveTask from "./move-task";
 
 const mocks = vi.hoisted(() => ({
   transaction: vi.fn(),
+  github: vi.fn(),
+  ownership: vi.fn(),
   project: vi.fn(),
   event: vi.fn(),
   activity: vi.fn(),
@@ -28,6 +31,9 @@ vi.mock("../../database", () => ({
     },
     transaction: mocks.transaction,
   },
+}));
+vi.mock("../../plugins/github/services/detached-issue", () => ({
+  prepareGithubMove: mocks.github,
 }));
 vi.mock("../../events", () => ({ publishEvent: mocks.event }));
 vi.mock("../../project-access/assert-project-access", () => ({
@@ -56,7 +62,12 @@ const write = vi.fn();
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.position.mockReturnValue(1);
-  mocks.root.mockReturnValue({ id: "root", projectId: "src", status: "open" });
+  mocks.root.mockReturnValue({
+    id: "root",
+    projectId: "src",
+    status: "open",
+    statusRevision: 3,
+  });
   mocks.lock.mockReturnValue([{ id: "locked" }]);
   mocks.project
     .mockReturnValueOnce({ id: "src", workspaceId: "w" })
@@ -109,7 +120,9 @@ beforeEach(() => {
           };
         },
       }),
-      delete: () => ({ where: links }),
+      delete: (table: unknown) => ({
+        where: table === tangledTaskOwnershipTable ? mocks.ownership : links,
+      }),
     });
     expect(mocks.event).not.toHaveBeenCalled();
     return result;
@@ -148,6 +161,10 @@ it("moves each reachable task once across cycles, preserving matching statuses a
   ]);
   expect(assets).toHaveBeenCalledTimes(3);
   expect(links).toHaveBeenCalledTimes(3);
+  expect(mocks.ownership).toHaveBeenCalledTimes(3);
+  expect(mocks.github.mock.calls.map((args) => args.slice(1))).toEqual(
+    ["root", "child", "grandchild"].map((id) => [id, "src", "dst"]),
+  );
   expect(mocks.activity).toHaveBeenCalledWith(
     [expect.objectContaining({ taskId: "child", type: "unassigned" })],
     expect.anything(),
@@ -231,7 +248,7 @@ it("rejects a concurrent source change before traversing", async () => {
   expect(mocks.lock.mock.calls).toEqual([
     ["no key update", ["dst", "w"]],
     ["no key update", ["src", "w"]],
-    ["update", ["root", "src", "open"]],
+    ["update", ["root", "src", "open", 3]],
   ]);
   expect(children).not.toHaveBeenCalled();
   expect(write).not.toHaveBeenCalled();
