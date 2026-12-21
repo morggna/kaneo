@@ -42,7 +42,9 @@ export default defineConfig({
     },
   },
   define: {
-    __APP_VERSION__: JSON.stringify(packageJson.version),
+    __APP_VERSION__: JSON.stringify(
+      process.env.KANEO_APP_VERSION || `${packageJson.version}-mona5`,
+    ),
   },
   base: "/",
   plugins: lazyPlugins(() => [

@@ -11,6 +11,7 @@ const m = vi.hoisted(() => ({
     archivedTasks: [],
   } as unknown,
   retry: vi.fn(),
+  filterTasks: vi.fn((tasks: unknown[]) => tasks),
 }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => ({
@@ -51,7 +52,11 @@ vi.mock("@/components/project/toolbar/use-project-task-view", () => ({
     search: "",
     setSearch: vi.fn(),
     descriptionSearch: { isLoading: false, isError: false, retry: vi.fn() },
-    filters: { filteredProject: m.project, clearFilters: vi.fn() },
+    filters: {
+      filterTasks: m.filterTasks,
+      filteredProject: m.project,
+      clearFilters: vi.fn(),
+    },
     subjects: [],
   }),
 }));
@@ -78,6 +83,7 @@ it("keeps cached tasks readable and disables reordering when a refresh fails", (
   const Component = (Route as unknown as { component: ComponentType })
     .component;
   render(<Component />);
+  expect(m.filterTasks).toHaveBeenCalledWith([], true);
   expect(screen.getByText("Cached task")).toBeDefined();
   expect(
     screen.getByLabelText("Cached board").getAttribute("data-drag-disabled"),

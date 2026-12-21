@@ -136,10 +136,10 @@ function RouteComponent() {
 
   const { filterTasks } = filters;
   const subtaskLookupTasks = useMemo(() => {
-    if (viewMode === "board" || !project) return undefined;
+    if (!project) return undefined;
     const columnTasks = project.columns.flatMap((column) => column.tasks);
     return sortTasks(filterTasks(columnTasks, true), sort);
-  }, [viewMode, project, filterTasks, sort]);
+  }, [project, filterTasks, sort]);
 
   return (
     <ProjectLayout
@@ -226,6 +226,7 @@ function RouteComponent() {
           {sortedProject ? (
             viewMode === "board" ? (
               <KanbanBoard
+                subtaskLookupTasks={subtaskLookupTasks}
                 key={projectId}
                 project={sortedProject}
                 disableCollectionActions={boardFetching || boardError}

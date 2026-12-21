@@ -7,13 +7,22 @@ import {
   it,
   vi,
 } from "vite-plus/test";
-import type { ReactNode } from "react";
+import { BoardSubtasks } from "./board-subtasks";
+import { InlineSubtasks } from "./task-card/inline-subtasks";
+import type Task from "@/types/task";
+import { useContext, type ReactNode } from "react";
 import type { TaskReorder } from "@/fetchers/task/reorder-tasks";
 import type { ProjectWithTasks } from "@/types/project";
 import KanbanBoard from "./index";
 
 const mocks = vi.hoisted(() => ({
+  navigate: vi.fn(),
   project: null as unknown,
+  edges: [] as {
+    sourceTaskId: string;
+    targetTaskId: string;
+    relationType: string;
+  }[],
   setProject: vi.fn(),
   reorder: vi.fn(),
   setQueryData: vi.fn(),
@@ -40,12 +49,16 @@ vi.mock("@tanstack/react-query", () => ({
     return { mutate: mocks.reorder, isPending: mocks.isReordering };
   },
 }));
+vi.mock("@/hooks/queries/task-relation/use-get-project-task-relations", () => ({
+  default: () => ({ data: mocks.edges }),
+}));
 vi.mock("@kaneo/libs", () => ({ client: {} }));
 vi.mock("@tanstack/react-router", () => ({
-  useNavigate: () => vi.fn(),
+  useNavigate: () => mocks.navigate,
   useRouter: () => ({ preloadRoute: () => Promise.resolve() }),
 }));
 vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: vi.fn() },
   useTranslation: () => ({
     t: (key: string, options?: { sort?: string }) =>
       options?.sort ? `${key}:${options.sort}` : key,
@@ -62,19 +75,32 @@ vi.mock("@/hooks/use-project-background", () => ({
 }));
 vi.mock("../bulk-selection/bulk-toolbar", () => ({ default: () => null }));
 vi.mock("./column", () => ({
-  default: ({
+  default: function MockColumn({
     column,
     sortHint,
   }: {
-    column: { id: string; tasks: { id: string }[] };
+    column: { id: string; tasks: Task[] };
     sortHint?: string;
-  }) => (
-    <div
-      data-testid={`column-${column.id}`}
-      data-task-ids={column.tasks.map((task) => task.id).join(",")}
-      data-sort-hint={sortHint}
-    />
-  ),
+  }) {
+    const board = useContext(BoardSubtasks);
+    return (
+      <div
+        data-archive={[...board!.archiveFor(column.id)].join(",")}
+        data-testid={`column-${column.id}`}
+        data-task-ids={column.tasks.map((task) => task.id).join(",")}
+        data-sort-hint={sortHint}
+      >
+        {column.tasks.map((task) => (
+          <InlineSubtasks
+            key={task.id}
+            task={task}
+            workspaceId="w"
+            completed={column.id === "done"}
+          />
+        ))}
+      </div>
+    );
+  },
 }));
 vi.mock("./task-card/task-card-content", () => ({ default: () => null }));
 vi.mock("@dnd-kit/core", () => ({
@@ -109,6 +135,7 @@ vi.mock("@dnd-kit/core", () => ({
         <button onClick={drop("b")}>drop</button>
         <button onClick={drop("a")}>drop-on-card</button>
         <button onClick={drop("c")}>drop-c</button>
+        <button onClick={drop("d")}>drop-d</button>
         <button
           onClick={() => onDragEnd({ active: { id: "b" }, over: { id: "c" } })}
         >
@@ -134,6 +161,8 @@ vi.mock("@dnd-kit/core", () => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  localStorage.clear();
+  mocks.edges = [];
   mocks.isReordering = false;
   mocks.isFetching = false;
 });
@@ -252,6 +281,8 @@ it("queues a second task move through the first save and refresh", () => {
     "c,b,a",
   );
 
+  localStorage.clear();
+  mocks.edges = [];
   mocks.isReordering = false;
   mocks.isFetching = true;
   act(() => mocks.reorder.mock.calls[0][1].onSettled());
@@ -514,3 +545,124 @@ describe.each([
     );
   });
 });
+
+function hierarchyBoard() {
+  const columns = [
+    { id: "todo", slug: "todo", isFinal: false, tasks: ["a", "hidden", "b"] },
+    { id: "done", slug: "done", isFinal: true, tasks: ["c", "d", "e"] },
+  ].map((column) => ({
+    ...column,
+    tasks: column.tasks.map((id, position) => ({
+      id,
+      title: `Task ${id}`,
+      position,
+      status: column.slug,
+      dueDate: id === "c" ? "2030-01-01T00:00:00Z" : null,
+    })),
+  }));
+  const project = { id: "p", columns } as unknown as ProjectWithTasks;
+  mocks.project = project;
+  mocks.edges = [
+    ["a", "hidden"],
+    ["a", "c"],
+    ["d", "e"],
+  ].map(([sourceTaskId, targetTaskId]) => ({
+    sourceTaskId,
+    targetTaskId,
+    relationType: "subtask",
+  }));
+  return project;
+}
+
+it("folds across columns, opens the completed child, persists per project and collapses", () => {
+  const project = hierarchyBoard();
+  const view = render(<KanbanBoard project={project} />);
+  expect(view.getByTestId("column-todo").dataset.taskIds).toBe("a,b");
+  expect(view.getByTestId("column-done").dataset.taskIds).toBe("d");
+  expect(view.queryByText("Task c")).toBeNull();
+  fireEvent.click(view.getByText("1/2"));
+  expect(mocks.navigate).not.toHaveBeenCalled();
+  const child = view.getByText("Task c");
+  expect(child.classList.contains("line-through")).toBe(true);
+  expect(child.parentElement?.querySelector("svg")).toBeTruthy();
+  expect(child.parentElement?.querySelector("time")).toBeTruthy();
+  fireEvent.click(child);
+  expect(mocks.navigate).toHaveBeenCalledWith({
+    to: ".",
+    search: { taskId: "c" },
+  });
+  const key = "kaneo:board-view:expanded-subtasks:p";
+  expect(localStorage.getItem(key)).toBe('{"a":true}');
+  view.rerender(<KanbanBoard project={{ ...project, id: "q" }} />);
+  expect(view.queryByText("Task c")).toBeNull();
+  view.rerender(<KanbanBoard project={project} />);
+  expect(view.getByText("Task c")).toBeTruthy();
+  fireEvent.click(view.getByText("1/2"));
+  expect(view.queryByText("Task c")).toBeNull();
+  expect(localStorage.getItem(key)).toBeNull();
+});
+
+it("can expand lookup-only children with Include subtasks disabled", () => {
+  const project = hierarchyBoard();
+  const filtered = {
+    ...project,
+    columns: project.columns.map((c) => ({
+      ...c,
+      tasks: c.tasks.filter((t) => t.id === "a"),
+    })),
+  };
+  const view = render(
+    <KanbanBoard
+      project={filtered}
+      subtaskLookupTasks={project.columns.flatMap((c) => c.tasks)}
+    />,
+  );
+  fireEvent.click(view.getByText("1/2"));
+  expect(view.getByText("Task c")).toBeTruthy();
+});
+
+it("surfaces a filtered orphan but protects it and shared descendants during archive", () => {
+  const project = hierarchyBoard();
+  mocks.edges.push({
+    sourceTaskId: "a",
+    targetTaskId: "e",
+    relationType: "subtask",
+  });
+  const view = render(
+    <KanbanBoard project={{ ...project, columns: project.columns.slice(1) }} />,
+  );
+  const done = view.getByTestId("column-done");
+  expect(done.dataset.taskIds).toBe("c,d");
+  expect(done.dataset.archive).toBe("d");
+});
+
+it("keeps a cycle reachable once and archives same-column descendants only", () => {
+  const project = hierarchyBoard();
+  mocks.edges.push({
+    sourceTaskId: "hidden",
+    targetTaskId: "a",
+    relationType: "subtask",
+  });
+  const view = render(<KanbanBoard project={project} />);
+  expect(view.getByTestId("column-done").dataset.archive).toBe("d,e");
+  fireEvent.click(view.getByText("1/2"));
+  expect(view.getAllByText("Task hidden")).toHaveLength(1);
+  expect(view.queryByText("Task a")).toBeNull();
+});
+
+it.each(["drop", "drop-d"])(
+  "retains folded tasks when reordering: %s",
+  (action) => {
+    const project = hierarchyBoard();
+    const view = render(<KanbanBoard project={project} />);
+    fireEvent.click(view.getByText(action));
+    const updated = mocks.setProject.mock.calls[0][0] as ProjectWithTasks;
+    expect(
+      updated.columns.flatMap((c) => c.tasks.map((t) => t.id)).sort(),
+    ).toEqual(["a", "b", "c", "d", "e", "hidden"]);
+    expect(updated.columns[0].tasks.find((t) => t.id === "hidden")).toEqual(
+      project.columns[0].tasks[1],
+    );
+    expect(updated.columns[1].tasks[0].id).toBe("c");
+  },
+);

@@ -1,3 +1,4 @@
+import { BoardSubtasks } from "../board-subtasks";
 import {
   act,
   cleanup,
@@ -72,4 +73,42 @@ it("prevents archive confirmation while the board is partial and uses the comple
   act(() => m.archive.onConfirm?.());
   expect(m.mutate).toHaveBeenCalledTimes(2);
   expect(m.setProject).toHaveBeenCalledOnce();
+});
+
+it("counts visible roots but archives only approved tasks and keeps protected children", () => {
+  const column = {
+    id: "done",
+    slug: "done",
+    name: "Done",
+    isFinal: true,
+    tasks: [{ id: "root" }],
+  } as unknown as ProjectWithTasks["columns"][number];
+  const full = {
+    ...column,
+    tasks: [...column.tasks, { id: "child" }, { id: "protected" }],
+  } as typeof column;
+  m.project = { id: "p", columns: [full] } as ProjectWithTasks;
+  const board = {
+    archiveFor: () => new Set(["root", "child"]),
+    columns: [full],
+    subtaskChildren: new Map(),
+    tasksById: new Map(),
+    toggleTaskExpanded: vi.fn(),
+    expandedCardIds: {},
+  };
+  render(
+    <BoardSubtasks.Provider value={board}>
+      <ColumnHeader column={column} />
+    </BoardSubtasks.Provider>,
+  );
+  expect(screen.getByText("1")).toBeTruthy();
+  expect(m.archive.taskCount).toBe(2);
+  act(() => m.archive.onConfirm?.());
+  expect(m.mutate.mock.calls.map(([task]) => task.id)).toEqual([
+    "root",
+    "child",
+  ]);
+  expect(m.setProject.mock.calls[0][0].columns[0].tasks).toEqual([
+    { id: "protected" },
+  ]);
 });

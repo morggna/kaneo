@@ -60,6 +60,8 @@ export function VirtualCardList({
     return () => cancelAnimationFrame(frame);
   }, [focusedTaskId, focusedIndex, virtualizer]);
 
+  // measureElement observes the whole row via ResizeObserver, including inline
+  // children. Keep the wrapper auto-sized so toggling updates all later offsets.
   return (
     <div className="relative" style={{ height: virtualizer.getTotalSize() }}>
       {virtualizer.getVirtualItems().map((item) => (

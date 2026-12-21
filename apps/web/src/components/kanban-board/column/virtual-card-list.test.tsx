@@ -1,4 +1,4 @@
-import { cleanup, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import { useState } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vite-plus/test";
 import type { ProjectWithTasks } from "@/types/project";
@@ -75,4 +75,42 @@ it("mounts only a window of a long column", () => {
 it("keeps the dragged card mounted outside the window", () => {
   expect(renderList(null)).not.toContain("t250");
   expect(renderList("t250")).toContain("t250");
+});
+
+it("moves subsequent cards down and back as inline children change row height", () => {
+  const observers = new Map<Element, ResizeObserverCallback>();
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(private callback: ResizeObserverCallback) {}
+      observe(target: Element) {
+        observers.set(target, this.callback);
+      }
+      unobserve(target: Element) {
+        observers.delete(target);
+      }
+      disconnect() {}
+    },
+  );
+  try {
+    const { container } = render(<List activeTaskId={null} />);
+    const first = container.querySelector<HTMLElement>('[data-index="0"]')!;
+    const second = container.querySelector<HTMLElement>('[data-index="1"]')!;
+    for (const height of [256, 92]) {
+      act(() =>
+        observers.get(first)!(
+          [
+            {
+              target: first,
+              borderBoxSize: [{ blockSize: height, inlineSize: 300 }],
+            } as unknown as ResizeObserverEntry,
+          ],
+          {} as ResizeObserver,
+        ),
+      );
+      expect(second.style.transform).toBe(`translateY(${height + 6}px)`);
+    }
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

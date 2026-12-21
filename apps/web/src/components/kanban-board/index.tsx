@@ -1,3 +1,6 @@
+import { useProjectSubtasks } from "@/hooks/use-project-subtasks";
+import type Task from "@/types/task";
+import { BoardSubtasks } from "./board-subtasks";
 import { invalidateMyWork } from "@/lib/invalidate-my-work";
 import { markBoardCacheChanged } from "@/lib/board-cache-version";
 import { selectReorderBoard } from "./select-reorder-board";
@@ -43,6 +46,7 @@ import { previewBoardMoves } from "./preview-board-moves";
 
 type KanbanBoardProps = {
   project: ProjectWithTasks;
+  subtaskLookupTasks?: readonly Task[];
   disableDragDrop?: boolean;
   disableCollectionActions?: boolean;
   sortedByNumber?: boolean;
@@ -51,6 +55,7 @@ type KanbanBoardProps = {
 
 function KanbanBoard({
   project,
+  subtaskLookupTasks,
   disableDragDrop = false,
   disableCollectionActions = false,
   sortedByNumber = false,
@@ -63,6 +68,47 @@ function KanbanBoard({
   const isLoadingPages =
     isFetching && queryClient.getQueryData(["tasks", project.id]) === undefined;
   const { project: storedProject, setProject } = useProjectStore();
+  const fullProject =
+    storedProject?.id === project.id ? storedProject : project;
+  const {
+    roots,
+    subtaskChildren,
+    tasksById,
+    expandedTasks: expandedCardIds,
+    toggleTaskExpanded,
+    archiveFor,
+    relationsLoading,
+    relationsFailed,
+  } = useProjectSubtasks(project, fullProject, subtaskLookupTasks, "board");
+  // Only the presentation layer folds cards. commitMove always uses the canonical board.
+  const visibleProject = useMemo(
+    () => ({
+      ...project,
+      columns: project.columns?.map((column) => ({
+        ...column,
+        tasks: column.tasks.filter((task) => roots.has(task.id)),
+      })),
+    }),
+    [project, roots],
+  );
+  const hierarchy = useMemo(
+    () => ({
+      subtaskChildren,
+      tasksById,
+      expandedCardIds,
+      toggleTaskExpanded,
+      columns: fullProject.columns,
+      archiveFor,
+    }),
+    [
+      subtaskChildren,
+      tasksById,
+      expandedCardIds,
+      toggleTaskExpanded,
+      fullProject.columns,
+      archiveFor,
+    ],
+  );
   const setAvailableTasks = useBulkSelectionStore(
     (state) => state.setAvailableTasks,
   );
@@ -125,13 +171,13 @@ function KanbanBoard({
   }, [setBackground]);
 
   useEffect(() => {
-    if (project?.columns) {
-      const allTaskIds = project.columns.flatMap((column) =>
+    if (visibleProject?.columns) {
+      const allTaskIds = visibleProject.columns.flatMap((column) =>
         column.tasks.map((task) => task.id),
       );
       setAvailableTasks(allTaskIds);
     }
-  }, [project, setAvailableTasks]);
+  }, [visibleProject, setAvailableTasks]);
 
   useEffect(() => {
     clearFocus();
@@ -242,8 +288,9 @@ function KanbanBoard({
     onCancel: () => toast.error(t("tasks:board.reorderFailed")),
   });
   const queuedProject = useMemo(
-    () => previewBoardMoves(project, pendingMoves, isAutomaticallySorted),
-    [project, pendingMoves, isAutomaticallySorted],
+    () =>
+      previewBoardMoves(visibleProject, pendingMoves, isAutomaticallySorted),
+    [visibleProject, pendingMoves, isAutomaticallySorted],
   );
   const dragPreview = useDragPreview(queuedProject);
 
@@ -270,7 +317,7 @@ function KanbanBoard({
         id: column.id,
         taskIds: column.tasks.map((task) => task.id),
       })),
-    project,
+    project: queuedProject,
     enabled: activeId === null,
     canMove: !disableDragDrop,
     onMove: (activeId, overId) => queueMove({ activeId, overId }),
@@ -325,84 +372,93 @@ function KanbanBoard({
     : null;
 
   return (
-    <DndContext
-      sensors={sensors}
-      accessibility={{
-        screenReaderInstructions: {
-          draggable: t("tasks:board.keyboardInstructions"),
-        },
-      }}
-      collisionDetection={boardCollisionDetection}
-      onDragStart={handleDragStart}
-      onDragOver={handleDragOver}
-      onDragEnd={handleDragEnd}
-      onDragCancel={resetDrag}
-    >
-      <div
-        className={cn("flex h-full w-full flex-col", {
-          "bg-linear-to-b from-muted/20 to-background": !background,
-        })}
+    <BoardSubtasks.Provider value={hierarchy}>
+      <DndContext
+        sensors={sensors}
+        accessibility={{
+          screenReaderInstructions: {
+            draggable: t("tasks:board.keyboardInstructions"),
+          },
+        }}
+        collisionDetection={boardCollisionDetection}
+        onDragStart={handleDragStart}
+        onDragOver={handleDragOver}
+        onDragEnd={handleDragEnd}
+        onDragCancel={resetDrag}
       >
         <div
-          className={cn(
-            "min-h-0 flex-1 scroll-px-4 overflow-x-auto [-webkit-overflow-scrolling:touch]",
-            // Snap whole columns into view on phones; off while dragging so it
-            // doesn't fight dnd-kit's auto-scroll.
-            activeId === null && "snap-x snap-mandatory sm:snap-none",
-          )}
+          className={cn("flex h-full w-full flex-col", {
+            "bg-linear-to-b from-muted/20 to-background": !background,
+          })}
         >
-          <div className="flex h-full min-w-max gap-4 px-4 py-4 md:px-5">
-            {(dragPreview.preview ?? queuedProject).columns.map((column) => (
-              <div
-                key={column.id}
-                className="h-full max-w-96 min-w-[min(20rem,calc(100vw-4.5rem))] shrink-0 flex-1 snap-start"
-              >
-                <Column
-                  column={column}
-                  activeTaskId={
-                    activeId !== null &&
-                    column.tasks.some((task) => task.id === activeId)
-                      ? activeId.toString()
-                      : null
-                  }
-                  sortHint={
-                    column.id === sortHintColumnId
-                      ? t("tasks:kanban.automaticallySortedHint", {
-                          sort: t(
-                            sortedByNumber
-                              ? "tasks:sort.fields.number"
-                              : "tasks:sort.fields.priority",
-                          ),
-                        })
-                      : undefined
-                  }
-                  disableDragDrop={disableDragDrop}
-                  disableSorting={isAutomaticallySorted}
-                  disableCollectionActions={disableCollectionActions}
-                  animateEntries={!isLoadingPages}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-      <DragOverlay dropAnimation={reduceMotion ? null : dropAnimation}>
-        {activeTask ? (
-          <div className="rotate-1 scale-[1.03] shadow-lg transition-[rotate,scale] duration-150 ease-out starting:rotate-0 starting:scale-100 motion-reduce:transition-none">
-            <div className="ring-2 ring-ring/35 rounded-lg">
-              <TaskCardContent
-                task={activeTask}
-                isFinalColumn={activeIsFinal}
-                disableDragDrop
-                isDragging
-              />
+          <div
+            className={cn(
+              "min-h-0 flex-1 scroll-px-4 overflow-x-auto [-webkit-overflow-scrolling:touch]",
+              // Snap whole columns into view on phones; off while dragging so it
+              // doesn't fight dnd-kit's auto-scroll.
+              activeId === null && "snap-x snap-mandatory sm:snap-none",
+            )}
+          >
+            <div className="flex h-full min-w-max gap-4 px-4 py-4 md:px-5">
+              {(dragPreview.preview ?? queuedProject).columns.map((column) => (
+                <div
+                  key={column.id}
+                  className="h-full max-w-96 min-w-[min(20rem,calc(100vw-4.5rem))] shrink-0 flex-1 snap-start"
+                >
+                  <Column
+                    column={column}
+                    activeTaskId={
+                      activeId !== null &&
+                      column.tasks.some((task) => task.id === activeId)
+                        ? activeId.toString()
+                        : null
+                    }
+                    sortHint={
+                      column.id === sortHintColumnId
+                        ? t("tasks:kanban.automaticallySortedHint", {
+                            sort: t(
+                              sortedByNumber
+                                ? "tasks:sort.fields.number"
+                                : "tasks:sort.fields.priority",
+                            ),
+                          })
+                        : undefined
+                    }
+                    disableDragDrop={disableDragDrop}
+                    disableSorting={isAutomaticallySorted}
+                    disableCollectionActions={
+                      disableCollectionActions ||
+                      relationsLoading ||
+                      relationsFailed ||
+                      activeId !== null ||
+                      isReordering ||
+                      pendingMoves.length > 0
+                    }
+                    animateEntries={!isLoadingPages}
+                  />
+                </div>
+              ))}
             </div>
           </div>
-        ) : null}
-      </DragOverlay>
+        </div>
+        <DragOverlay dropAnimation={reduceMotion ? null : dropAnimation}>
+          {activeTask ? (
+            <div className="rotate-1 scale-[1.03] shadow-lg transition-[rotate,scale] duration-150 ease-out starting:rotate-0 starting:scale-100 motion-reduce:transition-none">
+              <div className="ring-2 ring-ring/35 rounded-lg">
+                <TaskCardContent
+                  task={activeTask}
+                  isFinalColumn={activeIsFinal}
+                  disableDragDrop
+                  isDragging
+                />
+              </div>
+            </div>
+          ) : null}
+        </DragOverlay>
 
-      <BulkToolbar />
-    </DndContext>
+        <BulkToolbar />
+      </DndContext>
+    </BoardSubtasks.Provider>
   );
 }
 
