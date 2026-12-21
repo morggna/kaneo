@@ -33,7 +33,9 @@ const m = vi.hoisted(() => ({
     taskCount?: number;
   },
   mutate: vi.fn(),
+  reorder: vi.fn(),
   setProject: vi.fn(),
+  project: undefined as ProjectWithTasks | undefined,
   relations: { data: [] as unknown[], isLoading: false, isError: false },
   refetchRelations: vi.fn(),
 }));
@@ -48,11 +50,12 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
   useRouter: () => ({ preloadRoute: () => Promise.resolve() }),
 }));
+vi.mock("@/fetchers/task/reorder-tasks", () => ({ default: m.reorder }));
 vi.mock("@/hooks/mutations/task/use-update-task", () => ({
   useUpdateTask: () => ({ mutate: m.mutate }),
 }));
 vi.mock("@/store/project", () => ({
-  default: () => ({ setProject: m.setProject }),
+  default: () => ({ project: m.project, setProject: m.setProject }),
 }));
 // This view groups subtasks under their parents, so it reads the project's
 // relations. The suite mounts ListView without a QueryClientProvider.
@@ -71,6 +74,7 @@ vi.mock("../shared/modals/archive-tasks-modal", () => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  m.project = undefined;
   m.relations = { data: [], isLoading: false, isError: false };
   window.localStorage.clear();
 });
@@ -226,6 +230,115 @@ it("orders keyboard navigation by the rows as shown, subtasks included", () => {
     "b",
   ]);
   localStorage.clear();
+});
+
+it.each([
+  [true, false],
+  [false, false],
+  [true, true],
+])(
+  "archives only final roots and their final descendants (includeSubtasks: %s, open parent filtered: %s)",
+  (includeSubtasks, filterParent) => {
+    m.relations.data = [
+      ["a", "protected"],
+      ["b", "child"],
+      ["child", "grandchild"],
+    ].map(([sourceTaskId, targetTaskId]) => ({
+      sourceTaskId,
+      targetTaskId,
+      relationType: "subtask",
+    }));
+    const project = {
+      id: "p",
+      workspaceId: "w",
+      columns: [
+        { id: "todo", slug: "todo", name: "To do", tasks: [{ id: "a" }] },
+        {
+          id: "done",
+          slug: "done",
+          name: "Done",
+          isFinal: true,
+          tasks: ["protected", "b", "child", "grandchild"].map((id) => ({
+            id,
+          })),
+        },
+      ],
+    } as ProjectWithTasks;
+    m.project = project;
+    const matching = project.columns
+      .flatMap((column) => column.tasks)
+      .filter((task) => !filterParent || task.id !== "a");
+    const filtered = {
+      ...project,
+      columns: project.columns.map((column) => ({
+        ...column,
+        tasks: column.tasks.filter(
+          (task) =>
+            matching.includes(task) &&
+            (includeSubtasks || ["a", "b"].includes(task.id)),
+        ),
+      })),
+    };
+    render(<ListView project={filtered} subtaskLookupTasks={matching} />, {
+      wrapper: Providers,
+    });
+    expect(screen.getByRole("button", { name: /^Done/ })).toHaveTextContent(
+      filterParent ? "Done2" : "Done1",
+    );
+    fireEvent.click(screen.getByTitle(/archiveAllTooltip/));
+    expect(m.archive.taskCount).toBe(3);
+    act(() => m.archive.onConfirm?.());
+    expect(m.mutate.mock.calls.map(([task]) => task.id)).toEqual([
+      "b",
+      "child",
+      "grandchild",
+    ]);
+    expect(m.setProject.mock.calls[0][0].columns[1].tasks).toEqual([
+      { id: "protected" },
+    ]);
+  },
+);
+
+it("reorders roots while retaining hidden children in the column", async () => {
+  m.relations.data = [
+    { sourceTaskId: "a", targetTaskId: "child", relationType: "subtask" },
+  ];
+  const project = {
+    id: "p",
+    workspaceId: "w",
+    columns: [
+      {
+        id: "todo",
+        slug: "todo",
+        name: "To do",
+        tasks: ["a", "child", "b"].map((id, position) => ({
+          id,
+          position,
+          status: "todo",
+        })),
+      },
+    ],
+  } as ProjectWithTasks;
+  render(<ListView project={project} />, { wrapper: Providers });
+  await act(async () => {
+    m.props.onDragEnd?.({
+      active: { id: "a" },
+      over: { id: "b" },
+    } as DragEndEvent);
+  });
+  expect(m.mutate).not.toHaveBeenCalled();
+  expect(m.reorder).toHaveBeenCalledExactlyOnceWith({
+    projectId: "p",
+    expectedTasks: project.columns[0].tasks,
+    tasks: [{ id: "a", position: 3 }],
+  });
+  const tasks = (m.setProject.mock.calls[0][0] as ProjectWithTasks).columns[0]
+    .tasks;
+  expect(
+    tasks.filter((task) => task.id !== "child").map((task) => task.id),
+  ).toEqual(["b", "a"]);
+  expect(tasks).toHaveLength(3);
+  queryClient.removeQueries({ queryKey: ["tasks", "p"] });
 });
 
 it("keeps collapsed lanes per project after the list view unmounts", () => {

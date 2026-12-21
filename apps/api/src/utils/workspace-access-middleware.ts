@@ -160,6 +160,10 @@ export function workspaceAccessMiddleware(
     await assertProjectAccess(userId, projectIds);
 
     c.set("workspaceId", workspaceId);
+    c.set(
+      "authorizedProjectId",
+      projectIds.length === 1 ? projectIds[0] : undefined,
+    );
 
     return next();
   };

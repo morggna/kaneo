@@ -7,6 +7,7 @@ const { state } = vi.hoisted(() => ({
 
 const WORKSPACE_BY_ID: Record<string, string> = {
   "task-in-my-workspace": "workspace-mine",
+  "moving-task": "workspace-mine",
   "task-in-other-workspace": "workspace-theirs",
   "project-in-my-workspace": "workspace-mine",
   "project-in-other-workspace": "workspace-theirs",
@@ -38,6 +39,8 @@ vi.mock("../../../apps/api/src/database", async () => {
         return [];
       }
       state.lookedUpIds.push(boundId);
+      if (boundId === "moving-task")
+        return [{ workspaceId: "workspace-mine", projectId: "source" }];
       const workspaceId = WORKSPACE_BY_ID[boundId];
       return workspaceId ? [{ workspaceId }] : [];
     },
@@ -45,6 +48,11 @@ vi.mock("../../../apps/api/src/database", async () => {
 
   return { default: chain, schema };
 });
+
+vi.mock(
+  "../../../apps/api/src/project-access/find-inaccessible-project-ids",
+  () => ({ findInaccessibleProjectIds: () => [] }),
+);
 
 vi.mock("../../../apps/api/src/utils/validate-workspace-access", async () => {
   const { HTTPException } = await import("hono/http-exception");
@@ -81,7 +89,11 @@ function buildApp() {
       return c.json({ actedOn: body.taskId });
     })
     .get("/task/:id", workspaceAccess.fromTask(), async (c) =>
-      c.json({ actedOn: c.req.param("id") }),
+      c.json({
+        actedOn: c.req.param("id"),
+        projectId: c.get("authorizedProjectId"),
+        workspaceId: c.get("workspaceId"),
+      }),
     )
     .get("/project/:id", workspaceAccess.fromProject(), async (c) =>
       c.json({ actedOn: c.req.param("id") }),
@@ -111,6 +123,17 @@ describe("workspaceAccess lookup sources", () => {
   beforeEach(() => {
     state.lookedUpIds.length = 0;
     state.validatedWorkspaces.length = 0;
+  });
+
+  it("passes the task's original scope to the handler regardless of query overrides", async () => {
+    const response = await get(
+      "/task/moving-task?workspaceId=other&projectId=other",
+    );
+    expect(await response.json()).toEqual({
+      actedOn: "moving-task",
+      workspaceId: "workspace-mine",
+      projectId: "source",
+    });
   });
 
   it("authorizes against the body id the handler will act on", async () => {

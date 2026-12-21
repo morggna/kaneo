@@ -3789,7 +3789,9 @@
 			"statusHintAdjust": "Elige el estado que se usará en el proyecto de destino.",
 			"action": "Mover tarea",
 			"success": "Tarea movida correctamente",
-			"error": "Error al mover la tarea"
+			"error": "Error al mover la tarea",
+			"toProject": "Move to project",
+			"withSubtasks": "Task moved with subtasks ({{count}})"
 		},
 		"editor": {
 			"table": {

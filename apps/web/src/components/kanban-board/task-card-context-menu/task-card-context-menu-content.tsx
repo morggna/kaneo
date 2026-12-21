@@ -4,6 +4,7 @@ import {
   CircleDot,
   Clock,
   Copy,
+  FolderInputIcon,
   LinkIcon,
   Trash2,
   UserRound,
@@ -21,6 +22,8 @@ import {
   ContextMenuSubTrigger,
 } from "@/components/ui/context-menu";
 import { useDuplicateTask } from "@/hooks/mutations/task/use-duplicate-task";
+import { useMoveTask } from "@/hooks/mutations/task/use-move-task";
+import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import { useUpdateTask } from "@/hooks/mutations/task/use-update-task";
 import { useUpdateTaskAssignee } from "@/hooks/mutations/task/use-update-task-assignee";
 import { useUpdateTaskDescription } from "@/hooks/mutations/task/use-update-task-description";
@@ -34,7 +37,7 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { getColumnIcon } from "@/lib/column";
 import { generateLink } from "@/lib/generate-link";
 import { getInitials } from "@/lib/get-initials";
-import { getPriorityLabel } from "@/lib/i18n/domain";
+import { getPriorityLabel, getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
 import { getTaskPath } from "@/lib/task-link";
 import { toast } from "@/lib/toast";
@@ -93,6 +96,12 @@ export default function TaskCardContextMenuContent({
     useWorkspacePermission();
   const canCreate = canCreateTasks();
   const canEdit = canUpdateTasks();
+  const { data: projects = [] } = useGetProjects({
+    workspaceId: taskCardContext.worskpaceId,
+    enabled: canEdit,
+  });
+  const destinations = projects.filter((item) => item.id !== task.projectId);
+  const { mutate: moveTask, isPending: moving } = useMoveTask();
   const canDelete = canDeleteTasks();
   const canAssign = canAssignTasks();
 
@@ -225,7 +234,7 @@ export default function TaskCardContextMenuContent({
                 className="[&_svg]:text-muted-foreground"
               >
                 {getColumnIcon(col.slug, col.isFinal, col.icon)}
-                <span>{col.name}</span>
+                <span>{getStatusDisplayLabel(col.slug, col.name)}</span>
               </ContextMenuCheckboxItem>
             ))}
           </ContextMenuSubContent>
@@ -233,6 +242,32 @@ export default function TaskCardContextMenuContent({
       )}
 
       {canEdit && <DueDateSubmenu task={task} />}
+
+      {canEdit && destinations.length > 0 && (
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>
+            <FolderInputIcon className="size-3.5 text-muted-foreground" />
+            <span>{t("tasks:move.toProject")}</span>
+          </ContextMenuSubTrigger>
+          <ContextMenuSubContent className="w-56 max-h-80 overflow-y-auto">
+            {destinations.map((destination) => (
+              <ContextMenuItem
+                key={destination.id}
+                disabled={moving}
+                onClick={() =>
+                  moveTask({
+                    taskId: task.id,
+                    destinationProjectId: destination.id,
+                    includeSubtasks: true,
+                  })
+                }
+              >
+                <span className="truncate">{destination.name}</span>
+              </ContextMenuItem>
+            ))}
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+      )}
 
       {canAssign && usersOptions && (
         <ContextMenuSub>

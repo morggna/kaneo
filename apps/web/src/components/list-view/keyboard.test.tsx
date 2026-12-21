@@ -116,30 +116,28 @@ it("visits each rendered occurrence in order without looping", () => {
     "parent",
     "parent/child",
     "sibling",
-    "child",
+    "last",
     "last",
     "last",
   ]);
 });
 
-it("continues from the lower occurrence when a child is focused directly", () => {
+it("continues from the nested row when a child is focused directly", () => {
   mount();
   const row = document.querySelector<HTMLElement>(
-    '[data-task-row-id="child"]',
+    '[data-task-row-id="parent/child"]',
   )!;
   act(() => row.focus());
   press("j", "KeyJ");
-  expect(useBulkSelectionStore.getState().focusedTaskRowId).toBe("last");
+  expect(useBulkSelectionStore.getState().focusedTaskRowId).toBe("sibling");
   act(() => row.focus());
   press("k", "KeyK");
-  expect(useBulkSelectionStore.getState().focusedTaskRowId).toBe("sibling");
+  expect(useBulkSelectionStore.getState().focusedTaskRowId).toBe("parent");
 });
 
-it("navigates to a child's own row when its parent group is collapsed", () => {
+it("skips the child when its parent group is collapsed", () => {
   mount();
   fireEvent.click(screen.getByRole("button", { name: /^To do/ }));
-  press("j", "KeyJ");
-  expect(useBulkSelectionStore.getState().focusedTaskId).toBe("child");
   press("j", "KeyJ");
   expect(useBulkSelectionStore.getState().focusedTaskId).toBe("last");
   press("t", "KeyT");
@@ -153,22 +151,14 @@ it("navigates to a child's own row when its parent group is collapsed", () => {
   );
 });
 
-it("reorders a repeated child within its own status group and retains its occurrence", async () => {
+it("does not reorder a nested child", async () => {
   mount();
   const row = document.querySelector<HTMLElement>(
-    '[data-task-row-id="child"]',
+    '[data-task-row-id="parent/child"]',
   )!;
   act(() => row.focus());
   press("ArrowDown", "ArrowDown", true);
-  expect(
-    mocks.mutate.mock.calls.map(([task]) => ({
-      id: task.id,
-      status: task.status,
-    })),
-  ).toEqual([
-    { id: "last", status: "doing" },
-    { id: "child", status: "doing" },
-  ]);
+  expect(mocks.mutate).not.toHaveBeenCalled();
   await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
   expect(row).toHaveFocus();
 });

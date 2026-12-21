@@ -4,6 +4,19 @@ import type Task from "@/types/task";
 import TaskCardContextMenuContent from "./task-card-context-menu-content";
 
 const duplicateTask = vi.fn();
+const moveTask = vi.fn();
+const canUpdateTasks = vi.fn(() => true);
+vi.mock("@/hooks/mutations/task/use-move-task", () => ({
+  useMoveTask: () => ({ mutate: moveTask }),
+}));
+vi.mock("@/hooks/queries/project/use-get-projects", () => ({
+  default: () => ({
+    data: [
+      { id: "project-1", name: "Source" },
+      { id: "project-2", name: "Destination" },
+    ],
+  }),
+}));
 const canCreateTasks = vi.fn(() => true);
 vi.mock("@/hooks/mutations/task/use-duplicate-task", () => ({
   useDuplicateTask: () => ({ mutate: duplicateTask }),
@@ -11,6 +24,7 @@ vi.mock("@/hooks/mutations/task/use-duplicate-task", () => ({
 
 afterEach(() => {
   canCreateTasks.mockReturnValue(true);
+  canUpdateTasks.mockReturnValue(true);
   cleanup();
   vi.clearAllMocks();
 });
@@ -110,7 +124,7 @@ vi.mock("@/hooks/mutations/task/use-update-task-title", () => ({
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canCreateTasks,
-    canUpdateTasks: () => true,
+    canUpdateTasks,
     canDeleteTasks: () => true,
     canAssignTasks: () => true,
   }),
@@ -165,6 +179,21 @@ function renderTask(taskToRender: Task) {
 }
 
 describe("TaskCardContextMenuContent", () => {
+  it("moves the subtree to another project without forcing a status", () => {
+    renderTask(task);
+    expect(screen.queryByText("Source")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Destination" }));
+    expect(moveTask).toHaveBeenCalledWith({
+      taskId: task.id,
+      destinationProjectId: "project-2",
+      includeSubtasks: true,
+    });
+  });
+  it("hides the move submenu without update permission", () => {
+    canUpdateTasks.mockReturnValue(false);
+    renderTask(task);
+    expect(screen.queryByText("tasks:move.toProject")).toBeNull();
+  });
   it("hides Mark as planned for planned tasks", () => {
     renderTask({
       ...task,

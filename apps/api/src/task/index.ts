@@ -836,7 +836,9 @@ const descriptionMatchesRoute = createRoute({
   },
 });
 
-const task = apiRouter<BaseVariables & { workspaceId: string }>()
+const task = apiRouter<
+  BaseVariables & { workspaceId: string; authorizedProjectId?: string }
+>()
   .openapi(descriptionPageRoute, async (c) =>
     c.json(
       await getDescriptionPage(c.req.valid("param").id, c.req.valid("query")),
@@ -1011,11 +1013,20 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
   })
   .openapi(moveTaskRoute, async (c) => {
     const { id } = c.req.valid("param");
-    const { destinationProjectId, destinationStatus } = c.req.valid("json");
+    const { destinationProjectId, destinationStatus, includeSubtasks } =
+      c.req.valid("json");
     const currentUserId = c.get("userId");
+    const projectId = c.get("authorizedProjectId");
+    const workspaceId = c.get("workspaceId");
+    if (!projectId || !workspaceId)
+      throw new HTTPException(403, {
+        message: "Missing authorized task scope",
+      });
 
     const result = await moveTask({
       taskId: id,
+      authorizedSource: { projectId, workspaceId },
+      includeSubtasks,
       destinationProjectId,
       destinationStatus,
       currentUserId,

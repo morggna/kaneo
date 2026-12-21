@@ -101,6 +101,22 @@ afterEach(() => {
 });
 
 describe("ListView focus", () => {
+  it("expands lookup-only children without creating top-level rows", () => {
+    const column = project.columns[0];
+    const filtered = {
+      ...project,
+      columns: [{ ...column, tasks: column.tasks.slice(0, 1) }],
+    };
+    render(<ListView project={filtered} subtaskLookupTasks={column.tasks} />, {
+      wrapper: Providers,
+    });
+    expect(screen.queryByText("child")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Toggle parent" }));
+    expect(
+      screen.getByRole("button", { name: "Toggle parent/child" }),
+    ).toBeInTheDocument();
+  });
+
   it("retains the focused toggle when expanding and collapsing parent and nested rows", () => {
     render(<ListView project={project} />, { wrapper: Providers });
 

@@ -3713,7 +3713,9 @@
 			"statusHintAdjust": "Kies de status die in het doelproject gebruikt moet worden.",
 			"action": "Taak verplaatsen",
 			"success": "Taak succesvol verplaatst",
-			"error": "Verplaatsen taak mislukt"
+			"error": "Verplaatsen taak mislukt",
+			"toProject": "Move to project",
+			"withSubtasks": "Task moved with subtasks ({{count}})"
 		},
 		"editor": {
 			"table": {

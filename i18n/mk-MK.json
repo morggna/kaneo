@@ -3459,7 +3459,9 @@
 			"statusHintAdjust": "Избери статус што ќе се користи во целниот проект.",
 			"action": "Премести задача",
 			"success": "Задачата е успешно преместена",
-			"error": "Неуспешно преместување на задача"
+			"error": "Неуспешно преместување на задача",
+			"toProject": "Move to project",
+			"withSubtasks": "Task moved with subtasks ({{count}})"
 		},
 		"popover": {
 			"assignee": {

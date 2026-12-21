@@ -3405,7 +3405,9 @@
 			"statusHintAdjust": "Chọn trạng thái để dùng ở dự án đích.",
 			"action": "Di chuyển công việc",
 			"success": "Di chuyển công việc thành công",
-			"error": "Không thể di chuyển công việc"
+			"error": "Không thể di chuyển công việc",
+			"toProject": "Move to project",
+			"withSubtasks": "Task moved with subtasks ({{count}})"
 		},
 		"popover": {
 			"assignee": {

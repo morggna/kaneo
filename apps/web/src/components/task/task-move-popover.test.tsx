@@ -86,6 +86,7 @@ describe("TaskMovePopover", () => {
       taskId: "task-1",
       destinationProjectId: "project-2",
       destinationStatus: "in-review",
+      includeSubtasks: true,
     });
   });
 
@@ -107,6 +108,7 @@ describe("TaskMovePopover", () => {
       taskId: "task-1",
       destinationProjectId: "project-2",
       destinationStatus: "to-do",
+      includeSubtasks: true,
     });
   });
 });

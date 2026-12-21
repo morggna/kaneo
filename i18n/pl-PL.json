@@ -3989,7 +3989,9 @@
 			"statusHintKeep": "Obieg tego projektu obsługuje już bieżący status.",
 			"statusLabel": "Status docelowy",
 			"success": "Zadanie przeniesiono pomyślnie",
-			"title": "Przenieś zadanie"
+			"title": "Przenieś zadanie",
+			"toProject": "Move to project",
+			"withSubtasks": "Task moved with subtasks ({{count}})"
 		},
 		"popover": {
 			"assignee": {

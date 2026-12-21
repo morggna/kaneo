@@ -27,6 +27,7 @@ type TaskRowBodyProps = {
   projectSlug: string | undefined;
   workspaceId: string;
   isCompleted: boolean;
+  nested?: boolean;
   assigneeName: string | null | undefined;
   assigneeImage: string | null | undefined;
   showPullRequests?: boolean;
@@ -37,6 +38,7 @@ export function TaskRowBody({
   projectSlug,
   workspaceId,
   isCompleted,
+  nested = false,
   assigneeName,
   assigneeImage,
   showPullRequests = true,
@@ -78,7 +80,14 @@ export function TaskRowBody({
       )}
 
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="truncate text-foreground text-sm">{task.title}</span>
+        <span
+          className={cn(
+            "truncate text-foreground text-sm",
+            nested && isCompleted && "line-through text-muted-foreground",
+          )}
+        >
+          {task.title}
+        </span>
         <div className="flex shrink-0 items-center gap-0.5">
           <SubtasksChip
             task={task}

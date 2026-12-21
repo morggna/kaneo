@@ -134,6 +134,13 @@ function RouteComponent() {
     };
   }, [filters.filteredProject, sort]);
 
+  const { filterTasks } = filters;
+  const subtaskLookupTasks = useMemo(() => {
+    if (viewMode === "board" || !project) return undefined;
+    const columnTasks = project.columns.flatMap((column) => column.tasks);
+    return sortTasks(filterTasks(columnTasks, true), sort);
+  }, [viewMode, project, filterTasks, sort]);
+
   return (
     <ProjectLayout
       projectId={projectId}
@@ -235,6 +242,7 @@ function RouteComponent() {
             ) : (
               <ListView
                 key={projectId}
+                subtaskLookupTasks={subtaskLookupTasks}
                 project={sortedProject}
                 disableCollectionActions={boardFetching || boardError}
                 disableDragDrop={

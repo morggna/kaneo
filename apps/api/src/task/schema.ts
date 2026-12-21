@@ -112,8 +112,13 @@ export const updateTaskBody = z.object({
 
 export const moveTaskBody = z.object({
   destinationProjectId: z.string(),
+  includeSubtasks: z.boolean().optional().openapi({
+    description:
+      "Move descendants in the source project too. Defaults to false.",
+  }),
   destinationStatus: z.string().optional().openapi({
-    description: "Defaults to the destination project's first column.",
+    description:
+      "Preserves a matching status, otherwise uses the first column.",
   }),
 });
 

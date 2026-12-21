@@ -3513,7 +3513,9 @@
 			"statusHintAdjust": "Choisissez le statut à utiliser dans le projet de destination.",
 			"action": "Déplacer la tâche",
 			"success": "Tâche déplacée avec succès",
-			"error": "Échec du déplacement de la tâche"
+			"error": "Échec du déplacement de la tâche",
+			"toProject": "Move to project",
+			"withSubtasks": "Task moved with subtasks ({{count}})"
 		},
 		"popover": {
 			"assignee": {

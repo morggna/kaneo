@@ -3459,7 +3459,9 @@
 			"statusHintAdjust": "Təyinat layihəsində istifadə ediləcək vəziyyəti seçin.",
 			"action": "Tapşırığı köçür",
 			"success": "Tapşırıq uğurla köçürüldü",
-			"error": "Tapşırığı köçürmək alınmadı"
+			"error": "Tapşırığı köçürmək alınmadı",
+			"toProject": "Move to project",
+			"withSubtasks": "Task moved with subtasks ({{count}})"
 		},
 		"popover": {
 			"assignee": {

@@ -14,7 +14,7 @@ export function getStatusDisplayLabel(status: string, columnName?: string) {
 
   if (columnName) {
     if (defaultName && columnName === defaultName) {
-      return getStatusLabel(status);
+      return getStatusLabel(status) || columnName;
     }
 
     return columnName;

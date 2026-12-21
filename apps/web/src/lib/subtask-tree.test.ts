@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   buildSubtaskChildren,
   flattenSubtaskRows,
+  getSubtaskRoots,
   type TaskRelationEdge,
 } from "./subtask-tree";
 
@@ -57,6 +58,19 @@ describe("buildSubtaskChildren", () => {
 });
 
 describe("flattenSubtaskRows", () => {
+  it("promotes one root per unreachable cycle in column order and ignores absent parents", () => {
+    const children = buildSubtaskChildren([
+      subtask("hidden", "c"),
+      subtask("a", "b"),
+      subtask("b", "a"),
+      subtask("d", "e"),
+      subtask("e", "d"),
+      subtask("c", "d"),
+    ]);
+    expect([
+      ...getSubtaskRoots(new Set(["b", "a", "d", "e", "c"]), children),
+    ]).toEqual(["c", "b"]);
+  });
   it("leaves a flat column untouched", () => {
     const rows = flatten([task("a"), task("b")], []);
 
@@ -66,15 +80,13 @@ describe("flattenSubtaskRows", () => {
     ]);
   });
 
-  it("repeats a child under its parent without moving it", () => {
+  it("shows a child only under its expanded parent", () => {
     const tasks = [task("parent"), task("child")];
     const rows = flatten(tasks, [subtask("parent", "child")]);
 
-    // The child keeps its own top-level row and appears again, indented.
     expect(rows.map((row) => [row.rowId, row.depth])).toEqual([
       ["parent", 0],
       ["parent/child", 1],
-      ["child", 0],
     ]);
   });
 
@@ -87,7 +99,7 @@ describe("flattenSubtaskRows", () => {
       },
     );
 
-    expect(rows.map((row) => row.rowId)).toEqual(["parent", "child"]);
+    expect(rows.map((row) => row.rowId)).toEqual(["parent"]);
     expect(rows[0].childCount).toBe(1);
   });
 
@@ -96,7 +108,7 @@ describe("flattenSubtaskRows", () => {
     const rows = flatten(tasks, [subtask("a", "b"), subtask("b", "c")]);
 
     expect(rows.filter((row) => row.depth > 0).map((row) => row.rowId)).toEqual(
-      ["a/b", "a/b/c", "b/c"],
+      ["a/b", "a/b/c"],
     );
   });
 
@@ -105,7 +117,7 @@ describe("flattenSubtaskRows", () => {
     const rows = flatten(tasks, [subtask("a", "b"), subtask("b", "a")]);
 
     // Without the ancestor check this never returns and takes the tab with it.
-    expect(rows.map((row) => row.rowId)).toEqual(["a", "a/b", "b", "b/a"]);
+    expect(rows.map((row) => row.rowId)).toEqual(["a", "a/b"]);
   });
 
   it("terminates on a longer cycle", () => {
@@ -132,7 +144,6 @@ describe("flattenSubtaskRows", () => {
       "p1/shared",
       "p2",
       "p2/shared",
-      "shared",
     ]);
   });
 
@@ -182,7 +193,7 @@ describe("flattenSubtaskRows", () => {
     // the walk itself has to terminate regardless of who calls it.
     const nested = rows.filter((row) => row.depth > 0);
     expect(nested.length).toBeLessThan(400);
-    expect(rows.filter((row) => row.depth === 0)).toHaveLength(tasks.length);
+    expect(rows.filter((row) => row.depth === 0)).toHaveLength(WIDTH);
   });
 
   it("caps a single parent with more children than the budget", () => {
@@ -247,7 +258,7 @@ describe("flattenSubtaskRows", () => {
     expect(rows.map((row) => row.rowId)).not.toContain("a/b/c");
   });
 
-  it("leaves every task a top-level row even when nesting is capped", () => {
+  it("keeps only roots at top level when nesting is capped", () => {
     const tasks = [task("a"), task("b"), task("c")];
     const rows = flattenSubtaskRows({
       tasks,
@@ -257,9 +268,7 @@ describe("flattenSubtaskRows", () => {
       maxNestedRows: 0,
     });
 
-    // Status grouping and the per-column counts depend on these rows, so the
-    // cap drops nesting and never a task's own row.
-    expect(rows.map((row) => row.rowId)).toEqual(["a", "b", "c"]);
+    expect(rows.map((row) => row.rowId)).toEqual(["a"]);
   });
 
   it("ignores a child the view is not rendering", () => {
@@ -281,11 +290,6 @@ describe("flattenSubtaskRows", () => {
       { expanded: (rowId) => rowId === "p1" },
     );
 
-    expect(rows.map((row) => row.rowId)).toEqual([
-      "p1",
-      "p1/shared",
-      "p2",
-      "shared",
-    ]);
+    expect(rows.map((row) => row.rowId)).toEqual(["p1", "p1/shared", "p2"]);
   });
 });

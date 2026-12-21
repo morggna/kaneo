@@ -198,6 +198,7 @@ export const bulkResultSchema = z
 
 export const moveTaskResultSchema = z
   .object({
+    movedSubtaskCount: z.number().int().nonnegative().optional(),
     task: taskSchema,
     sourceProjectId: z.string(),
     destinationProjectId: z.string(),

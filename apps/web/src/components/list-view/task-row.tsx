@@ -20,6 +20,8 @@ import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import { useTaskHoverPrefetch } from "@/hooks/use-task-hover-prefetch";
 import { cn } from "@/lib/cn";
+import { getColumnIcon } from "@/lib/column";
+import { getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { isKeyboardFocus } from "@/lib/is-keyboard-focus";
 import { isOwnDomEvent } from "@/lib/is-own-dom-event";
 import { isTaskCompleted } from "@/lib/due-date-status";
@@ -35,8 +37,6 @@ import { EASE_OUT_CSS } from "@/lib/motion";
 type TaskRowProps = {
   task: Task;
   projectSlug: string;
-  // A subtask keeps its own top-level row and is repeated, indented, under
-  // each expanded parent.
   /** Nesting level; 0 for a task shown in its own status group. */
   depth?: number;
   /**
@@ -74,9 +74,7 @@ function TaskRow({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const showToggleColumn = depth > 0 || childCount > 0 || reserveToggleSpace;
-  // Only the top-level row is a drag source. A nested repeat shares its task
-  // id with that row, so making it sortable would register the same id twice
-  // and move the wrong row.
+  // Only roots participate in status group reordering.
   const isNestedRepeat = depth > 0;
   const {
     attributes,
@@ -87,12 +85,15 @@ function TaskRow({
     isDragging,
   } = useSortable({
     id: rowId ?? task.id,
-    disabled: isNestedRepeat,
+    disabled: { draggable: isNestedRepeat, droppable: isNestedRepeat },
     transition: { duration: 200, easing: EASE_OUT_CSS },
   });
 
   const { project } = useProjectStore();
   const taskIsCompleted = isTaskCompleted(task.status, project?.columns);
+  const taskColumn = project?.columns.find(
+    (column) => column.slug === task.status,
+  );
   const { data: workspace } = useActiveWorkspace();
   const [isDeleteTaskModalOpen, setIsDeleteTaskModalOpen] = useState<
     boolean | null
@@ -212,6 +213,7 @@ function TaskRow({
         // button nested in one is an ambiguous control for assistive tech.
         "group/row flex items-stretch border-b border-border/50 transition-colors duration-150",
         (isDragging || isTaskDragging) && "opacity-50",
+        depth > 0 && !isTaskSelected && "bg-muted/20",
         isTaskSelected &&
           "bg-accent/60 shadow-sm ring-1 ring-inset ring-ring/30",
         isTaskFocused && "ring-1 ring-board-card-focus ring-inset",
@@ -293,10 +295,17 @@ function TaskRow({
             }}
           >
             {depth > 0 && (
-              // The indent is decorative, so nesting is otherwise inaudible: a
-              // repeat and its top-level row expose identical content.
-              <span className="sr-only">
-                {t("tasks:listView.subtaskLevel", { level: depth })}
+              <span
+                className="shrink-0 [&_svg]:size-3.5"
+                title={
+                  getStatusDisplayLabel(task.status, taskColumn?.name) ||
+                  task.status
+                }
+              >
+                <span className="sr-only">
+                  {t("tasks:listView.subtaskLevel", { level: depth })}
+                </span>
+                {getColumnIcon(task.status, taskIsCompleted, taskColumn?.icon)}
               </span>
             )}
             <TaskRowBody
@@ -304,6 +313,7 @@ function TaskRow({
               projectSlug={projectSlug}
               workspaceId={workspace?.id ?? ""}
               isCompleted={taskIsCompleted}
+              nested={depth > 0}
               assigneeName={assignee?.user?.name ?? task.assigneeName}
               assigneeImage={assignee?.user?.image}
             />

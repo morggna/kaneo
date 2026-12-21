@@ -1,3 +1,4 @@
+import { getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { produce } from "immer";
 import { Archive, Plus, ArchiveIcon } from "lucide-react";
 import { useState } from "react";
@@ -63,7 +64,7 @@ export function ColumnHeader({
           {getColumnIcon(column.id, column.isFinal, column.icon)}
         </span>
         <span className="truncate font-medium text-[13px] text-board-title leading-5">
-          {column.name}
+          {getStatusDisplayLabel(column.slug ?? column.id, column.name)}
         </span>
         <span className="text-board-id text-xs tabular-nums">
           {column.tasks.length}

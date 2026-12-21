@@ -30,7 +30,7 @@ import { Button } from "@/components/ui/button";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/cn";
-import { getStatusLabel } from "@/lib/i18n/domain";
+import { getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 
 type GanttSearchParams = {
@@ -493,7 +493,12 @@ function RouteComponent() {
                             >
                               <div className="flex w-full items-center gap-1.5">
                                 <span className="max-w-[7rem] truncate rounded-full bg-secondary px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-secondary-foreground sm:max-w-none">
-                                  {getStatusLabel(task.status)}
+                                  {getStatusDisplayLabel(
+                                    task.status,
+                                    project?.columns.find(
+                                      (column) => column.id === task.status,
+                                    )?.name,
+                                  )}
                                 </span>
                                 <span className="truncate text-[10px] text-muted-foreground">
                                   {project?.slug}-{task.number}

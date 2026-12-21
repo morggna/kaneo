@@ -264,7 +264,7 @@
 			"invitation": {
 				"description": "请使用收到邀请的邮箱。注册后你将立即加入该工作区。"
 			},
-			"verifyEmail": "Check your email to confirm your address, then sign in."
+			"verifyEmail": "请先查收邮件并验证邮箱，再登录。"
 		},
 		"verifyOtp": {
 			"pageTitle": "验证码",
@@ -292,7 +292,7 @@
 		},
 		"signInForm": {
 			"failedSignIn": "登录失败",
-			"emailNotVerified": "Confirm your email address first. We sent you a new link."
+			"emailNotVerified": "请先验证邮箱。我们已向你发送新的验证链接。"
 		},
 		"invitation": {
 			"pageTitleAccept": "接受邀请",
@@ -383,7 +383,7 @@
 				},
 				"integrations": {
 					"title": "连接 GitHub、GitLab 或 Gitea",
-					"description": "同步 issue，并在拉取请求打开和合并时自动移动任务。在 **项目设置** 中进行配置。"
+					"description": "同步议题，并在创建和合并拉取请求时自动移动任务。可在**项目设置**中配置。"
 				},
 				"create": {
 					"title": "创建你自己的任务",
@@ -533,7 +533,7 @@
 				"description": "登录后会立即返回此处进行批准。",
 				"submit": "登录"
 			},
-			"openApp": "Open Kaneo"
+			"openApp": "打开 Kaneo"
 		},
 		"mcp": {
 			"authorize": {
@@ -1167,19 +1167,19 @@
 			"title": "集成",
 			"subtitle": "将此项目连接到你的代码托管平台和团队聊天工具。",
 			"githubSectionTitle": "GitHub 集成",
-			"githubSectionSubtitle": "与 GitHub Issues 同步任务并启用双向同步。",
+			"githubSectionSubtitle": "在任务与 GitHub 议题之间双向同步。",
 			"giteaSectionTitle": "Gitea 集成",
-			"giteaSectionSubtitle": "与自托管的 Gitea 实例同步任务（Issues、PR、Webhook）。",
+			"giteaSectionSubtitle": "与自托管的 Gitea 实例同步任务（议题、PR、Webhook）。",
 			"discordSectionTitle": "Discord 集成",
 			"discordSectionSubtitle": "通过 Webhook 将项目任务更新发送到 Discord 频道。",
 			"genericWebhookSectionTitle": "Webhook",
 			"genericWebhookSectionSubtitle": "将项目任务事件以 JSON 形式发送到任意 HTTP 端点。",
 			"slackSectionTitle": "Slack 集成",
-			"slackSectionSubtitle": "通过 Incoming Webhook 将项目任务更新发送到 Slack 频道。",
+			"slackSectionSubtitle": "通过 传入 Webhook 将项目任务更新发送到 Slack 频道。",
 			"mattermostSectionTitle": "Mattermost 集成",
-			"mattermostSectionSubtitle": "借助 Incoming Webhook，把项目任务动态推送到 Mattermost 频道。",
+			"mattermostSectionSubtitle": "借助 传入 Webhook，把项目任务动态推送到 Mattermost 频道。",
 			"telegramSectionTitle": "Telegram 集成",
-			"telegramSectionSubtitle": "通过 Bot 将项目任务更新发送到 Telegram 聊天或话题。",
+			"telegramSectionSubtitle": "通过机器人将任务动态发送到 Telegram 聊天或话题。",
 			"gitlabSectionSubtitle": "与 GitLab.com 或自建实例同步任务。",
 			"gitlabSectionTitle": "GitLab 集成",
 			"codeHostingTitle": "代码托管",
@@ -1189,7 +1189,7 @@
 			"connect": "连接",
 			"configure": "配置",
 			"done": "完成",
-			"turnedOffByAdmin": "Turned off by an administrator"
+			"turnedOffByAdmin": "管理员已关闭此功能"
 		},
 		"projectVisibility": {
 			"pageTitle": "项目可见性",
@@ -1254,17 +1254,17 @@
 				"updateError": "更新 GitHub 集成失败",
 				"removed": "GitHub 集成已移除",
 				"removeError": "移除 GitHub 集成失败",
-				"issuesImported": "Issues 导入成功",
-				"importError": "导入 Issues 失败",
-				"commentOnEnabled": "Kaneo 将在新 Issue 上评论任务链接",
-				"commentOnDisabled": "新 Issue 的任务链接评论已关闭",
+				"issuesImported": "议题导入成功",
+				"importError": "导入议题失败",
+				"commentOnEnabled": "Kaneo 将在新议题上评论任务链接",
+				"commentOnDisabled": "新议题的任务链接评论已关闭",
 				"settingsUpdateError": "更新 GitHub 集成失败"
 			},
-			"commentTaskLinkTitle": "在新 Issue 上评论 Kaneo 链接",
+			"commentTaskLinkTitle": "在新议题上评论 Kaneo 链接",
 			"commentTaskLinkHint": "方便 GitHub 上的人跳转到对应任务。",
 			"updatePermissions": "更新权限",
 			"installGithubApp": "安装 GitHub App",
-			"importSectionHint": "将仓库中未关闭的 Issue 导入为任务。",
+			"importSectionHint": "将仓库中未关闭的议题导入为任务。",
 			"importDisabledHint": "重新连接仓库后即可导入。",
 			"accountVerificationHint": "连接你的 GitHub 账户，以验证你拥有此仓库的管理员权限。",
 			"enableGithubSignInHint": "请联系实例管理员启用 GitHub 登录。",
@@ -1272,7 +1272,7 @@
 			"resumeImport": "继续导入",
 			"importPaused": "本次导入已保存进度，可以继续导入。",
 			"importSummary": "已创建：{{imported}} · 已更新：{{updated}} · 已跳过：{{skipped}}",
-			"chooseRepositoryDescription": "该仓库的 Issue 和 PR 会关联到这里的任务。",
+			"chooseRepositoryDescription": "该仓库的议题和 PR 会关联到这里的任务。",
 			"linkAccountDescription": "用于证明你有权管理该仓库。",
 			"linkAccountTitle": "关联你的 GitHub 账号",
 			"linked": "已关联",
@@ -1295,26 +1295,26 @@
 				"updateError": "保存 Gitea 集成失败",
 				"removed": "Gitea 集成已移除",
 				"removeError": "移除 Gitea 集成失败",
-				"issuesImported": "Issues 导入成功",
-				"importError": "导入 Issues 失败",
-				"commentOnEnabled": "Kaneo 将在新 Issue 上评论任务链接",
-				"commentOnDisabled": "新 Issue 的任务链接评论已关闭",
+				"issuesImported": "议题导入成功",
+				"importError": "导入议题失败",
+				"commentOnEnabled": "Kaneo 将在新议题上评论任务链接",
+				"commentOnDisabled": "新议题的任务链接评论已关闭",
 				"settingsUpdateError": "更新 Gitea 集成失败"
 			},
-			"commentTaskLinkTitle": "在新 Issue 上评论 Kaneo 链接",
+			"commentTaskLinkTitle": "在新议题上评论 Kaneo 链接",
 			"commentTaskLinkHint": "方便 Gitea 上的人跳转到对应任务。",
 			"webhookHint": "在仓库设置中添加此 Webhook，以便将变更同步回 Kaneo。",
 			"baseUrlLabel": "Gitea 地址",
 			"tokenLabel": "个人访问令牌",
 			"tokenPlaceholder": "粘贴令牌",
 			"tokenPlaceholderUpdate": "粘贴新令牌以轮换",
-			"importSectionHint": "将未关闭的 Issue 和 PR 导入为任务。",
+			"importSectionHint": "将未关闭的议题和 PR 导入为任务。",
 			"importDisabledHint": "导入需要已验证的访问权限。请检查上方的令牌状态。",
 			"browseModalHint": "你的令牌可以访问的仓库。",
 			"browseNeedsCredentials": "输入 Gitea URL 和令牌即可浏览。",
 			"browseEmpty": "此令牌看不到任何仓库。",
 			"chooseRepositoryDescription": "输入 owner/name，或从列表中选择。",
-			"webhookEvents": "启用 push、pull request、issue、issue comment 和 create 事件。"
+			"webhookEvents": "启用推送、拉取请求、议题、议题评论和创建事件。"
 		},
 		"slackIntegration": {
 			"validation": {
@@ -1330,7 +1330,7 @@
 				"removeError": "移除 Slack 集成失败"
 			},
 			"webhookPlaceholder": "https://hooks.slack.com/services/...",
-			"webhookHint": "在 Slack 中创建 Incoming Webhook，然后粘贴到这里。",
+			"webhookHint": "在 Slack 中创建 传入 Webhook，然后粘贴到这里。",
 			"connect": "连接 Slack",
 			"update": "更新 Slack"
 		},
@@ -1366,7 +1366,7 @@
 				"removeError": "移除 Mattermost 集成失败"
 			},
 			"webhookPlaceholder": "https://your-mattermost-server.com/hooks/...",
-			"webhookHint": "在 Mattermost 中创建 Incoming Webhook，然后粘贴到这里。",
+			"webhookHint": "在 Mattermost 中创建 传入 Webhook，然后粘贴到这里。",
 			"connect": "连接 Mattermost",
 			"update": "更新 Mattermost"
 		},
@@ -1416,7 +1416,7 @@
 		},
 		"telegramIntegration": {
 			"validation": {
-				"botTokenInvalid": "请输入有效的 Telegram Bot 令牌",
+				"botTokenInvalid": "请输入有效的 Telegram 机器人 令牌",
 				"chatIdRequired": "聊天 ID 不能为空",
 				"threadIdInvalid": "请输入有效的话题 ID"
 			},
@@ -1429,7 +1429,7 @@
 				"removed": "Telegram 集成已移除",
 				"removeError": "移除 Telegram 集成失败"
 			},
-			"botTokenLabel": "Bot 令牌",
+			"botTokenLabel": "机器人令牌",
 			"botTokenPlaceholder": "123456789:AAExampleBotToken",
 			"botTokenHint": "使用 BotFather 创建机器人，然后粘贴其令牌。",
 			"botTokenHintConfigured": "当前令牌：{{token}}",
@@ -1491,8 +1491,8 @@
 				"branch_push": "分支已推送",
 				"pr_opened": "PR 已开启",
 				"pr_merged": "PR 已合并",
-				"issue_opened": "Issue 已开启",
-				"issue_closed": "Issue 已关闭"
+				"issue_opened": "议题已开启",
+				"issue_closed": "议题已关闭"
 			},
 			"connectMore": "在<link>集成</link>中连接 {{providers}}，也可以为它们设置自动化。",
 			"dontMove": "不移动",
@@ -1590,10 +1590,10 @@
 				"edit": "编辑",
 				"open": "{{name}} 的操作",
 				"reactivate": "恢复",
-				"markEmailVerified": "Mark email as verified",
-				"sendPasswordReset": "Send password reset link",
-				"sendVerification": "Resend verification email",
-				"security": "Sessions & API keys"
+				"markEmailVerified": "将邮箱标记为已验证",
+				"sendPasswordReset": "发送密码重置链接",
+				"sendVerification": "重新发送验证邮件",
+				"security": "会话和 API 密钥"
 			},
 			"clearSearch": "清除搜索",
 			"columns": {
@@ -1602,7 +1602,7 @@
 				"role": "角色",
 				"status": "状态",
 				"user": "用户",
-				"lastActive": "Last active"
+				"lastActive": "上次活跃时间"
 			},
 			"confirm": {
 				"deactivate": {
@@ -1622,16 +1622,16 @@
 				},
 				"working": "处理中…",
 				"markEmailVerified": {
-					"action": "Mark as verified",
-					"title": "Mark this email as verified?"
+					"action": "标记为已验证",
+					"title": "将此邮箱标记为已验证？"
 				},
 				"sendPasswordReset": {
-					"action": "Send link",
-					"title": "Send a password reset link?"
+					"action": "发送链接",
+					"title": "发送密码重置链接？"
 				},
 				"sendVerification": {
-					"action": "Send email",
-					"title": "Resend the verification email?"
+					"action": "发送邮件",
+					"title": "重新发送验证邮件？"
 				}
 			},
 			"directoryTitle": "所有用户",
@@ -1673,76 +1673,76 @@
 				"reactivated": "用户已恢复",
 				"updated": "用户已更新",
 				"updateError": "更新用户失败",
-				"avatarChanged": "Profile picture updated",
-				"avatarError": "Failed to update the profile picture",
-				"avatarRemoved": "Profile picture removed",
-				"createdForSso": "User created for single sign-on.",
-				"createdLinkFailed": "User created. Password email failed; retry “Send password reset link”.",
-				"createdLinkSent": "User created. Password link sent to {{email}}.",
-				"createdNoSmtp": "User created. Set SMTP_HOST to send a password link.",
-				"createError": "Failed to create user",
-				"emailError": "The email could not be sent",
-				"emailVerified": "Email marked as verified",
-				"passwordResetSent": "Password reset link sent to {{email}}",
-				"verificationSent": "Verification email sent to {{email}}"
+				"avatarChanged": "头像已更新",
+				"avatarError": "更新头像失败",
+				"avatarRemoved": "头像已移除",
+				"createdForSso": "已创建单点登录用户。",
+				"createdLinkFailed": "用户已创建，但邮件发送失败。请重试「发送密码重置链接」。",
+				"createdLinkSent": "用户已创建，密码设置链接已发送至 {{email}}。",
+				"createdNoSmtp": "用户已创建。请配置 SMTP_HOST 以发送密码设置链接。",
+				"createError": "创建用户失败",
+				"emailError": "无法发送邮件",
+				"emailVerified": "邮箱已标记为已验证",
+				"passwordResetSent": "密码重置链接已发送至 {{email}}",
+				"verificationSent": "验证邮件已发送至 {{email}}"
 			},
 			"you": "你",
 			"create": {
-				"creating": "Creating…",
-				"open": "Create user",
-				"submit": "Create user",
-				"title": "Create user",
-				"nameRequired": "Enter a name",
-				"hintNoEmail": "Set SMTP_HOST to send password links."
+				"creating": "正在创建…",
+				"open": "创建用户",
+				"submit": "创建用户",
+				"title": "创建用户",
+				"nameRequired": "输入姓名",
+				"hintNoEmail": "请配置 SMTP_HOST 以发送密码设置链接。"
 			},
 			"details": {
-				"emailStatus": "Email",
+				"emailStatus": "邮箱",
 				"methods": {
-					"password": "Password"
+					"password": "密码"
 				},
-				"noSignInMethods": "No password or linked account yet",
-				"notVerified": "Not verified",
-				"removeAvatar": "Remove",
-				"signInMethods": "Sign-in methods",
-				"uploadAvatar": "Upload",
-				"verified": "Verified"
+				"noSignInMethods": "尚未设置密码或关联账号",
+				"notVerified": "未验证",
+				"removeAvatar": "移除",
+				"signInMethods": "登录方式",
+				"uploadAvatar": "上传",
+				"verified": "已验证"
 			},
 			"filters": {
-				"anyEmail": "Any email",
-				"anyRole": "Any role",
-				"anyStatus": "Any status",
-				"clear": "Clear filters",
-				"email": "Email verification",
-				"label": "Filter users",
-				"role": "Role",
-				"status": "Status",
-				"unverified": "Unverified email",
-				"verified": "Verified email"
+				"anyEmail": "所有邮箱",
+				"anyRole": "所有角色",
+				"anyStatus": "所有状态",
+				"clear": "清除筛选",
+				"email": "邮箱验证",
+				"label": "筛选用户",
+				"role": "角色",
+				"status": "状态",
+				"unverified": "未验证的邮箱",
+				"verified": "已验证的邮箱"
 			},
-			"never": "Never",
-			"unverified": "Unverified",
+			"never": "从未",
+			"unverified": "未验证",
 			"security": {
-				"apiKeysEmpty": "No API keys.",
-				"apiKeysLoadError": "Couldn't load API keys.",
-				"apiKeysTitle": "API keys",
-				"disabled": "Disabled",
-				"lastUsed": "Last used {{time}}",
-				"neverUsed": "Never used",
-				"revokeAll": "Sign out everywhere",
-				"revokeAllConfirmDescription": "They'll be signed out everywhere right away.",
-				"revokeAllConfirmTitle": "Sign {{name}} out everywhere?",
-				"revokeAllSelfDescription": "Your other sessions will be signed out right away.",
-				"revokeKey": "Revoke",
-				"revokeKeyConfirmDescription": "Requests using this key will fail right away.",
-				"revokeKeyConfirmTitle": "Revoke {{name}}?",
-				"revokeKeyLabel": "Revoke {{name}}",
-				"revokingKey": "Revoking...",
-				"sessionsEmpty": "Not signed in anywhere.",
-				"sessionsTitle": "Sessions",
-				"title": "Sessions & API keys: {{name}}",
-				"toastKeyRevoked": "API key revoked.",
-				"toastKeyRevokeError": "Couldn't revoke the API key.",
-				"toastRevokedAll": "Sessions signed out."
+				"apiKeysEmpty": "暂无 API 密钥。",
+				"apiKeysLoadError": "无法加载 API 密钥。",
+				"apiKeysTitle": "API 密钥",
+				"disabled": "已停用",
+				"lastUsed": "上次使用：{{time}}",
+				"neverUsed": "从未使用",
+				"revokeAll": "退出所有设备",
+				"revokeAllConfirmDescription": "该用户将在所有设备上立即退出登录。",
+				"revokeAllConfirmTitle": "让 {{name}} 退出所有设备？",
+				"revokeAllSelfDescription": "你的其他会话将立即结束。",
+				"revokeKey": "撤销",
+				"revokeKeyConfirmDescription": "使用此密钥的请求将立即失效。",
+				"revokeKeyConfirmTitle": "撤销「{{name}}」？",
+				"revokeKeyLabel": "撤销「{{name}}」",
+				"revokingKey": "正在撤销…",
+				"sessionsEmpty": "当前没有已登录的设备。",
+				"sessionsTitle": "会话",
+				"title": "{{name}} 的会话和 API 密钥",
+				"toastKeyRevoked": "已撤销 API 密钥。",
+				"toastKeyRevokeError": "无法撤销 API 密钥。",
+				"toastRevokedAll": "已结束会话。"
 			}
 		},
 		"security": "安全",
@@ -1778,11 +1778,11 @@
 			"passwordHint": "请使用至少 8 个字符、且未在其他地方使用过的密码。",
 			"passwordTitle": "密码",
 			"sessions": {
-				"revokeOthers": "Sign out other sessions",
-				"revokeOthersConfirmDescription": "Your other sessions will be signed out right away.",
-				"revokeOthersConfirmTitle": "Sign out all other sessions?",
-				"title": "Active sessions",
-				"toastRevokedOthers": "Other sessions signed out."
+				"revokeOthers": "退出其他设备",
+				"revokeOthersConfirmDescription": "你的其他会话将立即结束。",
+				"revokeOthersConfirmTitle": "退出所有其他设备？",
+				"title": "活跃会话",
+				"toastRevokedOthers": "其他会话已结束。"
 			}
 		},
 		"gitlabIntegration": {
@@ -1790,16 +1790,16 @@
 			"browseModalHint": "你的令牌所属的项目。",
 			"browseNeedsCredentials": "输入 GitLab URL 和令牌即可浏览。",
 			"commentTaskLinkHint": "方便 GitLab 上的人跳转到对应任务。",
-			"commentTaskLinkTitle": "在新 Issue 上评论 Kaneo 链接",
-			"importSectionHint": "将未关闭的 Issue 和合并请求导入为任务。",
+			"commentTaskLinkTitle": "在新议题上评论 Kaneo 链接",
+			"importSectionHint": "将未关闭的议题和合并请求导入为任务。",
 			"openInGitlab": "在 GitLab 中打开 {{project}}",
 			"projectPathLabel": "项目路径",
 			"searchProjects": "搜索项目",
 			"toast": {
-				"commentOnDisabled": "新 Issue 的任务链接评论已关闭",
-				"commentOnEnabled": "Kaneo 将在新 Issue 上评论任务链接",
-				"importError": "导入 Issues 失败",
-				"issuesImported": "Issues 导入成功",
+				"commentOnDisabled": "新议题的任务链接评论已关闭",
+				"commentOnEnabled": "Kaneo 将在新议题上评论任务链接",
+				"importError": "导入议题失败",
+				"issuesImported": "议题导入成功",
 				"removed": "GitLab 集成已移除",
 				"removeError": "移除 GitLab 集成失败",
 				"settingsUpdateError": "更新 GitLab 集成失败",
@@ -1826,7 +1826,7 @@
 			"chooseProjectDescription": "输入路径，或从列表中选择。",
 			"noSearchMatchTitle": "没有匹配的项目",
 			"useProject": "使用此项目",
-			"webhookEvents": "启用 push、issue、comment 和 merge request 事件。"
+			"webhookEvents": "启用推送、议题、评论和合并请求事件。"
 		},
 		"calendarFeeds": {
 			"title": "日历订阅",
@@ -1966,7 +1966,7 @@
 		"syncRules": {
 			"addLabel": "添加标签",
 			"advancedHint": "开启「偏好设置」里的高级设置后，才能编辑这些规则。",
-			"all": "全部任务和 Issue",
+			"all": "全部任务和议题",
 			"any": "任一标签",
 			"apply": "应用同步规则",
 			"closed": "已关闭",
@@ -1976,7 +1976,7 @@
 			"impact": "匹配任务：{{matching}} / {{total}} · 新导出：{{create}} · 将暂停关联：{{pause}} · 待确认关联：{{review}}",
 			"impactTitle": "将会发生什么变化",
 			"incoming": "仓库 → Kaneo",
-			"incomingHint": "选择允许导入或用来创建任务的 Issue。请填写仓库中标签的准确名称。已有任务关联按 Kaneo 一侧的任务规则处理。",
+			"incomingHint": "选择允许导入或用来创建任务的议题。请填写仓库中标签的准确名称。已有任务关联按 Kaneo 一侧的任务规则处理。",
 			"loadError": "无法加载同步规则。",
 			"loading": "正在加载同步规则…",
 			"matchLabels": "标签匹配方式",
@@ -1990,7 +1990,7 @@
 			"outgoingHint": "选择允许同步的 Kaneo 任务。已有任务一旦不再带匹配标签，两个方向的同步都会暂停。",
 			"paused": "同步已暂停",
 			"pausedHint": "记录和关联都会保留。重新匹配上的任务需要确认一次，才会恢复同步。",
-			"preserveHint": "暂停只是停下同步：Kaneo 任务、仓库 Issue 以及两者的关联都会保留。恢复前需要对比一次；历史评论不会被重复同步。",
+			"preserveHint": "暂停只是停下同步：Kaneo 任务、仓库议题以及两者的关联都会保留。恢复前需要对比一次；历史评论不会被重复同步。",
 			"previewing": "正在检查同步影响…",
 			"previous": "上一页",
 			"refreshComparison": "刷新对比",
@@ -1998,7 +1998,7 @@
 			"removeLabel": "移除 {{name}}",
 			"repository": "仓库",
 			"repositoryLabel": "仓库标签名称",
-			"resumeError": "无法恢复同步。任务、Issue 或规则可能已经变化，也可能是对方服务暂时不可用。同步仍保持暂停，请刷新对比后重试。",
+			"resumeError": "无法恢复同步。任务、议题或规则可能已经变化，也可能是对方服务暂时不可用。同步仍保持暂停，请刷新对比后重试。",
 			"review": "确认并恢复",
 			"reviewHint": "对比双方当前的标题、描述和打开/关闭状态，并选择以哪一侧为准。标签和历史评论不受影响。",
 			"reviewRequired": "符合规则 · 需要确认",
@@ -2015,11 +2015,11 @@
 			"inactiveHint": "该集成已暂停。重新启用之前，不会有任务被导出。",
 			"loadSavedRules": "载入已保存的规则",
 			"rulesChanged": "你编辑期间，已保存的规则发生了变化。你的草稿已保留，可以先检查上面的当前规则再决定是否应用，也可以直接载入已保存的规则。",
-			"allIssues": "所有 Issue",
+			"allIssues": "所有议题",
 			"allTasks": "所有任务",
 			"edit": "编辑",
 			"hidePaused": "隐藏",
-			"issuesLabelled": "带有标签的 Issue：",
+			"issuesLabelled": "带有标签的议题：",
 			"joinAnd": "且",
 			"joinOr": "或",
 			"kaneoToProvider": "Kaneo → {{provider}}",
@@ -2065,23 +2065,23 @@
 				},
 				"working": "处理中…",
 				"archive": {
-					"action": "Archive workspace",
-					"description": "Members will lose access until it's restored.",
-					"title": "Archive {{name}}?"
+					"action": "归档工作区",
+					"description": "恢复工作区前，成员将无法访问。",
+					"title": "归档「{{name}}」？"
 				},
 				"delete": {
-					"action": "Delete workspace",
-					"description": "Its projects, tasks, and files will be permanently deleted.",
-					"title": "Delete {{name}}?",
-					"typeName": "Type {{name}} to confirm"
+					"action": "删除工作区",
+					"description": "其中的项目、任务和文件将被永久删除。",
+					"title": "删除「{{name}}」？",
+					"typeName": "输入 {{name}} 以确认"
 				},
 				"restore": {
-					"action": "Restore workspace",
-					"title": "Restore {{name}}?"
+					"action": "恢复工作区",
+					"title": "恢复「{{name}}」？"
 				}
 			},
 			"directoryTitle": "所有工作区",
-			"emptyDescription": "换个名称或 slug 试试。",
+			"emptyDescription": "请尝试其他名称或短标识。",
 			"emptyTitle": "没有找到工作区",
 			"loadError": "无法加载工作区。",
 			"manage": "管理",
@@ -2107,7 +2107,7 @@
 			"retry": "重试",
 			"searchCount_other": "{{count}} 个匹配的工作区",
 			"searchLabel": "搜索工作区",
-			"searchPlaceholder": "按名称或 slug 搜索",
+			"searchPlaceholder": "按名称或短标识搜索",
 			"subtitle": "这个 Kaneo 实例上的所有工作区，包括你未加入的工作区。",
 			"title": "工作区",
 			"toast": {
@@ -2119,19 +2119,19 @@
 				"roleError": "更新角色失败",
 				"roleUpdated": "角色已更新",
 				"transferError": "转移所有权失败",
-				"archived": "Workspace archived",
-				"archiveError": "Could not archive workspace",
-				"deleted": "Workspace deleted",
-				"deleteError": "Could not delete workspace",
-				"restored": "Workspace restored",
-				"restoreError": "Could not restore workspace"
+				"archived": "工作区已归档",
+				"archiveError": "无法归档工作区",
+				"deleted": "工作区已删除",
+				"deleteError": "无法删除工作区",
+				"restored": "工作区已恢复",
+				"restoreError": "无法恢复工作区"
 			},
 			"actions": {
-				"archive": "Archive workspace",
-				"open": "Actions for {{name}}",
-				"restore": "Restore workspace"
+				"archive": "归档工作区",
+				"open": "「{{name}}」的操作",
+				"restore": "恢复工作区"
 			},
-			"archived": "Archived"
+			"archived": "已归档"
 		},
 		"workspaceImport": {
 			"back": {
@@ -2414,10 +2414,10 @@
 			"disconnectTitle": "断开与 {{provider}} 的连接？",
 			"hideSecret": "隐藏密钥",
 			"importing": "正在导入…",
-			"importIssues": "导入 Issue",
+			"importIssues": "导入议题",
 			"importNeedsReconnect": "重新连接后即可导入。",
-			"importTitle": "导入未关闭的 Issue",
-			"issuesSection": "Issue",
+			"importTitle": "导入未关闭的议题",
+			"issuesSection": "议题",
 			"lastImport": "上次导入：创建 {{imported}} 个，更新 {{updated}} 个，跳过 {{skipped}} 个。",
 			"loadError": "无法加载此集成。",
 			"pausedHint": "同步已暂停。重新连接即可恢复。",
@@ -2429,7 +2429,7 @@
 			"retry": "重试",
 			"saveToken": "保存令牌",
 			"showSecret": "显示密钥",
-			"signInDescription": "请使用能读取该项目及其 Issue 的令牌。",
+			"signInDescription": "请使用能读取该项目及其议题的令牌。",
 			"signInTitle": "登录你的实例",
 			"tokenStored": "已保存的令牌",
 			"tokenTitle": "访问令牌",
@@ -2451,343 +2451,343 @@
 		},
 		"adminAuditLog": {
 			"actions": {
-				"sessionRevoked": "Revoked a session",
-				"sessionRevokedAll": "Revoked all sessions",
-				"userCreated": "Created user",
-				"userDeactivated": "Deactivated user",
-				"userDeleted": "Deleted user",
-				"userImpersonated": "Signed in as user",
-				"userPasswordSet": "Set user password",
-				"userReactivated": "Reactivated user",
-				"userRoleChanged": "Changed instance role",
-				"userUpdated": "Updated user details",
-				"workspaceMemberAdded": "Added workspace member",
-				"workspaceMemberRemoved": "Removed workspace member",
-				"workspaceMemberRoleChanged": "Changed workspace member role",
-				"workspaceOwnerTransferred": "Transferred workspace ownership",
-				"userAvatarChanged": "Changed profile picture",
-				"userAvatarRemoved": "Removed profile picture",
-				"userEmailVerified": "Marked email as verified",
-				"userPasswordResetSent": "Sent password reset link",
-				"userVerificationSent": "Sent verification email",
-				"apiKeyRevoked": "Revoked an API key",
-				"emailTestSent": "Sent test email",
-				"workspaceArchived": "Archived workspace",
-				"workspaceDeleted": "Deleted workspace",
-				"workspaceRestored": "Restored workspace",
-				"roleCreated": "Role created",
-				"roleDeleted": "Role deleted",
-				"roleUpdated": "Role updated",
-				"instanceSettingsUpdated": "Updated instance settings",
-				"webhookCreated": "Created webhook",
-				"webhookDeleted": "Deleted webhook",
-				"webhookSecretRotated": "Rotated webhook secret",
-				"webhookUpdated": "Updated webhook"
+				"sessionRevoked": "结束了会话",
+				"sessionRevokedAll": "结束了所有会话",
+				"userCreated": "创建了用户",
+				"userDeactivated": "停用了用户",
+				"userDeleted": "删除了用户",
+				"userImpersonated": "以用户身份登录",
+				"userPasswordSet": "设置了用户密码",
+				"userReactivated": "重新启用了用户",
+				"userRoleChanged": "更改了实例角色",
+				"userUpdated": "更新了用户资料",
+				"workspaceMemberAdded": "添加了工作区成员",
+				"workspaceMemberRemoved": "移除了工作区成员",
+				"workspaceMemberRoleChanged": "更改了工作区成员角色",
+				"workspaceOwnerTransferred": "转让了工作区所有权",
+				"userAvatarChanged": "更改了头像",
+				"userAvatarRemoved": "移除了头像",
+				"userEmailVerified": "将邮箱标记为已验证",
+				"userPasswordResetSent": "发送了密码重置链接",
+				"userVerificationSent": "发送了验证邮件",
+				"apiKeyRevoked": "撤销了 API 密钥",
+				"emailTestSent": "发送了测试邮件",
+				"workspaceArchived": "归档了工作区",
+				"workspaceDeleted": "删除了工作区",
+				"workspaceRestored": "恢复了工作区",
+				"roleCreated": "创建了角色",
+				"roleDeleted": "删除了角色",
+				"roleUpdated": "更新了角色",
+				"instanceSettingsUpdated": "更新了实例设置",
+				"webhookCreated": "创建了 Webhook",
+				"webhookDeleted": "删除了 Webhook",
+				"webhookSecretRotated": "更换了 Webhook 密钥",
+				"webhookUpdated": "更新了 Webhook"
 			},
 			"categories": {
-				"all": "All actions",
-				"session": "Sessions",
-				"user": "Users",
-				"workspace": "Workspaces",
-				"apiKey": "API keys",
-				"email": "Email",
-				"role": "Roles",
-				"instance": "Instance settings",
-				"webhook": "Webhooks"
-			},
-			"categoryLabel": "Filter by category",
-			"clearFilter": "Show all actions",
-			"columns": {
-				"action": "Action",
-				"actor": "Administrator",
-				"target": "Target",
-				"time": "Time and IP"
-			},
-			"deletedActor": "Account deleted",
-			"details": {
-				"change": "{{from}} → {{to}}",
-				"fields": "Changed {{fields}}",
-				"memberChange": "{{member}}: {{from}} → {{to}}",
-				"memberWithRole": "{{member}} as {{role}}",
-				"noRole": "No role",
-				"reason": "Reason: {{reason}}",
-				"createdWithRole": "Role: {{role}}",
-				"sessionCount_other": "{{count}} sessions",
-				"workspaceContents": "{{members}} members, {{projects}} projects",
-				"permissionsChanged": "{{added}} permissions added, {{removed}} removed"
-			},
-			"directoryTitle": "Recorded actions",
-			"emptyTitle": "No actions recorded",
-			"fields": {
-				"email": "email",
-				"emailVerified": "email verification",
-				"image": "avatar",
-				"name": "name"
-			},
-			"loadError": "The audit log could not be loaded.",
-			"mobileSummary": "{{actor}} · {{target}} · {{time}}",
-			"next": "Next",
-			"pagination": "Page {{current}} of {{total}}",
-			"previous": "Previous",
-			"refreshing": "Refreshing audit log",
-			"retry": "Retry",
-			"targetTypes": {
-				"user": "User",
-				"workspace": "Workspace",
-				"role": "Role",
-				"instance": "Instance",
+				"all": "所有操作",
+				"session": "会话",
+				"user": "用户",
+				"workspace": "工作区",
+				"apiKey": "API 密钥",
+				"email": "邮箱",
+				"role": "角色",
+				"instance": "实例设置",
 				"webhook": "Webhook"
 			},
-			"title": "Audit log",
-			"unknownActor": "Unknown"
+			"categoryLabel": "按类别筛选",
+			"clearFilter": "显示所有操作",
+			"columns": {
+				"action": "操作",
+				"actor": "管理员",
+				"target": "操作对象",
+				"time": "时间和 IP 地址"
+			},
+			"deletedActor": "账号已删除",
+			"details": {
+				"change": "{{from}} → {{to}}",
+				"fields": "更改了 {{fields}}",
+				"memberChange": "{{member}}: {{from}} → {{to}}",
+				"memberWithRole": "{{member}} 的角色为 {{role}}",
+				"noRole": "无角色",
+				"reason": "原因：{{reason}}",
+				"createdWithRole": "角色：{{role}}",
+				"sessionCount_other": "{{count}} 个会话",
+				"workspaceContents": "{{members}} 名成员，{{projects}} 个项目",
+				"permissionsChanged": "新增 {{added}} 项权限，移除 {{removed}} 项"
+			},
+			"directoryTitle": "操作记录",
+			"emptyTitle": "暂无操作记录",
+			"fields": {
+				"email": "邮箱",
+				"emailVerified": "邮箱验证",
+				"image": "头像",
+				"name": "姓名"
+			},
+			"loadError": "无法加载审计日志。",
+			"mobileSummary": "{{actor}} · {{target}} · {{time}}",
+			"next": "下一页",
+			"pagination": "第 {{current}} 页，共 {{total}} 页",
+			"previous": "上一页",
+			"refreshing": "正在刷新审计日志",
+			"retry": "重试",
+			"targetTypes": {
+				"user": "用户",
+				"workspace": "工作区",
+				"role": "角色",
+				"instance": "实例",
+				"webhook": "Webhook"
+			},
+			"title": "审计日志",
+			"unknownActor": "未知"
 		},
 		"sessions": {
-			"device": "{{browser}} on {{os}}",
-			"lastActive": "Active {{time}}",
-			"loadError": "Couldn't load sessions.",
-			"revoke": "Sign out",
-			"revokeConfirmDescription": "They'll be signed out right away.",
-			"revokeConfirmTitle": "Sign out {{device}}?",
-			"revokeLabel": "Sign out {{device}}",
-			"revoking": "Signing out...",
-			"signedIn": "Signed in {{date}}",
-			"thisDevice": "This device",
-			"toastRevoked": "Session signed out.",
-			"toastRevokeError": "Couldn't sign out the session.",
-			"unknownDevice": "Unknown device"
+			"device": "{{os}} 上的 {{browser}}",
+			"lastActive": "上次活跃：{{time}}",
+			"loadError": "无法加载会话。",
+			"revoke": "退出登录",
+			"revokeConfirmDescription": "该设备将立即退出登录。",
+			"revokeConfirmTitle": "让 {{device}} 退出登录？",
+			"revokeLabel": "退出 {{device}}",
+			"revoking": "正在退出…",
+			"signedIn": "登录时间：{{date}}",
+			"thisDevice": "此设备",
+			"toastRevoked": "会话已结束。",
+			"toastRevokeError": "无法结束会话。",
+			"unknownDevice": "未知设备"
 		},
 		"adminSystem": {
-			"checkedAt": "Checked {{time}}",
+			"checkedAt": "上次检查：{{time}}",
 			"email": {
-				"down": "Can't connect to the mail server ({{code}})",
-				"notConfigured": "Set SMTP_HOST and SMTP_FROM to turn on email.",
-				"ok": "Connected to the mail server",
-				"send": "Send test email",
-				"sending": "Sending…",
-				"sendTest": "Test email",
+				"down": "无法连接邮件服务器（{{code}}）",
+				"notConfigured": "请配置 SMTP_HOST 和 SMTP_FROM 以启用邮件服务。",
+				"ok": "已连接邮件服务器",
+				"send": "发送测试邮件",
+				"sending": "正在发送…",
+				"sendTest": "测试邮件",
 				"smtp": "SMTP",
-				"title": "Email"
+				"title": "邮箱"
 			},
 			"instance": {
 				"api": "API",
-				"apiDescription": "Up {{uptime}} · Node {{node}}",
-				"database": "Database",
-				"databaseDown": "Can't reach PostgreSQL ({{code}})",
+				"apiDescription": "已运行 {{uptime}} · Node {{node}}",
+				"database": "数据库",
+				"databaseDown": "无法连接 PostgreSQL（{{code}}）",
 				"databaseVersion": "PostgreSQL {{version}}",
 				"latency": "{{ms}} ms",
-				"migrations_other": "{{count}} migrations applied",
-				"realtime": "Live updates",
-				"realtimeConnections_other": "{{count}} open connections on this instance",
-				"realtimeInMemory": "delivered in memory",
-				"realtimeNotStarted": "WebSockets haven't started",
-				"realtimeRedis": "shared with other instances through Redis",
-				"realtimeRedisDown": "Redis is down, so only people on this instance get live updates",
+				"migrations_other": "已应用 {{count}} 次数据库迁移",
+				"realtime": "实时更新",
+				"realtimeConnections_other": "此实例有 {{count}} 个活跃连接",
+				"realtimeInMemory": "通过内存分发",
+				"realtimeNotStarted": "WebSocket 服务尚未启动",
+				"realtimeRedis": "通过 Redis 与其他实例共享",
+				"realtimeRedisDown": "Redis 不可用，只有当前实例上的用户能收到实时更新",
 				"redis": "Redis",
-				"redisDown": "Can't reach Redis ({{code}})",
+				"redisDown": "无法连接 Redis（{{code}}）",
 				"redisModes": {
-					"cluster": "Cluster",
-					"sentinel": "Sentinel",
-					"standalone": "Standalone"
+					"cluster": "集群模式",
+					"sentinel": "哨兵模式",
+					"standalone": "单机模式"
 				},
-				"redisNotConfigured": "Set REDIS_URL to share live updates across API instances.",
-				"redisOk": "{{mode}}, reachable",
-				"storage": "File storage",
-				"storageDown": "Can't reach the bucket ({{code}})",
-				"storageIncomplete": "Some S3 settings are missing, so uploads are off.",
-				"storageNotConfigured": "Set S3_ENDPOINT and S3_BUCKET to turn on uploads.",
-				"storageOk": "Bucket reachable",
-				"storageWarning": "Can't check the bucket with these credentials ({{code}}).",
-				"title": "Instance",
-				"version": "Kaneo version",
-				"versionUnknown": "Unknown"
+				"redisNotConfigured": "请配置 REDIS_URL，让多个 API 实例共享实时更新。",
+				"redisOk": "{{mode}}，连接正常",
+				"storage": "文件存储",
+				"storageDown": "无法连接存储桶（{{code}}）",
+				"storageIncomplete": "部分 S3 配置缺失，上传功能已关闭。",
+				"storageNotConfigured": "请配置 S3_ENDPOINT 和 S3_BUCKET 以启用上传。",
+				"storageOk": "存储桶可访问",
+				"storageWarning": "无法使用当前凭据检查存储桶（{{code}}）。",
+				"title": "实例",
+				"version": "Kaneo 版本",
+				"versionUnknown": "未知"
 			},
 			"integrations": {
-				"available": "Available",
-				"connectedProjects_other": "Connected in {{count}} projects",
-				"connectedUnknown": "Project count unavailable",
+				"available": "可用",
+				"connectedProjects_other": "已连接 {{count}} 个项目",
+				"connectedUnknown": "无法获取项目数量",
 				"instanceSetup": {
-					"down": "GitHub App unavailable",
-					"not_configured": "GitHub App not set up",
-					"ok": "GitHub App set up",
-					"warning": "Some GitHub App settings are missing"
+					"down": "GitHub App 不可用",
+					"not_configured": "尚未配置 GitHub App",
+					"ok": "已配置 GitHub App",
+					"warning": "GitHub App 配置不完整"
 				},
-				"title": "Integrations"
+				"title": "集成"
 			},
-			"loadError": "System status could not be loaded.",
-			"refresh": "Refresh",
-			"refreshing": "Checking…",
-			"retry": "Retry",
+			"loadError": "无法加载系统状态。",
+			"refresh": "刷新",
+			"refreshing": "正在检查…",
+			"retry": "重试",
 			"setupStatus": {
-				"down": "Down",
-				"not_configured": "Not configured",
-				"ok": "Configured",
-				"warning": "Incomplete"
+				"down": "不可用",
+				"not_configured": "未配置",
+				"ok": "已配置",
+				"warning": "配置不完整"
 			},
 			"signIn": {
-				"emailOtpSignIn": "Email sign-in codes",
-				"guestAccess": "Guest access",
-				"off": "Off",
-				"on": "On",
-				"passwordRegistration": "Sign-up with a password",
-				"passwordSignIn": "Email and password sign-in",
-				"registration": "Registration",
-				"title": "Sign-in",
-				"workspaceCreation": "Workspace creation",
-				"customProvider": "OAuth or OpenID Connect"
+				"emailOtpSignIn": "邮箱登录验证码",
+				"guestAccess": "访客访问",
+				"off": "已关闭",
+				"on": "已开启",
+				"passwordRegistration": "密码注册",
+				"passwordSignIn": "邮箱和密码登录",
+				"registration": "注册",
+				"title": "登录",
+				"workspaceCreation": "创建工作区",
+				"customProvider": "OAuth 或 OpenID Connect"
 			},
 			"status": {
-				"down": "Down",
-				"not_configured": "Not configured",
-				"ok": "Operational",
-				"warning": "Warning"
+				"down": "不可用",
+				"not_configured": "未配置",
+				"ok": "运行正常",
+				"warning": "警告"
 			},
-			"title": "System",
+			"title": "系统",
 			"toast": {
-				"testEmailError": "The test email could not be sent.",
-				"testEmailSent": "Test email sent to {{to}}"
+				"testEmailError": "无法发送测试邮件。",
+				"testEmailSent": "测试邮件已发送至 {{to}}"
 			}
 		},
 		"adminOverview": {
-			"activeUsers": "Active (30 days)",
-			"archivedWorkspaces": "Archived",
-			"configurationWarnings": "Configuration warnings",
-			"disabledUsers": "Disabled users",
-			"loadError": "Could not load the overview.",
-			"noActions": "No administrative actions",
-			"noUsers": "No users",
-			"recentActions": "Recent administrative actions",
-			"recentUsers": "Recent users",
-			"services": "Services",
-			"title": "Overview",
-			"totalUsers": "Total users",
-			"viewAuditLog": "View audit log",
-			"viewSystem": "View system",
-			"viewUsers": "View users",
+			"activeUsers": "近 30 天活跃用户",
+			"archivedWorkspaces": "已归档",
+			"configurationWarnings": "配置警告",
+			"disabledUsers": "已停用的用户",
+			"loadError": "无法加载概览。",
+			"noActions": "暂无管理操作",
+			"noUsers": "暂无用户",
+			"recentActions": "近期管理操作",
+			"recentUsers": "最近的用户",
+			"services": "服务",
+			"title": "概览",
+			"totalUsers": "用户总数",
+			"viewAuditLog": "查看审计日志",
+			"viewSystem": "查看系统状态",
+			"viewUsers": "查看用户",
 			"warnings": {
-				"noSecondAdmin": "Only one administrator has access. Assign a second admin in User management.",
-				"redisUnreachable": "Redis is unavailable. Check the connection.",
-				"registrationWithoutEmail": "Registration is open without email. Configure SMTP or set DISABLE_REGISTRATION=true.",
-				"smtpNotConfigured": "Email is not configured. Set SMTP_HOST and SMTP_FROM.",
-				"smtpUnreachable": "Email is unavailable. Check SMTP settings.",
-				"storageIncomplete": "Storage setup is incomplete. Check S3 settings.",
-				"storageUnreachable": "Storage needs attention. Check S3 access."
+				"noSecondAdmin": "目前只有一名管理员可访问。请在用户管理中再指定一名管理员。",
+				"redisUnreachable": "Redis 不可用，请检查连接。",
+				"registrationWithoutEmail": "已开放注册，但未启用邮件服务。请配置 SMTP 或设置 DISABLE_REGISTRATION=true。",
+				"smtpNotConfigured": "尚未配置邮件服务。请设置 SMTP_HOST 和 SMTP_FROM。",
+				"smtpUnreachable": "邮件服务不可用，请检查 SMTP 设置。",
+				"storageIncomplete": "存储配置不完整，请检查 S3 设置。",
+				"storageUnreachable": "存储出现异常，请检查 S3 访问权限。"
 			},
-			"workspaces": "Workspaces"
+			"workspaces": "工作区"
 		},
 		"adminRoles": {
-			"actions": "Actions for {{name}}",
-			"allPermissions": "All permissions",
-			"builtIn": "Built-in",
-			"create": "New role",
-			"deleteTitle": "Delete {{name}}?",
+			"actions": "「{{name}}」的操作",
+			"allPermissions": "所有权限",
+			"builtIn": "内置",
+			"create": "新角色",
+			"deleteTitle": "删除「{{name}}」？",
 			"dialog": {
-				"create": "Create role",
-				"createTitle": "New role",
-				"editTitle": "Edit role",
-				"name": "Name",
-				"nameHint": "Use 2–32 lowercase letters, digits, or hyphens, starting with a letter.",
-				"save": "Save"
+				"create": "创建角色",
+				"createTitle": "新角色",
+				"editTitle": "编辑角色",
+				"name": "名称",
+				"nameHint": "请输入 2–32 个小写字母、数字或连字符，首字符须为字母。",
+				"save": "保存"
 			},
-			"edit": "Edit",
+			"edit": "编辑",
 			"groups": {
-				"instance": "Instance",
-				"users": "Users",
-				"workspaces": "Workspaces"
+				"instance": "实例",
+				"users": "用户",
+				"workspaces": "工作区"
 			},
-			"listTitle": "All roles",
-			"loadError": "Roles could not be loaded.",
-			"noPermissions": "No permissions",
-			"permissionCount_other": "{{count}} permissions",
+			"listTitle": "所有角色",
+			"loadError": "无法加载角色。",
+			"noPermissions": "无权限",
+			"permissionCount_other": "{{count}} 项权限",
 			"permissions": {
-				"auditRead": "View the audit log",
-				"instanceSettings": "Change instance settings",
-				"systemRead": "View system status",
-				"usersApiKeys": "View and revoke API keys",
-				"usersCreate": "Create users",
-				"usersCredentials": "Send password reset and verification emails",
-				"usersDelete": "Delete users",
-				"usersDisable": "Deactivate and reactivate users",
-				"usersRead": "View users",
-				"usersSessions": "View and end sessions",
-				"usersUpdate": "Edit users and their roles",
-				"workspacesArchive": "Archive and restore workspaces",
-				"workspacesDelete": "Delete workspaces",
-				"workspacesManage": "Manage workspace members",
-				"workspacesRead": "View workspaces and members"
+				"auditRead": "查看审计日志",
+				"instanceSettings": "修改实例设置",
+				"systemRead": "查看系统状态",
+				"usersApiKeys": "查看和撤销 API 密钥",
+				"usersCreate": "创建用户",
+				"usersCredentials": "发送密码重置邮件和验证邮件",
+				"usersDelete": "删除用户",
+				"usersDisable": "停用和重新启用用户",
+				"usersRead": "查看用户",
+				"usersSessions": "查看和结束会话",
+				"usersUpdate": "编辑用户及其角色",
+				"workspacesArchive": "归档和恢复工作区",
+				"workspacesDelete": "删除工作区",
+				"workspacesManage": "管理工作区成员",
+				"workspacesRead": "查看工作区和成员"
 			},
-			"title": "Roles",
+			"title": "角色",
 			"toast": {
-				"created": "Role created",
-				"deleted": "Role deleted",
-				"error": "The role could not be saved.",
-				"updated": "Role updated"
+				"created": "创建了角色",
+				"deleted": "删除了角色",
+				"error": "无法保存角色。",
+				"updated": "更新了角色"
 			},
-			"userCount_other": "{{count}} users",
-			"viewUsers": "View users"
+			"userCount_other": "{{count}} 名用户",
+			"viewUsers": "查看用户"
 		},
 		"adminSettings": {
-			"defaultRole": "Default role for new users",
-			"general": "General",
-			"instanceName": "Instance name",
-			"instanceUrl": "Instance URL",
-			"instanceUrlMissing": "Set KANEO_CLIENT_URL",
-			"integrations": "Integrations",
-			"loadError": "Couldn't load instance settings.",
-			"lockedByEnv": "Set by {{name}}",
-			"passwordRegistrationEnabled": "Email and password sign-up",
-			"registration": "Registration",
-			"registrationEnabled": "Open registration",
-			"requireEmailVerification": "Require email verification",
-			"requiresSmtp": "Requires SMTP",
-			"signInProviders": "Sign-in providers",
-			"title": "Settings",
+			"defaultRole": "新用户的默认角色",
+			"general": "常规",
+			"instanceName": "实例名称",
+			"instanceUrl": "实例地址",
+			"instanceUrlMissing": "请设置 KANEO_CLIENT_URL",
+			"integrations": "集成",
+			"loadError": "无法加载实例设置。",
+			"lockedByEnv": "由 {{name}} 设置",
+			"passwordRegistrationEnabled": "使用邮箱和密码注册",
+			"registration": "注册",
+			"registrationEnabled": "开放注册",
+			"requireEmailVerification": "要求验证邮箱",
+			"requiresSmtp": "需要 SMTP 服务",
+			"signInProviders": "登录服务提供商",
+			"title": "设置",
 			"toast": {
-				"error": "Couldn't save settings",
-				"saved": "Settings saved"
+				"error": "无法保存设置",
+				"saved": "设置已保存"
 			},
-			"workspaceCreationRestricted": "Only administrators can create workspaces",
-			"workspaces": "Workspaces",
-			"save": "Save"
+			"workspaceCreationRestricted": "仅管理员可创建工作区",
+			"workspaces": "工作区",
+			"save": "保存"
 		},
 		"adminWebhooks": {
-			"actions": "Actions for {{url}}",
-			"add": "Add webhook",
-			"attempts_other": "{{count}} attempts",
-			"categories": "Events",
-			"deleteTitle": "Delete webhook?",
-			"deliveries": "Recent deliveries",
-			"disabled": "Disabled",
-			"edit": "Edit webhook",
-			"empty": "No webhooks",
-			"enabled": "Enabled",
+			"actions": "{{url}} 的操作",
+			"add": "添加 Webhook",
+			"attempts_other": "已尝试 {{count}} 次",
+			"categories": "事件",
+			"deleteTitle": "删除 Webhook？",
+			"deliveries": "最近的投递记录",
+			"disabled": "已停用",
+			"edit": "编辑 Webhook",
+			"empty": "暂无 Webhook",
+			"enabled": "已启用",
 			"errors": {
-				"destination": "Destination blocked",
-				"disabled": "Webhook disabled",
-				"http": "HTTP error",
-				"interrupted": "Delivery interrupted",
-				"network": "Connection failed",
-				"response": "Invalid response",
-				"signing": "Signing failed",
-				"timeout": "Timed out"
+				"destination": "目标地址被拦截",
+				"disabled": "Webhook 已停用",
+				"http": "HTTP 错误",
+				"interrupted": "投递中断",
+				"network": "连接失败",
+				"response": "响应无效",
+				"signing": "签名失败",
+				"timeout": "请求超时"
 			},
-			"failed": "Failed",
+			"failed": "失败",
 			"httpStatus": "HTTP {{status}}",
-			"loadError": "Webhooks could not be loaded.",
-			"noDeliveries": "No deliveries",
-			"pending": "Pending",
-			"rotate": "Rotate secret",
-			"rotateTitle": "Rotate signing secret?",
-			"saveError": "The webhook could not be saved.",
-			"secretTitle": "Signing secret — save it now",
-			"sendTest": "Send test",
-			"setup": "Set NOTIFICATION_SECRET_ENCRYPTION_KEY to create webhooks.",
-			"signingSecret": "Signing secret",
-			"succeeded": "Delivered",
-			"testEvent": "Test event",
-			"testQueued": "Test event queued.",
-			"title": "Webhooks",
+			"loadError": "无法加载 Webhook。",
+			"noDeliveries": "暂无投递记录",
+			"pending": "等待中",
+			"rotate": "更换密钥",
+			"rotateTitle": "更换签名密钥？",
+			"saveError": "无法保存 Webhook。",
+			"secretTitle": "请立即保存签名密钥",
+			"sendTest": "发送测试事件",
+			"setup": "请先设置 NOTIFICATION_SECRET_ENCRYPTION_KEY，再创建 Webhook。",
+			"signingSecret": "签名密钥",
+			"succeeded": "已投递",
+			"testEvent": "测试事件",
+			"testQueued": "测试事件已加入队列。",
+			"title": "Webhook",
 			"url": "URL",
-			"save": "Save"
+			"save": "保存"
 		}
 	},
 	"navigation": {
@@ -2890,7 +2890,7 @@
 				"openSearch": "全局搜索",
 				"openShortcuts": "显示键盘快捷键",
 				"submit": "保存或提交",
-				"back": "关闭弹窗/弹层",
+				"back": "关闭弹窗或浮层",
 				"switchWorkspace": "切换工作区",
 				"logOut": "退出登录",
 				"showDisplayOptions": "显示选项",
@@ -2911,7 +2911,7 @@
 				"toggleLayout": "在看板和列表之间切换",
 				"deleteTask": "删除任务",
 				"copyTaskUrl": "复制任务链接",
-				"copyBranchName": "复制任务分支",
+				"copyBranchName": "复制分支名称",
 				"nextTask": "下一项",
 				"previousTask": "上一项",
 				"openFocusedTask": "打开当前项",
@@ -2927,7 +2927,7 @@
 				"renameTask": "重命名",
 				"editDescription": "编辑描述",
 				"commentOnTask": "评论",
-				"moveToProject": "移至其他项目",
+				"moveToProject": "移动到项目",
 				"createSubtask": "创建子任务",
 				"setParent": "设置父任务",
 				"openParent": "打开父任务",
@@ -2942,7 +2942,7 @@
 				"copyAsMarkdown": "复制为 Markdown",
 				"peekTask": "预览当前任务",
 				"selectTask": "选择任务",
-				"selectGroup": "选择组内全部",
+				"selectGroup": "全选组内任务",
 				"copyPageUrl": "复制页面 URL",
 				"focusRight": "下一列",
 				"focusLeft": "上一列",
@@ -3198,14 +3198,14 @@
 			"label": "状态",
 			"to-do": "待办",
 			"in-progress": "进行中",
-			"in-review": "评审中",
+			"in-review": "审核中",
 			"done": "已完成",
 			"archived": "已归档",
 			"planned": "已计划"
 		},
 		"priority": {
 			"label": "优先级",
-			"no-priority": "无优先级",
+			"no-priority": "未设置优先级",
 			"low": "低",
 			"medium": "中",
 			"high": "高",
@@ -3387,7 +3387,7 @@
 			"labels": "标签",
 			"addLabels": "添加标签",
 			"copyTaskLink": "复制任务链接",
-			"copyTaskBranch": "复制任务分支",
+			"copyTaskBranch": "复制分支名称",
 			"taskLinkCopied": "已复制任务链接",
 			"taskBranchCopied": "已复制分支名称",
 			"start": "开始",
@@ -3401,11 +3401,13 @@
 			"projectLabel": "目标项目",
 			"projectPlaceholder": "选择项目",
 			"statusLabel": "目标状态",
-			"statusHintKeep": "该项目的工作流已支持当前状态。",
-			"statusHintAdjust": "选择在目标项目中使用的状态。",
+			"statusHintKeep": "目标项目中有相同的状态，将保留当前状态。",
+			"statusHintAdjust": "请选择任务在目标项目中的状态。",
 			"action": "移动任务",
-			"success": "任务移动成功",
-			"error": "移动任务失败"
+			"success": "任务已移动",
+			"error": "无法移动任务",
+			"toProject": "移动到项目",
+			"withSubtasks": "已移动任务及 {{count}} 个子任务"
 		},
 		"popover": {
 			"assignee": {
@@ -3583,12 +3585,12 @@
 		},
 		"listView": {
 			"addTask": "添加任务",
-			"archiveAllTooltip": "归档所有已完成任务",
-			"noTasks": "无任务",
-			"collapseSubtasks": "隐藏 {{title}} 的子任务",
-			"expandSubtasks": "显示 {{title}} 的子任务",
+			"archiveAllTooltip": "归档本列已完成的任务",
+			"noTasks": "暂无任务",
+			"collapseSubtasks": "收起「{{title}}」的子任务",
+			"expandSubtasks": "展开「{{title}}」的子任务",
 			"subtaskLevel": "子任务，第 {{level}} 层",
-			"subtasksLoadError": "无法加载子任务，因此任务以无层级的方式显示。"
+			"subtasksLoadError": "无法加载子任务关系，暂时平铺显示所有任务。"
 		},
 		"kanban": {
 			"addTask": "添加任务",
@@ -3620,7 +3622,7 @@
 		},
 		"contextMenu": {
 			"copyLink": "复制链接",
-			"copyLinkSuccess": "任务链接已复制！"
+			"copyLinkSuccess": "已复制任务链接"
 		},
 		"actions": {
 			"duplicate": "创建副本",
@@ -3724,7 +3726,7 @@
 			"title": "显示",
 			"sortBy": "排序方式",
 			"showOnCards": "在卡片上显示",
-			"showOnRows": "在行中显示",
+			"showOnRows": "在列表行中显示",
 			"checklistProgress": "清单进度",
 			"projectBackground": "项目背景",
 			"layout": "布局",
@@ -3735,9 +3737,9 @@
 			"label": "已应用的筛选",
 			"removeFilter": "移除“{{name}}”筛选",
 			"noMatches": "没有任务符合你的搜索或筛选条件。",
-			"customFieldsLoading": "Loading custom-field values. Results are shown without custom-field filters.",
-			"customFieldsRefreshError": "Custom-field values could not be refreshed. Results may be out of date.",
-			"customFieldsUnavailable": "Custom-field values could not be loaded. Results are shown without custom-field filters."
+			"customFieldsLoading": "正在加载自定义字段值，暂未按自定义字段筛选。",
+			"customFieldsRefreshError": "无法刷新自定义字段值，结果可能已过期。",
+			"customFieldsUnavailable": "无法加载自定义字段值，未按自定义字段筛选。"
 		},
 		"filterMenu": {
 			"addFilter": "添加筛选…",
@@ -3907,16 +3909,16 @@
 				"loadError": "项目加载失败。"
 			},
 			"upNext": {
-				"assigned_other": "{{count}} 个指派给你",
+				"assigned_other": "分配给我的任务：{{count}} 个",
 				"completeError": "更新任务状态失败",
 				"completed": "已完成「{{title}}」",
-				"completedRecurring": "已完成「{{title}}」（已自动生成下一期重复任务）",
+				"completedRecurring": "已完成「{{title}}」，已自动创建下一次任务",
 				"dayCount_other": "{{count}} 个待办",
-				"emptyDay": "当天没有安排任务",
+				"emptyDay": "当天没有待办任务",
 				"emptyToday": "今天没有待办任务",
 				"emptyTruncated": "已加载的前 {{shown}} 个任务中当天暂无安排，可点右上角「查看全部」浏览完整列表",
 				"markDone": "将「{{title}}」标记为已完成",
-				"overdueOnly_other": "{{count}} 个已逾期",
+				"overdueOnly_other": "已逾期 {{count}} 个",
 				"title": "接下来",
 				"todayWithOverdue_other": "{{count}} 个待办 · {{overdue}} 个已逾期",
 				"undo": "撤销",
@@ -3955,10 +3957,10 @@
 			"loadError": "你的任务加载失败。"
 		},
 		"archived": {
-			"description": "Contact an administrator to restore access.",
-			"manage": "Manage workspaces",
-			"otherWorkspaces": "Go to workspaces",
-			"title": "Workspace archived"
+			"description": "请联系管理员恢复访问权限。",
+			"manage": "管理工作区",
+			"otherWorkspaces": "前往工作区",
+			"title": "工作区已归档"
 		}
 	},
 	"team": {
@@ -4137,7 +4139,7 @@
 			"title": "项目管理",
 			"titleAccent": "不该变成另一个项目。",
 			"description": "开源项目管理工具，带看板、甘特图和 GitHub 集成。免费自托管，内置 SSO；也可以交给 Kaneo Cloud 托管。",
-			"pricingCta": "See pricing",
+			"pricingCta": "查看价格",
 			"appStore": "App Store"
 		},
 		"navigation": {
@@ -4173,8 +4175,8 @@
 			},
 			"github": {
 				"label": "GitHub 集成",
-				"title": "从 Pull Request 一路到完成。",
-				"description": "Issue 和标签双向同步。代码提交、Pull Request 合并时，关联任务会自动从评审推进到完成。",
+				"title": "从提交拉取请求到完成任务。",
+				"description": "议题和标签双向同步。提交代码或合并拉取请求时，关联任务的状态会自动更新。",
 				"link": "配置 GitHub"
 			},
 			"hosting": {
@@ -4200,13 +4202,13 @@
 				"design": "设计",
 				"done": "已完成",
 				"relationsAlt": "Kaneo 任务依赖关系的交互预览。",
-				"inReview": "评审中",
+				"inReview": "审核中",
 				"trySubtasks": "试着勾掉一个子任务。",
 				"tryGithub": "预览一次合并，看看任务怎么更新。",
 				"tryRelations": "打开关联任务，顺着连接往下看。",
 				"mergeAction": "预览合并",
 				"resetAction": "重置预览",
-				"mergedHint": "Pull Request 已合并，任务已移到已完成。",
+				"mergedHint": "拉取请求已合并，任务已标记为完成。",
 				"progress": "已完成 {{completed}}/{{total}} 个子任务",
 				"backToTask": "返回首页任务",
 				"releaseNotes": "撰写发布说明",
@@ -4241,8 +4243,8 @@
 				"description": "看看在托管方式、授权许可和工作流上的差别。"
 			},
 			"startups": {
-				"description": "What a startup needs from a tracker, and what Kaneo Cloud costs as you hire.",
-				"title": "Project management for startups"
+				"description": "了解初创团队需要哪些任务跟踪功能，以及团队扩张时 Kaneo Cloud 的费用。",
+				"title": "初创团队的项目管理工具"
 			}
 		},
 		"product": {
@@ -4270,9 +4272,9 @@
 				"link": "阅读 MCP 指南"
 			},
 			"mobile": {
-				"answer": "Yes. Kaneo is on the App Store for iPhone and iPad, and Android is coming soon. The app is free for Kaneo Cloud accounts. Connecting it to a self-hosted server is a one-time $9.99 unlock per person, and like the rest of Kaneo, the app is open source.",
-				"link": "Download on the App Store",
-				"question": "Is there a mobile app?"
+				"answer": "有。iPhone 和 iPad 用户可从 App Store 下载 Kaneo，安卓版即将推出。Kaneo Cloud 用户可免费使用。连接自托管服务器需每人一次性支付 9.99 美元。移动应用与 Kaneo 的其他部分一样开源。",
+				"link": "在 App Store 下载",
+				"question": "有移动应用吗？"
 			}
 		},
 		"comparison": {
@@ -4348,19 +4350,19 @@
 				"photoUpdated": "照片已更新"
 			},
 			"deleteAccount": {
-				"confirm": "Delete account",
-				"confirmLabel": "Type {{email}} to confirm",
-				"description": "Permanently delete your account and its data.",
-				"modalDescription": "This permanently deletes your account and cannot be undone. Workspaces only you belong to are deleted with it. Elsewhere, your tasks stay and become unassigned, and your comments are removed.",
-				"modalTitle": "Delete your account?",
-				"noPassword": "This account has no password. Leave the field empty.",
-				"password": "Password",
-				"passwordHint": "Leave empty if you sign in without a password.",
-				"sectionTitle": "Danger zone",
-				"sessionTooOld": "For your security, enter your password, or sign out and sign in again before deleting your account.",
-				"success": "Your account was deleted",
-				"title": "Delete account",
-				"wrongPassword": "That password is not correct."
+				"confirm": "删除账号",
+				"confirmLabel": "输入 {{email}} 以确认",
+				"description": "永久删除你的账号及其数据。",
+				"modalDescription": "此操作将永久删除你的账号，无法撤销。只有你一名成员的工作区也会被删除。在其他工作区中，你的任务会保留并变为未分配，你的评论会被删除。",
+				"modalTitle": "删除你的账号？",
+				"noPassword": "此账号没有密码，请留空。",
+				"password": "密码",
+				"passwordHint": "如果使用免密登录，请留空。",
+				"sectionTitle": "危险操作",
+				"sessionTooOld": "为保障账号安全，请输入密码，或退出后重新登录，再删除账号。",
+				"success": "你的账号已删除",
+				"title": "删除账号",
+				"wrongPassword": "密码不正确。"
 			}
 		},
 		"activity": {
@@ -4447,13 +4449,13 @@
 			"link": "链接",
 			"list": "列表",
 			"placeholder": "添加描述…支持 Markdown。",
-			"applyLink": "Apply",
-			"checklist": "Checklist",
+			"applyLink": "应用",
+			"checklist": "待办清单",
 			"linkUrl": "URL",
-			"numberedList": "Numbered list",
-			"quote": "Quote",
-			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"numberedList": "有序列表",
+			"quote": "引用",
+			"removeLink": "移除链接",
+			"hideKeyboard": "收起键盘"
 		},
 		"errors": {
 			"apiKeyRejected": "此 API 密钥被拒绝。",
@@ -4921,13 +4923,13 @@
 			"togglePassword": "切换密码显示",
 			"useApiKey": "使用 API 密钥",
 			"unlock": {
-				"buy": "Unlock for {{price}}",
-				"buyNoPrice": "Unlock",
-				"message": "Signing in to Kaneo Cloud is always included. Connecting the app to a self-hosted server is a one-time purchase that supports Kaneo's development.",
-				"nothingToRestore": "No earlier purchase was found for this store account.",
-				"restore": "Restore purchase",
-				"title": "Connect your own server",
-				"unavailable": "Purchases aren't available right now. Try again later."
+				"buy": "支付 {{price}} 解锁",
+				"buyNoPrice": "解锁",
+				"message": "登录 Kaneo Cloud 始终免费。连接自托管服务器只需一次性购买，费用将用于支持 Kaneo 的开发。",
+				"nothingToRestore": "未找到此商店账号的购买记录。",
+				"restore": "恢复购买",
+				"title": "连接自己的服务器",
+				"unavailable": "暂时无法购买，请稍后重试。"
 			}
 		},
 		"taskDetail": {

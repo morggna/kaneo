@@ -281,6 +281,10 @@ it("uses the project subtask default, persists an override, and follows live mem
   expect(result.current.filteredProject?.plannedTasks).toEqual([]);
   expect(result.current.filteredProject?.archivedTasks).toEqual([]);
   expect(result.current.filterTasks([parent, child])).toEqual([parent]);
+  expect(result.current.filterTasks([parent, child], true)).toEqual([
+    parent,
+    child,
+  ]);
   act(() => result.current.setIncludeSubtasks(true));
   expect(result.current.filterTasks([parent, child])).toEqual([parent, child]);
   expect(

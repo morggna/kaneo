@@ -3446,7 +3446,9 @@
 			"statusHintAdjust": "Choose the status to use in the destination project.",
 			"action": "Move task",
 			"success": "Task moved successfully",
-			"error": "Failed to move task"
+			"error": "Failed to move task",
+			"toProject": "Move to project",
+			"withSubtasks": "Task moved with subtasks ({{count}})"
 		},
 		"popover": {
 			"assignee": {

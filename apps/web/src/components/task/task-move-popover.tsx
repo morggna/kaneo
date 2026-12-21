@@ -52,6 +52,7 @@ export default function TaskMovePopover({
       taskId: task.id,
       destinationProjectId,
       destinationStatus: status,
+      includeSubtasks: true,
     }).catch(() => null);
     if (!result) return;
     startTransition(() => {

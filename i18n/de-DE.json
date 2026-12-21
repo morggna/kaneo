@@ -3459,7 +3459,9 @@
 			"statusHintAdjust": "Wähle den Status für das Zielprojekt aus.",
 			"action": "Aufgabe verschieben",
 			"success": "Aufgabe erfolgreich verschoben",
-			"error": "Aufgabe konnte nicht verschoben werden"
+			"error": "Aufgabe konnte nicht verschoben werden",
+			"toProject": "Move to project",
+			"withSubtasks": "Task moved with subtasks ({{count}})"
 		},
 		"popover": {
 			"assignee": {

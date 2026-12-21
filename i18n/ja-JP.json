@@ -3405,7 +3405,9 @@
 			"statusHintAdjust": "移動先のプロジェクトで使用するステータスを選択してください。",
 			"action": "タスクを移動",
 			"success": "タスクを移動しました",
-			"error": "タスクの移動に失敗しました"
+			"error": "タスクの移動に失敗しました",
+			"toProject": "Move to project",
+			"withSubtasks": "Task moved with subtasks ({{count}})"
 		},
 		"popover": {
 			"assignee": {

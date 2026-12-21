@@ -3513,7 +3513,9 @@
 			"statusHintAdjust": "Scegli lo stato da usare nel progetto di destinazione.",
 			"action": "Sposta attività",
 			"success": "Attività spostata con successo",
-			"error": "Spostamento attività fallito"
+			"error": "Spostamento attività fallito",
+			"toProject": "Move to project",
+			"withSubtasks": "Task moved with subtasks ({{count}})"
 		},
 		"popover": {
 			"assignee": {

@@ -6,16 +6,19 @@ async function moveTask({
   taskId,
   destinationProjectId,
   destinationStatus,
+  includeSubtasks = true,
 }: {
   taskId: string;
   destinationProjectId: string;
   destinationStatus?: string;
+  includeSubtasks?: boolean;
 }) {
   const response = await client.task.move[":id"].$put({
     param: { id: taskId },
     json: {
       destinationProjectId,
       destinationStatus,
+      includeSubtasks,
     },
   });
 

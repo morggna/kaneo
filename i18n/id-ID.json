@@ -3405,7 +3405,9 @@
 			"statusHintAdjust": "Pilih status yang akan digunakan di proyek tujuan.",
 			"action": "Pindahkan tugas",
 			"success": "Tugas berhasil dipindahkan",
-			"error": "Gagal memindahkan tugas"
+			"error": "Gagal memindahkan tugas",
+			"toProject": "Move to project",
+			"withSubtasks": "Task moved with subtasks ({{count}})"
 		},
 		"popover": {
 			"assignee": {

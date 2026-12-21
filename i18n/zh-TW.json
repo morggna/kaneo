@@ -3405,7 +3405,9 @@
 			"statusHintAdjust": "請選擇要在目標專案中使用的狀態。",
 			"action": "移動任務",
 			"success": "任務已成功移動",
-			"error": "移動任務失敗"
+			"error": "移動任務失敗",
+			"toProject": "Move to project",
+			"withSubtasks": "Task moved with subtasks ({{count}})"
 		},
 		"popover": {
 			"assignee": {

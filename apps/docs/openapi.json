@@ -1485,6 +1485,10 @@
       "MoveTaskResult": {
         "type": "object",
         "properties": {
+          "movedSubtaskCount": {
+            "type": "integer",
+            "minimum": 0
+          },
           "task": {
             "$ref": "#/components/schemas/Task"
           },
@@ -13507,9 +13511,13 @@
                   "destinationProjectId": {
                     "type": "string"
                   },
+                  "includeSubtasks": {
+                    "type": "boolean",
+                    "description": "Move descendants in the source project too. Defaults to false."
+                  },
                   "destinationStatus": {
                     "type": "string",
-                    "description": "Defaults to the destination project's first column."
+                    "description": "Preserves a matching status, otherwise uses the first column."
                   }
                 },
                 "required": [

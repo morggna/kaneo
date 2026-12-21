@@ -153,6 +153,25 @@ const task: Task = {
 };
 
 describe("TaskRow", () => {
+  it("shows status and completion on a nested task", () => {
+    render(
+      <TaskRow
+        task={{ ...task, status: "done" }}
+        projectSlug="kan"
+        depth={1}
+        rowId="parent/task-1"
+      />,
+    );
+    expect(screen.getByTitle("Done").querySelector("svg")).toBeInTheDocument();
+    expect(screen.getByText(task.title)).toHaveClass(
+      "line-through",
+      "text-muted-foreground",
+    );
+    expect(
+      screen.getByText(task.title).closest("[data-task-id]")?.parentElement,
+    ).toHaveClass("bg-muted/20");
+  });
+
   it.each(["board", "list"])(
     "selects a range with Shift+Enter in the %s view",
     (view) => {

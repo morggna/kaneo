@@ -3459,7 +3459,9 @@
 			"statusHintAdjust": "Επιλέξτε την κατάσταση που θα χρησιμοποιηθεί στο έργο προορισμού.",
 			"action": "Μετακίνηση εργασίας",
 			"success": "Η εργασία μετακινήθηκε με επιτυχία",
-			"error": "Αποτυχία μετακίνησης εργασίας"
+			"error": "Αποτυχία μετακίνησης εργασίας",
+			"toProject": "Move to project",
+			"withSubtasks": "Task moved with subtasks ({{count}})"
 		},
 		"popover": {
 			"assignee": {

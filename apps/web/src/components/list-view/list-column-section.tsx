@@ -1,3 +1,4 @@
+import { getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { useDroppable } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -26,10 +27,7 @@ type ListColumnSectionProps = {
   onToggle: (columnId: string) => void;
   onAddTask: (columnId: string) => void;
   onArchive: (column: Column) => void;
-  /**
-   * The section's rows in display order. A subtask keeps its own row and is
-   * repeated, indented, beneath each expanded parent.
-   */
+  /** The section's roots and expanded descendants in display order. */
   rows: SubtaskRow<ColumnTask>[];
   onToggleTaskExpanded: (rowId: string) => void;
   relationsLoading: boolean;
@@ -52,6 +50,9 @@ const ListColumnSection = memo(function ListColumnSection({
 }: ListColumnSectionProps) {
   const { t } = useTranslation();
   const [animateExpand, setAnimateExpand] = useState(false);
+  const topLevelTasks = rows
+    .filter((row) => row.depth === 0)
+    .map((row) => row.task);
   const { setNodeRef } = useDroppable({
     id: column.id,
     data: { type: "column", column },
@@ -90,9 +91,11 @@ const ListColumnSection = memo(function ListColumnSection({
           <div className="flex items-center gap-2 h-4">
             {getColumnIcon(column.id, column.isFinal, column.icon)}
             <div className="flex items-center gap-1">
-              <span className="mt-1 mr-1">{column.name}</span>
+              <span className="mt-1 mr-1">
+                {getStatusDisplayLabel(column.slug ?? column.id, column.name)}
+              </span>
               <span className="text-xs text-muted-foreground mt-0.5">
-                {column.tasks.length}
+                {topLevelTasks.length}
               </span>
             </div>
           </div>
@@ -109,7 +112,7 @@ const ListColumnSection = memo(function ListColumnSection({
             <Plus className="w-3 h-3" />
           </button>
 
-          {column.isFinal && column.tasks.length > 0 && (
+          {column.isFinal && topLevelTasks.length > 0 && (
             <button
               type="button"
               disabled={disableCollectionActions}
@@ -133,10 +136,8 @@ const ListColumnSection = memo(function ListColumnSection({
               "transition-[translate,opacity] duration-150 ease-out starting:-translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0",
           )}
         >
-          {/* Only the top-level rows are sortable; the nested repeats share
-              their task id with one of them. */}
           <SortableContext
-            items={column.tasks}
+            items={topLevelTasks}
             strategy={verticalListSortingStrategy}
           >
             <AnimatePresence initial={false} mode="popLayout">
@@ -164,7 +165,7 @@ const ListColumnSection = memo(function ListColumnSection({
             </AnimatePresence>
           </SortableContext>
 
-          {column.tasks.length === 0 && (
+          {rows.length === 0 && (
             <div className="py-6 px-4 text-center text-xs text-muted-foreground">
               {t("tasks:listView.noTasks")}
             </div>

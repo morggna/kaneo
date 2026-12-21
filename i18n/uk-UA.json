@@ -3567,7 +3567,9 @@
 			"statusHintAdjust": "Оберіть статус для використання в цільовому проєкті.",
 			"action": "Перемістити завдання",
 			"success": "Завдання успішно переміщено",
-			"error": "Не вдалося перемістити завдання"
+			"error": "Не вдалося перемістити завдання",
+			"toProject": "Move to project",
+			"withSubtasks": "Task moved with subtasks ({{count}})"
 		},
 		"popover": {
 			"assignee": {

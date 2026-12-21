@@ -3459,7 +3459,9 @@
 			"statusHintAdjust": "गंतव्य प्रोजेक्ट में उपयोग करने के लिए स्थिति चुनें।",
 			"action": "कार्य ले जाएँ",
 			"success": "कार्य सफलतापूर्वक ले जाया गया",
-			"error": "कार्य ले जाने में विफल"
+			"error": "कार्य ले जाने में विफल",
+			"toProject": "Move to project",
+			"withSubtasks": "Task moved with subtasks ({{count}})"
 		},
 		"popover": {
 			"assignee": {

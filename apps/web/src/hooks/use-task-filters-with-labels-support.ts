@@ -140,37 +140,41 @@ export function useTaskFiltersWithLabelsSupport(
   );
   const { getValuesForTask, hasData } = customFieldValues;
 
-  const createMatcher = useCallback(() => {
-    const context = {
-      query: textQuery,
-      projectSlug: project?.slug,
-      descriptionMatches,
+  const createMatcher = useCallback(
+    (includeChildren = includeSubtasks) => {
+      const context = {
+        query: textQuery,
+        projectSlug: project?.slug,
+        descriptionMatches,
+        weekStartsOn,
+        today: new Date(),
+        getCustomFieldValues: getValuesForTask,
+        labelIds: matchingLabelIds,
+      };
+      // Missing query data is unknown, rather than an empty value on every task.
+      const readyFilters = !hasData
+        ? { ...effectiveFilters, customFields: null }
+        : effectiveFilters;
+      return (task: Task) =>
+        (includeChildren || !task.isSubtask) &&
+        taskMatchesFilters(task, readyFilters, context);
+    },
+    [
+      effectiveFilters,
+      project?.slug,
+      textQuery,
       weekStartsOn,
-      today: new Date(),
-      getCustomFieldValues: getValuesForTask,
-      labelIds: matchingLabelIds,
-    };
-    // Missing query data is unknown, rather than an empty value on every task.
-    const readyFilters = !hasData
-      ? { ...effectiveFilters, customFields: null }
-      : effectiveFilters;
-    return (task: Task) =>
-      (includeSubtasks || !task.isSubtask) &&
-      taskMatchesFilters(task, readyFilters, context);
-  }, [
-    effectiveFilters,
-    project?.slug,
-    textQuery,
-    weekStartsOn,
-    getValuesForTask,
-    hasData,
-    descriptionMatches,
-    matchingLabelIds,
-    includeSubtasks,
-  ]);
+      getValuesForTask,
+      hasData,
+      descriptionMatches,
+      matchingLabelIds,
+      includeSubtasks,
+    ],
+  );
 
   const filterTasks = useCallback(
-    (tasks: Task[]): Task[] => tasks.filter(createMatcher()),
+    (tasks: Task[], includeChildren?: boolean): Task[] =>
+      tasks.filter(createMatcher(includeChildren)),
     [createMatcher],
   );
 
