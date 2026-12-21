@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
-import { withLockedTask } from "./with-locked-task";
+import { type AuthorizedTaskScope, withLockedTask } from "./with-locked-task";
 import { taskTable } from "../../database/schema";
 import { publishTaskMutation } from "./task-mutation-effects";
 import {
@@ -12,13 +12,15 @@ async function updateTaskAssignee({
   id,
   userId,
   currentUserId,
+  authorizedSource,
 }: {
   id: string;
   userId: string | null;
   currentUserId: string;
+  authorizedSource: AuthorizedTaskScope;
 }) {
   const { before: existingTask, after: updatedTask } = await withLockedTask(
-    id,
+    { id, currentUserId, authorizedSource, permission: "assign" },
     async (tx, existingTask) => {
       const nextAssigneeId = userId?.trim() || null;
       if (existingTask.userId === nextAssigneeId) {

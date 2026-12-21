@@ -21,8 +21,8 @@ vi.mock("../../apps/api/src/events", async (original) => {
 
 beforeEach(resetTestDatabase);
 
-async function fixture() {
-  const actor = await createWorkspaceMember();
+async function fixture(role = "admin") {
+  const actor = await createWorkspaceMember({ role });
   const teammate = await createWorkspaceMember();
   await db.insert(schema.workspaceUserTable).values({
     workspaceId: actor.workspace.id,
@@ -46,10 +46,29 @@ const assignmentNotifications = (userId: string) =>
     .where(eq(schema.notificationTable.userId, userId));
 
 describe("task assignment notifications", () => {
+  it("rejects assignment by a member with update permission alone", async () => {
+    const { actor, task } = await fixture("member");
+    await expect(
+      updateTaskAssignee({
+        authorizedSource: {
+          projectId: task.projectId,
+          workspaceId: actor.workspace.id,
+        },
+        id: task.id,
+        userId: actor.user.id,
+        currentUserId: actor.user.id,
+      }),
+    ).rejects.toMatchObject({ status: 403 });
+  });
+
   it("does not notify a user who assigns the task to themselves", async () => {
     const { actor, task } = await fixture();
 
     await updateTaskAssignee({
+      authorizedSource: {
+        projectId: task.projectId,
+        workspaceId: actor.workspace.id,
+      },
       id: task.id,
       userId: actor.user.id,
       currentUserId: actor.user.id,
@@ -62,6 +81,10 @@ describe("task assignment notifications", () => {
     const { actor, teammate, task } = await fixture();
 
     await updateTaskAssignee({
+      authorizedSource: {
+        projectId: task.projectId,
+        workspaceId: actor.workspace.id,
+      },
       id: task.id,
       userId: teammate.user.id,
       currentUserId: actor.user.id,

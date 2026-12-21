@@ -136,7 +136,11 @@ it("counts visible roots but archives only approved tasks and keeps protected ch
   const board = {
     archiveFor: () => new Set(["root", "child"]),
     columns: [full],
-    completion: { optimisticStatusById: new Map(), toggle: vi.fn() },
+    completion: {
+      pendingIds: new Set<string>(),
+      optimisticStatusById: new Map(),
+      toggle: vi.fn(),
+    },
     subtaskChildren: new Map(),
     tasksById: new Map(),
     toggleTaskExpanded: vi.fn(),

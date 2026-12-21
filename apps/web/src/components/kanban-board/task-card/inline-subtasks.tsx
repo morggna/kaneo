@@ -15,6 +15,7 @@ import { BoardSubtasks } from "../board-subtasks";
 // MouseSensor listens for mousedown independently of pointerdown.
 const events = {
   ...stopCardEvents,
+  onContextMenu: stopCardEvents.onPointerDown,
   onMouseDown: stopCardEvents.onPointerDown,
   onKeyDown: stopCardEvents.onPointerDown,
 };
@@ -48,7 +49,7 @@ export function InlineSubtasks({
   const children = (board.subtaskChildren.get(task.id) ?? []).flatMap(
     (id) => board.tasksById.get(id) ?? [],
   );
-  const { optimisticStatusById, toggle } = board.completion;
+  const { optimisticStatusById, pendingIds, toggle } = board.completion;
   const isDone = (child: Task) =>
     board.columns.some(
       (column) =>
@@ -115,7 +116,7 @@ export function InlineSubtasks({
               >
                 <CompletionCheckbox
                   checked={done}
-                  disabled={!available || optimisticStatusById.has(child.id)}
+                  disabled={!available || pendingIds.has(child.id)}
                   label={
                     available
                       ? child.title

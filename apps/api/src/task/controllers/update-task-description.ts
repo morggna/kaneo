@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
-import { withLockedTask } from "./with-locked-task";
+import { type AuthorizedTaskScope, withLockedTask } from "./with-locked-task";
 import { taskTable } from "../../database/schema";
 import {
   publishTaskMutation,
@@ -11,13 +11,15 @@ async function updateTaskDescription({
   id,
   description,
   currentUserId,
+  authorizedSource,
 }: {
   id: string;
   description: string;
   currentUserId: string;
+  authorizedSource: AuthorizedTaskScope;
 }) {
   const { before: existingTask, after: updatedTask } = await withLockedTask(
-    id,
+    { id, currentUserId, authorizedSource, permission: "update" },
     async (tx, before) => {
       const [updatedTask] = await tx
         .update(taskTable)

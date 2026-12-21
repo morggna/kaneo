@@ -183,6 +183,10 @@ describe("status, comment and mention delivery", () => {
       );
       if (kind === "status") {
         await updateTaskStatus({
+          authorizedSource: {
+            projectId: task.projectId,
+            workspaceId: actor.workspace.id,
+          },
           id: task.id,
           status: "in-progress",
           currentUserId: actor.user.id,
@@ -239,8 +243,12 @@ describe("status, comment and mention delivery", () => {
     },
   );
   it("suppresses an assignee's own status changes, comments and mentions", async () => {
-    const { recipient, task, send } = await fixture();
+    const { actor, recipient, task, send } = await fixture();
     await updateTaskStatus({
+      authorizedSource: {
+        projectId: task.projectId,
+        workspaceId: actor.workspace.id,
+      },
       id: task.id,
       status: "in-progress",
       currentUserId: recipient.user.id,

@@ -58,11 +58,14 @@ vi.mock("./column", () => ({
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  m.update.mockReset();
   useProjectStore.getState().setProject(undefined);
   localStorage.clear();
 });
 
-it("keeps an inline completion through stale board renders and opens only the child", async () => {
+function setup() {
   const tasks = ["parent", ...m.edges.map((edge) => edge.targetTaskId)].map(
     (id, position) => ({
       id,
@@ -82,14 +85,59 @@ it("keeps an inline completion through stale board renders and opens only the ch
   } as unknown as ProjectWithTasks;
   useProjectStore.getState().setProject(project);
   const client = new QueryClient();
+  const parentMenu = vi.fn();
   const board = (data: ProjectWithTasks) => (
     <QueryClientProvider client={client}>
-      <KanbanBoard project={data} completeProject={data} />
+      <div onContextMenu={parentMenu}>
+        <KanbanBoard project={data} completeProject={data} />
+      </div>
     </QueryClientProvider>
   );
   const view = render(board(project));
   fireEvent.click(view.getByText("0/7").closest("button")!);
   const box = view.getByRole("checkbox", { name: "child-0" });
+  const rerender = (data: ProjectWithTasks) => {
+    act(() => useProjectStore.getState().setProject(data));
+    view.rerender(board(data));
+  };
+  return { view, box, project, client, parentMenu, rerender };
+}
+
+function deferred() {
+  let resolve!: () => void;
+  let reject!: (error: Error) => void;
+  const promise = new Promise<void>((done, fail) => {
+    resolve = done;
+    reject = fail;
+  });
+  return { promise, resolve, reject };
+}
+
+function stallRefresh(client: QueryClient) {
+  const refresh = deferred();
+  vi.spyOn(client, "invalidateQueries").mockImplementation((filters) =>
+    filters?.queryKey?.[0] === "tasks" ? refresh.promise : Promise.resolve(),
+  );
+  return refresh;
+}
+
+it("isolates context menus on child controls, rows and expanded whitespace", () => {
+  const { box, view, parentMenu } = setup();
+  const row = box.parentElement!;
+  for (const target of [
+    box,
+    view.getByText("child-0"),
+    row,
+    row.parentElement!,
+  ]) {
+    fireEvent.contextMenu(target);
+  }
+  expect(parentMenu).not.toHaveBeenCalled();
+});
+
+it("keeps an inline completion through stale board renders and opens only the child", async () => {
+  const { view, box, project, client, rerender } = setup();
+  const refresh = stallRefresh(client);
   fireEvent.mouseDown(box);
   await act(async () => {
     fireEvent.click(box);
@@ -99,7 +147,8 @@ it("keeps an inline completion through stale board renders and opens only the ch
     projectId: "p",
     status: "done",
   });
-  view.rerender(board(structuredClone(project)));
+  rerender(structuredClone(project));
+  expect(box).toBeEnabled();
   expect(box).toHaveAttribute("aria-checked", "true");
   expect(view.getByText("1/7")).toBeVisible();
   expect(
@@ -125,8 +174,57 @@ it("keeps an inline completion through stale board renders and opens only the ch
   const refreshed = structuredClone(project);
   const child = refreshed.columns[0].tasks.splice(1, 1)[0];
   refreshed.columns[1].tasks.push({ ...child, status: "done" });
-  act(() => useProjectStore.getState().setProject(refreshed));
-  view.rerender(board(refreshed));
+  rerender(refreshed);
+  await act(async () => refresh.resolve());
   expect(view.getByRole("checkbox", { name: "child-0" })).toBeEnabled();
   expect(view.getByText("1/7")).toBeVisible();
+});
+
+it("blocks only the HTTP request and recovers from failed refresh", async () => {
+  const { box, client } = setup();
+  const request = deferred();
+  m.update.mockReturnValueOnce(request.promise);
+  const refresh = stallRefresh(client);
+  await act(async () => {
+    fireEvent.click(box);
+  });
+  expect(box).toBeDisabled();
+  fireEvent.click(box);
+  expect(m.update).toHaveBeenCalledTimes(1);
+  await act(async () => request.resolve());
+  expect(box).toBeEnabled();
+  expect(box).toHaveAttribute("aria-checked", "true");
+  await act(async () => refresh.reject(new Error("refresh failed")));
+  expect(box).toBeEnabled();
+  expect(box).toHaveAttribute("aria-checked", "false");
+});
+
+it("accepts a superseding external status during refresh", async () => {
+  const { box, client, project, rerender } = setup();
+  const refresh = stallRefresh(client);
+  await act(async () => {
+    fireEvent.click(box);
+  });
+  const external = structuredClone(project);
+  external.columns[0].tasks[1].status = "review";
+  rerender(external);
+  expect(box).toBeEnabled();
+  expect(box).toHaveAttribute("aria-checked", "false");
+  await act(async () => refresh.resolve());
+});
+
+it("expires a stalled refresh after eight seconds", async () => {
+  const { box, client } = setup();
+  vi.useFakeTimers();
+  const refresh = stallRefresh(client);
+  await act(async () => {
+    fireEvent.click(box);
+  });
+  expect(box).toHaveAttribute("aria-checked", "true");
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(8000);
+  });
+  expect(box).toBeEnabled();
+  expect(box).toHaveAttribute("aria-checked", "false");
+  await act(async () => refresh.resolve());
 });

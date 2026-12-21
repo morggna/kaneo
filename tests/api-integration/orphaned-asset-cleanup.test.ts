@@ -63,7 +63,15 @@ async function fixture() {
     })
     .returning();
   const describeTask = (description: string) =>
-    updateTaskDescription({ id: task.id, currentUserId: user.id, description });
+    updateTaskDescription({
+      authorizedSource: {
+        projectId: task.projectId,
+        workspaceId: workspace.id,
+      },
+      id: task.id,
+      currentUserId: user.id,
+      description,
+    });
   const fullEdit = (description: string) =>
     updateTask(
       task.id,

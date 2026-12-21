@@ -117,6 +117,7 @@ it("a single-field write does not attribute another concurrent field change to i
     },
   );
   await updateTaskPriority({
+    authorizedSource: { projectId: task.projectId, workspaceId: workspace.id },
     id: task.id,
     priority: "high",
     currentUserId: user.id,
@@ -225,6 +226,10 @@ it.each(["single", "bulk"])(
     );
     if (mode === "single")
       await updateTaskPriority({
+        authorizedSource: {
+          projectId: task.projectId,
+          workspaceId: workspace.id,
+        },
         id: task.id,
         priority: "low",
         currentUserId: user.id,
@@ -244,7 +249,7 @@ it.each(["single", "bulk"])(
 );
 
 it("validates status and assignment without a second pool client inside the mutation transaction", async () => {
-  const { user, workspace } = await createWorkspaceMember();
+  const { user, workspace } = await createWorkspaceMember({ role: "admin" });
   const { project } = await createProjectFixture({ workspaceId: workspace.id });
   const [task] = await db
     .insert(schema.taskTable)
@@ -269,11 +274,13 @@ it("validates status and assignment without a second pool client inside the muta
     }, config),
   );
   await updateTaskStatus({
+    authorizedSource: { projectId: task.projectId, workspaceId: workspace.id },
     id: task.id,
     status: "done",
     currentUserId: user.id,
   });
   await updateTaskAssignee({
+    authorizedSource: { projectId: task.projectId, workspaceId: workspace.id },
     id: task.id,
     userId: user.id,
     currentUserId: user.id,
@@ -306,6 +313,10 @@ it.each(["single", "full"])(
       .returning();
     if (mode === "single")
       await updateTaskStatus({
+        authorizedSource: {
+          projectId: task.projectId,
+          workspaceId: workspace.id,
+        },
         id: task.id,
         status: task.status,
         currentUserId: user.id,
@@ -386,5 +397,44 @@ it("rejects a bulk due-date update after a task moves out of the authorized proj
     )?.dueDate,
   ).toEqual(dueDate);
   expect(await db.query.taskReminderSentTable.findMany()).toHaveLength(1);
+  expect(publish).not.toHaveBeenCalled();
+});
+
+it("rejects a status edit if the task moved after middleware authorization", async () => {
+  const { user, workspace } = await createWorkspaceMember();
+  const { project } = await createProjectFixture({ workspaceId: workspace.id });
+  const other = await createWorkspaceMember();
+  const { project: foreign } = await createProjectFixture({
+    workspaceId: other.workspace.id,
+  });
+  const [task] = await db
+    .insert(schema.taskTable)
+    .values({
+      projectId: project.id,
+      title: "Concurrent move",
+      status: "to-do",
+    })
+    .returning();
+  const authorizedSource = {
+    projectId: task.projectId,
+    workspaceId: workspace.id,
+  };
+  await db
+    .update(schema.taskTable)
+    .set({ projectId: foreign.id })
+    .where(eq(schema.taskTable.id, task.id));
+  await expect(
+    updateTaskStatus({
+      authorizedSource,
+      id: task.id,
+      status: "done",
+      currentUserId: user.id,
+    }),
+  ).rejects.toMatchObject({ status: 409 });
+  expect(
+    await db.query.taskTable.findFirst({
+      where: eq(schema.taskTable.id, task.id),
+    }),
+  ).toMatchObject({ projectId: foreign.id, status: "to-do" });
   expect(publish).not.toHaveBeenCalled();
 });

@@ -53,8 +53,8 @@ vi.mock("../../apps/api/src/notification-preferences/delivery", () => ({
   deliverNotification: vi.fn(async () => undefined),
 }));
 
-async function fixture() {
-  const actor = await createWorkspaceMember();
+async function fixture(role = "member") {
+  const actor = await createWorkspaceMember({ role });
   const outsider = await createWorkspaceMember();
   const member = await createWorkspaceMember();
   await db.insert(schema.workspaceUserTable).values({
@@ -108,6 +108,10 @@ describe("notification recipient boundaries", () => {
       .join(" ");
     await expect(
       updateDescription({
+        authorizedSource: {
+          projectId: task.projectId,
+          workspaceId: actor.workspace.id,
+        },
         id: task.id,
         currentUserId: actor.user.id,
         description,
@@ -156,6 +160,10 @@ describe("notification recipient boundaries", () => {
     const tag = `<kaneo-mention id="${member.user.id}"></kaneo-mention>`;
     const edit = (description: string) =>
       updateDescription({
+        authorizedSource: {
+          projectId: task.projectId,
+          workspaceId: actor.workspace.id,
+        },
         id: task.id,
         currentUserId: actor.user.id,
         description,
@@ -181,6 +189,10 @@ describe("notification recipient boundaries", () => {
     const span = `<span data-type="kaneo-mention" data-id="${member.user.id}">@Alex</span>`;
     const edit = (description: string) =>
       updateDescription({
+        authorizedSource: {
+          projectId: task.projectId,
+          workspaceId: actor.workspace.id,
+        },
         id: task.id,
         currentUserId: actor.user.id,
         description,
@@ -213,6 +225,10 @@ describe("notification recipient boundaries", () => {
     try {
       await expect(
         updateDescription({
+          authorizedSource: {
+            projectId: task.projectId,
+            workspaceId: actor.workspace.id,
+          },
           id: task.id,
           currentUserId: actor.user.id,
           description,
@@ -500,9 +516,13 @@ describe("notification recipient boundaries", () => {
   });
 
   it("rejects foreign assignees while preserving valid partial imports", async () => {
-    const { actor, outsider, member, project, task } = await fixture();
+    const { actor, outsider, member, project, task } = await fixture("admin");
     await expect(
       updateAssignee({
+        authorizedSource: {
+          projectId: task.projectId,
+          workspaceId: actor.workspace.id,
+        },
         id: task.id,
         userId: outsider.user.id,
         currentUserId: actor.user.id,
@@ -562,6 +582,10 @@ describe("notification recipient boundaries", () => {
     expect(tasks.some((row) => row.userId === outsider.user.id)).toBe(false);
     await expect(
       updateAssignee({
+        authorizedSource: {
+          projectId: task.projectId,
+          workspaceId: actor.workspace.id,
+        },
         id: task.id,
         userId: actor.user.id,
         currentUserId: actor.user.id,
@@ -569,6 +593,10 @@ describe("notification recipient boundaries", () => {
     ).resolves.toHaveProperty("userId", actor.user.id);
     await expect(
       updateAssignee({
+        authorizedSource: {
+          projectId: task.projectId,
+          workspaceId: actor.workspace.id,
+        },
         id: task.id,
         userId: null,
         currentUserId: actor.user.id,

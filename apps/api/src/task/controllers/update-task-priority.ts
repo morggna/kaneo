@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
-import { withLockedTask } from "./with-locked-task";
+import { type AuthorizedTaskScope, withLockedTask } from "./with-locked-task";
 import { taskTable } from "../../database/schema";
 import { publishTaskMutation } from "./task-mutation-effects";
 
@@ -8,13 +8,15 @@ async function updateTaskPriority({
   id,
   priority,
   currentUserId,
+  authorizedSource,
 }: {
   id: string;
   priority: string;
   currentUserId: string;
+  authorizedSource: AuthorizedTaskScope;
 }) {
   const { before: existingTask, after: updatedTask } = await withLockedTask(
-    id,
+    { id, currentUserId, authorizedSource, permission: "update" },
     async (tx) => {
       const [updatedTask] = await tx
         .update(taskTable)

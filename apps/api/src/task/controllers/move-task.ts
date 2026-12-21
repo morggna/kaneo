@@ -16,6 +16,7 @@ import { publishEvent } from "../../events";
 import { prepareGithubMove } from "../../plugins/github/services/detached-issue";
 import { assertProjectAccess } from "../../project-access/assert-project-access";
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
+import { lockTaskUpdateAccess } from "./lock-task-update-access";
 import claimTaskNumbers from "./claim-task-numbers";
 import { nextTaskPosition } from "./next-task-position";
 
@@ -52,8 +53,12 @@ async function resolveDestinationStatus(
     });
   }
 
+  const columnsBySlug = new Map<string, (typeof destinationColumns)[number]>();
+  for (const column of destinationColumns) {
+    if (!columnsBySlug.has(column.slug)) columnsBySlug.set(column.slug, column);
+  }
   const requestedColumn = requestedStatus
-    ? destinationColumns.find((column) => column.slug === requestedStatus)
+    ? columnsBySlug.get(requestedStatus)
     : null;
 
   if (requestedStatus && !requestedColumn) {
@@ -62,15 +67,10 @@ async function resolveDestinationStatus(
     });
   }
 
-  const matchingCurrentColumn = destinationColumns.find(
-    (column) => column.slug === currentStatus,
-  );
-
   return {
-    resolvedColumn: requestedColumn ?? matchingCurrentColumn ?? firstColumn,
-    columnsBySlug: new Map(
-      destinationColumns.map((column) => [column.slug, column]),
-    ),
+    resolvedColumn:
+      requestedColumn ?? columnsBySlug.get(currentStatus) ?? firstColumn,
+    columnsBySlug,
   };
 }
 
@@ -177,7 +177,9 @@ async function moveTask({
   }
 
   const moves = await db.transaction(async (tx) => {
-    // Lock both projects in a stable order. KEY SHARE would allow workspace changes.
+    await lockTaskUpdateAccess(tx, sourceProject.workspaceId, currentUserId);
+    // GitHub issue creation holds the integration lock before updating the counter.
+    // Keep these locks compatible with that update until prepareGithubMove runs.
     for (const projectId of [sourceProject.id, destinationProjectId].sort()) {
       const [project] = await tx
         .select({ id: projectTable.id })
@@ -191,7 +193,7 @@ async function moveTask({
             ),
           ),
         )
-        .for("no key update");
+        .for("key share");
       if (!project)
         throw new HTTPException(409, {
           message: "Project was moved to another workspace, please try again",

@@ -880,6 +880,18 @@ const descriptionMatchesRoute = createRoute({
   },
 });
 
+function authorizedTaskScope({
+  authorizedProjectId: projectId,
+  workspaceId,
+}: {
+  authorizedProjectId?: string;
+  workspaceId: string;
+}) {
+  if (!projectId || !workspaceId)
+    throw new HTTPException(403, { message: "Missing authorized task scope" });
+  return { projectId, workspaceId };
+}
+
 const task = apiRouter<
   BaseVariables & { workspaceId: string; authorizedProjectId?: string }
 >()
@@ -1067,16 +1079,9 @@ const task = apiRouter<
     const { destinationProjectId, destinationStatus, includeSubtasks } =
       c.req.valid("json");
     const currentUserId = c.get("userId");
-    const projectId = c.get("authorizedProjectId");
-    const workspaceId = c.get("workspaceId");
-    if (!projectId || !workspaceId)
-      throw new HTTPException(403, {
-        message: "Missing authorized task scope",
-      });
-
     const result = await moveTask({
       taskId: id,
-      authorizedSource: { projectId, workspaceId },
+      authorizedSource: authorizedTaskScope(c.var),
       includeSubtasks,
       destinationProjectId,
       destinationStatus,
@@ -1166,7 +1171,12 @@ const task = apiRouter<
     const { status } = c.req.valid("json");
     const currentUserId = c.get("userId");
 
-    const task = await updateTaskStatus({ id, status, currentUserId });
+    const task = await updateTaskStatus({
+      authorizedSource: authorizedTaskScope(c.var),
+      id,
+      status,
+      currentUserId,
+    });
 
     return c.json(task, 200);
   })
@@ -1175,7 +1185,12 @@ const task = apiRouter<
     const { priority } = c.req.valid("json");
     const currentUserId = c.get("userId");
 
-    const task = await updateTaskPriority({ id, priority, currentUserId });
+    const task = await updateTaskPriority({
+      authorizedSource: authorizedTaskScope(c.var),
+      id,
+      priority,
+      currentUserId,
+    });
 
     return c.json(task, 200);
   })
@@ -1184,7 +1199,12 @@ const task = apiRouter<
     const { userId } = c.req.valid("json");
     const currentUserId = c.get("userId");
 
-    const task = await updateTaskAssignee({ id, userId, currentUserId });
+    const task = await updateTaskAssignee({
+      authorizedSource: authorizedTaskScope(c.var),
+      id,
+      userId,
+      currentUserId,
+    });
 
     return c.json(task, 200);
   })
@@ -1418,6 +1438,7 @@ const task = apiRouter<
     const currentUserId = c.get("userId");
 
     const task = await updateTaskDescription({
+      authorizedSource: authorizedTaskScope(c.var),
       id,
       description,
       currentUserId,

@@ -177,6 +177,10 @@ describe("API integration: subtask counters", () => {
     await relate(done.id, open.id);
     for (const id of [done.id, open.id, done.id]) {
       await updateTaskStatus({
+        authorizedSource: {
+          projectId: other.project.id,
+          workspaceId: workspace.id,
+        },
         id,
         status: "archived",
         currentUserId: user.id,
@@ -208,6 +212,10 @@ describe("API integration: subtask counters", () => {
     expect(asParent?.targetTask?.isCompleted).toBe(false);
 
     await updateTaskStatus({
+      authorizedSource: {
+        projectId: other.project.id,
+        workspaceId: workspace.id,
+      },
       id: done.id,
       status: "to-do",
       currentUserId: user.id,
@@ -217,6 +225,10 @@ describe("API integration: subtask counters", () => {
       total: 2,
     });
     await updateTaskStatus({
+      authorizedSource: {
+        projectId: other.project.id,
+        workspaceId: workspace.id,
+      },
       id: done.id,
       status: "archived",
       currentUserId: user.id,
@@ -341,6 +353,10 @@ describe("API integration: subtask counters", () => {
       total: 1,
     });
     await updateTaskStatus({
+      authorizedSource: {
+        projectId: project.id,
+        workspaceId: member.workspace.id,
+      },
       id: child.id,
       status: "done",
       currentUserId: member.user.id,
@@ -350,6 +366,10 @@ describe("API integration: subtask counters", () => {
       total: 1,
     });
     await updateTaskStatus({
+      authorizedSource: {
+        projectId: project.id,
+        workspaceId: member.workspace.id,
+      },
       id: child.id,
       status: "to-do",
       currentUserId: member.user.id,
@@ -431,6 +451,10 @@ describe("API integration: subtask counters", () => {
     try {
       await eventContext.run({ initiatorId: "other-window" }, () =>
         updateTaskStatus({
+          authorizedSource: {
+            projectId: childProject.project.id,
+            workspaceId: member.workspace.id,
+          },
           id: child.id,
           status: "done",
           currentUserId: member.user.id,

@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   event: vi.fn(),
   activity: vi.fn(),
   access: vi.fn(),
+  membership: vi.fn(),
   position: vi.fn(),
   root: vi.fn(),
   lock: vi.fn(),
@@ -44,6 +45,9 @@ vi.mock("../../project-access/filter-users-with-project-access", () => ({
 }));
 vi.mock("../../activity/controllers/create-activities", () => ({
   default: mocks.activity,
+}));
+vi.mock("./lock-task-update-access", () => ({
+  lockTaskUpdateAccess: mocks.membership,
 }));
 vi.mock("./claim-task-numbers", () => ({ default: () => 7 }));
 vi.mock("./next-task-position", () => ({ nextTaskPosition: mocks.position }));
@@ -92,6 +96,7 @@ beforeEach(() => {
                 orderBy: () => [
                   { id: "1", slug: "open" },
                   { id: "2", slug: "done" },
+                  { id: "3", slug: "open" },
                 ],
               }),
             };
@@ -246,8 +251,8 @@ it("rejects a concurrent source change before traversing", async () => {
     moveTask({ ...request, authorizedSource, includeSubtasks: true }),
   ).rejects.toMatchObject({ status: 409 });
   expect(mocks.lock.mock.calls).toEqual([
-    ["no key update", ["dst", "w"]],
-    ["no key update", ["src", "w"]],
+    ["key share", ["dst", "w"]],
+    ["key share", ["src", "w"]],
     ["update", ["root", "src", "open", 3]],
   ]);
   expect(children).not.toHaveBeenCalled();
@@ -265,4 +270,28 @@ it("publishes nothing if a descendant write fails", async () => {
     "write failed",
   );
   expect(mocks.event).not.toHaveBeenCalled();
+});
+
+it("locks membership before the projects and stops on revocation", async () => {
+  mocks.membership.mockRejectedValueOnce(new Error("revoked"));
+  await expect(moveTask(request)).rejects.toThrow("revoked");
+  expect(mocks.membership).toHaveBeenCalledWith(
+    expect.objectContaining({ select: expect.any(Function) }),
+    "w",
+    "actor",
+  );
+  expect(mocks.lock).not.toHaveBeenCalled();
+  expect(write).not.toHaveBeenCalled();
+});
+
+it("uses the first duplicate slug for both the root and child", async () => {
+  children
+    .mockReturnValueOnce([{ id: "child", status: "open" }])
+    .mockReturnValueOnce([]);
+  await moveTask({
+    ...request,
+    includeSubtasks: true,
+    destinationStatus: "open",
+  });
+  expect(write.mock.calls.map(([row]) => row.columnId)).toEqual(["1", "1"]);
 });

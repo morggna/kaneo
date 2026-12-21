@@ -42,7 +42,12 @@ const mocks = vi.hoisted(() => ({
     | undefined,
 }));
 vi.mock("@/hooks/mutations/task/use-update-task-status", () => ({
-  useUpdateTaskStatus: () => ({ mutateAsync: mocks.update }),
+  useUpdateTaskStatus: () => ({
+    mutateAsync: async ({ onSaved, ...task }: { onSaved: () => void }) => {
+      await mocks.update(task);
+      onSaved();
+    },
+  }),
 }));
 vi.mock("@/lib/toast", () => ({ toast: { error: mocks.error } }));
 vi.mock("@tanstack/react-query", () => ({

@@ -12,29 +12,44 @@ export function useSubtaskCompletion({
   columns,
 }: ProjectWithTasks) {
   const { t } = useTranslation();
-  const { mutateAsync: updateTaskStatus } = useUpdateTaskStatus();
   const previous = useRef(new Map<string, string>());
   const pending = useRef(new Set<string>());
+  const [pendingIds, setPendingIds] = useState(new Set<string>());
+  const release = useCallback((id: string) => {
+    if (pending.current.delete(id)) setPendingIds(new Set(pending.current));
+  }, []);
+  const { mutateAsync: updateTaskStatus } = useUpdateTaskStatus();
   const [optimisticStatusById, setOptimistic] = useState(
     new Map<string, string>(),
   );
-  useEffect(() => {
-    if (!optimisticStatusById.size) return;
-    const confirmed = new Set<string>();
-    for (const column of columns) {
-      for (const task of column.tasks) {
-        if (optimisticStatusById.get(task.id) === task.status)
-          confirmed.add(task.id);
-      }
-    }
-    if (!confirmed.size) return;
+  const changes = useRef(new Map<string, { from: string; timer: number }>());
+  const clear = useCallback((id: string) => {
+    const change = changes.current.get(id);
+    if (!change) return;
+    window.clearTimeout(change.timer);
+    changes.current.delete(id);
     setOptimistic((current) => {
       const next = new Map(current);
-      for (const id of confirmed)
-        if (current.get(id) === optimisticStatusById.get(id)) next.delete(id);
+      next.delete(id);
       return next;
     });
-  }, [columns, optimisticStatusById]);
+  }, []);
+  useEffect(() => {
+    const active = changes.current;
+    return () => {
+      for (const change of active.values()) window.clearTimeout(change.timer);
+      active.clear();
+    };
+  }, []);
+  useEffect(() => {
+    if (!changes.current.size) return;
+    for (const column of columns) {
+      for (const task of column.tasks) {
+        const change = changes.current.get(task.id);
+        if (change && change.from !== task.status) clear(task.id);
+      }
+    }
+  }, [columns, clear]);
   const toggle = useCallback(
     async (task: Task, done: boolean) => {
       const { id, status } = task;
@@ -46,26 +61,41 @@ export function useSubtaskCompletion({
         : columns.find((c) => c.isFinal);
       if (!target) return;
       pending.current.add(id);
+      setPendingIds(new Set(pending.current));
+      clear(id);
+      const change = {
+        from: status,
+        timer: window.setTimeout(() => clear(id), 8000),
+      };
+      changes.current.set(id, change);
       setOptimistic((current) => new Map(current).set(id, target.slug));
+      let saved = false;
       try {
-        await updateTaskStatus({ id, projectId, status: target.slug });
-        if (!done) previous.current.set(id, status);
-        else previous.current.delete(id);
-      } catch {
-        toast.error(t("tasks:popover.status.updateError"));
-        setOptimistic((current) => {
-          const next = new Map(current);
-          next.delete(id);
-          return next;
+        await updateTaskStatus({
+          id,
+          projectId,
+          status: target.slug,
+          onSaved: () => {
+            saved = true;
+            if (!done) previous.current.set(id, status);
+            else previous.current.delete(id);
+            release(id);
+          },
         });
+      } catch {
+        if (!saved) {
+          release(id);
+          toast.error(t("tasks:popover.status.updateError"));
+        }
       } finally {
-        pending.current.delete(id);
+        // A newer toggle can start while this request's refresh is pending.
+        if (changes.current.get(id) === change) clear(id);
       }
     },
-    [columns, projectId, t, updateTaskStatus],
+    [columns, projectId, t, updateTaskStatus, release, clear],
   );
   return useMemo(
-    () => ({ optimisticStatusById, toggle }),
-    [optimisticStatusById, toggle],
+    () => ({ optimisticStatusById, pendingIds, toggle }),
+    [optimisticStatusById, pendingIds, toggle],
   );
 }
