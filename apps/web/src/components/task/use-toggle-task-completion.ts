@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import getColumns from "@/fetchers/column/get-columns";
 import { useUpdateTaskStatus } from "@/hooks/mutations/task/use-update-task-status";
@@ -9,8 +10,10 @@ export function useToggleTaskCompletion() {
   const { t } = useTranslation();
   const { mutateAsync: updateTaskStatus } = useUpdateTaskStatus();
 
-  return async (task: Task, isCompleted: boolean) => {
-    if (task.status === "archived") return;
+  const [pending, setPending] = useState(new Map<string, boolean>());
+  const toggle = async (task: Task, isCompleted: boolean) => {
+    if (task.status === "archived" || pending.has(task.id)) return;
+    setPending((current) => new Map(current).set(task.id, !isCompleted));
     try {
       const columns = await queryClient.fetchQuery({
         queryKey: ["columns", task.projectId],
@@ -34,13 +37,24 @@ export function useToggleTaskCompletion() {
         toast.error(t("tasks:subtasks.noCompletionColumn"));
         return;
       }
-      await updateTaskStatus({ ...task, status: nextColumn.slug });
+      await updateTaskStatus({
+        id: task.id,
+        projectId: task.projectId,
+        status: nextColumn.slug,
+      });
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
           : t("tasks:popover.status.updateError"),
       );
+    } finally {
+      setPending((current) => {
+        const next = new Map(current);
+        next.delete(task.id);
+        return next;
+      });
     }
   };
+  return { pending, toggle };
 }

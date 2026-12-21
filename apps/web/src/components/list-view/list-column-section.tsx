@@ -15,6 +15,7 @@ import type { SubtaskRow } from "@/lib/subtask-tree";
 import type { ProjectWithTasks } from "@/types/project";
 import { columnKey } from "../kanban-board/column-key";
 import TaskRow from "./task-row";
+import type { useToggleTaskCompletion } from "../task/use-toggle-task-completion";
 
 type Column = ProjectWithTasks["columns"][number];
 type ColumnTask = Column["tasks"][number];
@@ -24,6 +25,8 @@ type ListColumnSectionProps = {
   sectionId: string;
   disableDragDrop: boolean;
   projectSlug: string;
+  completion: ReturnType<typeof useToggleTaskCompletion>;
+  canEdit: boolean;
   isExpanded: boolean;
   showDropIndicator: boolean;
   disableCollectionActions: boolean;
@@ -42,6 +45,8 @@ const ListColumnSection = memo(function ListColumnSection({
   sectionId,
   disableDragDrop,
   projectSlug,
+  completion,
+  canEdit,
   isExpanded,
   showDropIndicator,
   disableCollectionActions,
@@ -159,6 +164,8 @@ const ListColumnSection = memo(function ListColumnSection({
                     disableDragDrop={disableDragDrop}
                     projectSlug={projectSlug}
                     depth={row.depth}
+                    completion={row.depth > 0 ? completion : undefined}
+                    canEdit={canEdit}
                     rowId={row.rowId}
                     childCount={row.childCount}
                     isExpanded={row.isExpanded}

@@ -28,6 +28,11 @@ const mocks = vi.hoisted(() => ({
   updateStatus: vi.fn(),
   navigate: vi.fn(),
   toastError: vi.fn(),
+  sound: vi.fn(),
+}));
+vi.mock("@/lib/completion-sound", () => ({
+  playCompleteSound: mocks.sound,
+  playUncompleteSound: vi.fn(),
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -36,9 +41,11 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("motion/react", () => ({
   AnimatePresence: ({ children }: { children: unknown }) => children,
   motion: {
+    span: ({ children }: { children: ReactNode }) => <span>{children}</span>,
+    path: () => <path />,
     div: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   },
-  useReducedMotion: () => true,
+  useReducedMotion: () => false,
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -261,6 +268,25 @@ function renderCrossProjectChild(
   );
 }
 describe("cross-project subtask progress", () => {
+  it("checks immediately, celebrates once and rolls back failed progress", async () => {
+    mocks.fetchColumns.mockResolvedValue([{ slug: "shipped", isFinal: true }]);
+    mocks.updateStatus.mockRejectedValueOnce(new Error("failed"));
+    renderCrossProjectChild(false);
+    const box = screen.getByRole("checkbox");
+    fireEvent.click(box);
+    expect(box).toBeChecked();
+    expect(box).toBeDisabled();
+    expect(screen.getByText("1/1")).toBeInTheDocument();
+    fireEvent.click(box);
+    expect(mocks.sound).toHaveBeenCalledOnce();
+    expect(
+      document.body.querySelector("[data-completion-burst]")?.children,
+    ).toHaveLength(13);
+    await waitFor(() => expect(box).toBeEnabled());
+    expect(box).not.toBeChecked();
+    expect(mocks.updateStatus).toHaveBeenCalledOnce();
+    expect(mocks.navigate).not.toHaveBeenCalled();
+  });
   it.each([true, false])(
     "displays archived completion=%s without restoring the child on toggle",
     (completed) => {
@@ -285,8 +311,8 @@ describe("cross-project subtask progress", () => {
       renderCrossProjectChild(completed);
       expect(screen.getAllByText(completed ? "1/1" : "0/1")).toHaveLength(2);
       expect(
-        screen.getByRole("button", { name: "tasks:subtasks.completeAria" }),
-      ).toHaveAttribute("aria-pressed", String(completed));
+        screen.getByRole("checkbox", { name: "tasks:subtasks.completeAria" }),
+      ).toHaveAttribute("aria-checked", String(completed));
     },
   );
   it.each([true, false])(
@@ -298,7 +324,7 @@ describe("cross-project subtask progress", () => {
       ]);
       renderCrossProjectChild(completed);
       fireEvent.click(
-        screen.getByRole("button", { name: "tasks:subtasks.completeAria" }),
+        screen.getByRole("checkbox", { name: "tasks:subtasks.completeAria" }),
       );
       await waitFor(() =>
         expect(mocks.updateStatus).toHaveBeenCalledWith(
@@ -322,10 +348,10 @@ describe("cross-project subtask progress", () => {
         { slug: "shipped", isFinal: true },
       ]);
       renderCrossProjectChild(completed, "review");
-      const toggle = screen.getByRole("button", {
+      const toggle = screen.getByRole("checkbox", {
         name: "tasks:subtasks.completeAria",
       });
-      expect(toggle).toHaveAttribute("aria-pressed", String(completed));
+      expect(toggle).toHaveAttribute("aria-checked", String(completed));
       fireEvent.click(toggle);
       await waitFor(() => expect(mocks.updateStatus).toHaveBeenCalledOnce());
       expect(mocks.updateStatus).toHaveBeenCalledWith(
@@ -347,7 +373,7 @@ describe("cross-project subtask progress", () => {
       ]);
       renderCrossProjectChild(completed, "review");
       fireEvent.click(
-        screen.getByRole("button", { name: "tasks:subtasks.completeAria" }),
+        screen.getByRole("checkbox", { name: "tasks:subtasks.completeAria" }),
       );
       await waitFor(() =>
         expect(mocks.toastError).toHaveBeenCalledWith(
@@ -361,7 +387,7 @@ describe("cross-project subtask progress", () => {
     mocks.fetchColumns.mockResolvedValue([{ slug: "queued", isFinal: false }]);
     renderCrossProjectChild(false);
     fireEvent.click(
-      screen.getByRole("button", { name: "tasks:subtasks.completeAria" }),
+      screen.getByRole("checkbox", { name: "tasks:subtasks.completeAria" }),
     );
     await waitFor(() =>
       expect(mocks.toastError).toHaveBeenCalledWith(

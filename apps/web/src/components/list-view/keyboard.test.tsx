@@ -17,6 +17,9 @@ import useProjectStore from "@/store/project";
 import ListView from ".";
 
 const mocks = vi.hoisted(() => ({ reorder: vi.fn() }));
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({ canUpdateTasks: () => true }),
+}));
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
   useRouter: () => ({ preloadRoute: () => Promise.resolve() }),

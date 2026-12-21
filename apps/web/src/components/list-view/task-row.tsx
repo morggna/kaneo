@@ -32,6 +32,8 @@ import type Task from "@/types/task";
 import TaskCardContextMenuContent from "../kanban-board/task-card-context-menu/task-card-context-menu-content";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import { TaskRowBody } from "./task-row-body";
+import { CompletionCheckbox } from "../task-chips/completion-checkbox";
+import type { useToggleTaskCompletion } from "../task/use-toggle-task-completion";
 import { EASE_OUT_CSS } from "@/lib/motion";
 
 type TaskRowProps = {
@@ -40,6 +42,8 @@ type TaskRowProps = {
   projectSlug: string;
   /** Nesting level; 0 for a task shown in its own status group. */
   depth?: number;
+  completion?: ReturnType<typeof useToggleTaskCompletion>;
+  canEdit?: boolean;
   /**
    * Identifies the row rather than the task. The task id is not unique when a
    * subtask is repeated, so it cannot be used as a drag identity.
@@ -66,6 +70,8 @@ function TaskRow({
   task,
   projectSlug,
   depth = 0,
+  completion,
+  canEdit = false,
   rowId = task.id,
   childCount = 0,
   isExpanded = false,
@@ -92,7 +98,11 @@ function TaskRow({
   });
 
   const { project } = useProjectStore();
-  const taskIsCompleted = isTaskCompleted(task.status, project?.columns);
+  const showCheckbox =
+    isNestedRepeat && task.status !== "archived" && completion;
+  const taskIsCompleted =
+    (showCheckbox ? completion.pending.get(task.id) : undefined) ??
+    isTaskCompleted(task.status, project?.columns);
   const taskColumn = project?.columns.find(
     (column) => column.slug === task.status,
   );
@@ -262,6 +272,14 @@ function TaskRow({
           ) : (
             <span aria-hidden="true" className="w-5 shrink-0" />
           )}
+          {showCheckbox && (
+            <CompletionCheckbox
+              checked={taskIsCompleted}
+              disabled={!canEdit || completion.pending.has(task.id)}
+              label={`${t("tasks:subtasks.completeAria")}: ${task.title}`}
+              onToggle={() => completion.toggle(task, taskIsCompleted)}
+            />
+          )}
         </div>
       )}
 
@@ -298,7 +316,9 @@ function TaskRow({
           >
             {depth > 0 && (
               <span
-                className="shrink-0 [&_svg]:size-3.5"
+                className={
+                  showCheckbox ? "sr-only" : "shrink-0 [&_svg]:size-3.5"
+                }
                 title={
                   getStatusDisplayLabel(task.status, taskColumn?.name) ||
                   task.status
@@ -307,7 +327,13 @@ function TaskRow({
                 <span className="sr-only">
                   {t("tasks:listView.subtaskLevel", { level: depth })}
                 </span>
-                {getColumnIcon(task.status, taskIsCompleted, taskColumn?.icon)}
+                {showCheckbox
+                  ? getStatusDisplayLabel(task.status, taskColumn?.name)
+                  : getColumnIcon(
+                      task.status,
+                      taskIsCompleted,
+                      taskColumn?.icon,
+                    )}
               </span>
             )}
             <TaskRowBody

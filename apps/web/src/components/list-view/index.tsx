@@ -26,6 +26,8 @@ import { Button } from "@/components/ui/button";
 import { priorityColorsTaskCard } from "@/constants/priority-colors";
 import { useListTaskMove } from "@/hooks/mutations/task/use-list-task-move";
 import { useProjectSubtasks } from "@/hooks/use-project-subtasks";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { useToggleTaskCompletion } from "../task/use-toggle-task-completion";
 import type Task from "@/types/task";
 import { useTaskViewShortcuts } from "@/components/project/task-view-keys/use-task-view-shortcuts";
 import { useCollapsedSections } from "@/hooks/use-collapsed-sections";
@@ -59,6 +61,8 @@ function ListView({
 }: ListViewProps) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
+  const completion = useToggleTaskCompletion();
+  const canEdit = useWorkspacePermission().canUpdateTasks();
   const setAvailableTasks = useBulkSelectionStore(
     (state) => state.setAvailableTasks,
   );
@@ -310,6 +314,8 @@ function ListView({
               disableDragDrop={disableDragDrop || ambiguous.has(column.slug)}
               column={column}
               projectSlug={project.slug ?? ""}
+              completion={completion}
+              canEdit={canEdit}
               isExpanded={isExpanded(sectionId(column))}
               showDropIndicator={
                 Boolean(activeId) && overColumnId === columnKey(column)

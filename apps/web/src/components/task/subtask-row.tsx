@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
+import { CompletionCheckbox } from "@/components/task-chips/completion-checkbox";
 import TaskCardContextMenuContent from "@/components/kanban-board/task-card-context-menu/task-card-context-menu-content";
 import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { cn } from "@/lib/cn";
@@ -64,23 +65,29 @@ export default function SubtaskRow({
         <ContextMenuTrigger asChild>
           <TaskReferenceRow
             className={cn(
+              "gap-3 sm:h-10",
               selectionRadius,
               isSelected && "bg-primary/10 hover:bg-primary/15",
               isFocused && !isSelected && "bg-accent",
             )}
             status={
-              <ReferenceStatusButton
-                aria-pressed={isCompleted}
-                aria-label={t("tasks:subtasks.completeAria")}
-                disabled={!canEdit || archived}
-                onClick={onToggleComplete}
-              >
-                {getColumnIcon(
-                  task.status,
-                  isCompleted,
-                  archived ? archivedIcon : undefined,
-                )}
-              </ReferenceStatusButton>
+              archived ? (
+                <ReferenceStatusButton
+                  className="size-7 text-muted-foreground"
+                  aria-pressed={isCompleted}
+                  aria-label={t("tasks:subtasks.completeAria")}
+                  disabled
+                >
+                  {getColumnIcon(task.status, isCompleted, archivedIcon)}
+                </ReferenceStatusButton>
+              ) : (
+                <CompletionCheckbox
+                  checked={isCompleted}
+                  disabled={!canEdit || archived}
+                  label={t("tasks:subtasks.completeAria")}
+                  onToggle={onToggleComplete}
+                />
+              )
             }
             displayId={displayId}
             title={task.title}

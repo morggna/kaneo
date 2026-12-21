@@ -84,7 +84,12 @@ export default function TaskSubtasks({
         item.task !== null,
     );
 
-  const completedCount = subtasks.filter((s) => s.task.isCompleted).length;
+  const { pending, toggle } = useToggleTaskCompletion();
+  const isDone = ({ task }: (typeof subtasks)[number]) =>
+    task.status === "archived"
+      ? task.isCompleted
+      : (pending.get(task.id) ?? task.isCompleted);
+  const completedCount = subtasks.filter(isDone).length;
   const totalCount = subtasks.length;
   const hasSelection = selectedIds.size > 0;
 
@@ -130,8 +135,6 @@ export default function TaskSubtasks({
     }
     return [currentTask];
   };
-
-  const handleToggleComplete = useToggleTaskCompletion();
 
   const getAssignee = (userId: string | null) => {
     if (!userId || !workspaceUsers?.members) return null;
@@ -350,12 +353,12 @@ export default function TaskSubtasks({
                   workspaceSlug={workspace?.slug}
                   isSelected={isSelected}
                   isFocused={focusedIndex === index}
-                  isCompleted={subtask.task.isCompleted}
-                  canEdit={canEdit}
+                  isCompleted={isDone(subtask)}
+                  canEdit={canEdit && !pending.has(taskObj.id)}
                   selectionRadius={getSelectionRadius(index, isSelected)}
                   assignee={getAssignee(subtask.task.userId)}
                   onToggleComplete={() =>
-                    handleToggleComplete(taskObj, subtask.task.isCompleted)
+                    toggle(taskObj, subtask.task.isCompleted)
                   }
                   onNavigate={() =>
                     navigate({

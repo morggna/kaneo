@@ -35,8 +35,10 @@ export function useUpdateTaskStatus() {
       // Per-task relation responses embed the linked tasks' status and
       // assignee, so they stale here; the project-scoped query returns edges
       // alone and does not.
-      queryClient.invalidateQueries({ predicate: isPerTaskRelationQuery });
-      return refreshed;
+      const relations = queryClient.invalidateQueries({
+        predicate: isPerTaskRelationQuery,
+      });
+      return Promise.all([refreshed, relations]);
     },
   });
 }
