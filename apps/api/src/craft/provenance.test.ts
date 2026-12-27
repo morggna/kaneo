@@ -6,14 +6,15 @@ const craft = craftPayloadSchema.parse({
     { id: "1", text: "public", sourceTaskId: "a" },
     { id: "2", text: "copied", sourceTaskId: "b" },
     { id: "3", text: "plain" },
+    { id: "4", text: "manual", sourceTaskId: null },
   ],
 });
-it("redacts only hidden references and preserves stored data", () => {
+it("omits hidden source text and IDs without changing stored materials", () => {
   const safe = redactSources(craft, new Set(["a"]));
-  expect(safe.materials.map((m) => m.sourceTaskId)).toEqual([
-    "a",
-    null,
-    undefined,
+  expect(safe.materials).toEqual([
+    craft.materials[0],
+    craft.materials[2],
+    craft.materials[3],
   ]);
   expect(craft.materials[1]?.sourceTaskId).toBe("b");
 });

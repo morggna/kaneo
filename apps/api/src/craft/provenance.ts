@@ -57,10 +57,8 @@ export function redactSources(
 ): Craft {
   return {
     ...craft,
-    materials: craft.materials.map((m) =>
-      m.sourceTaskId != null && !visible.has(m.sourceTaskId)
-        ? { ...m, sourceTaskId: null }
-        : m,
+    materials: craft.materials.filter(
+      (m) => m.sourceTaskId == null || visible.has(m.sourceTaskId),
     ),
   };
 }

@@ -155,10 +155,7 @@ it("checks provenance on write and redacts revoked and deleted sources on both r
     if (!local)
       await db.delete(schema.taskTable).where(eq(schema.taskTable.id, b.id));
     const expected = {
-      materials: [
-        { text: "copied", sourceTaskId: null },
-        { text: "local", sourceTaskId: local },
-      ],
+      materials: local ? [payload.materials[1]] : [],
     };
     const detail = await (await request(path)).json();
     expect(detail.craft).toMatchObject(expected);
@@ -169,6 +166,7 @@ it("checks provenance on write and redacts revoked and deleted sources on both r
       overview.items.find((item: { id: string }) => item.id === a.id).craft,
     ).toMatchObject(expected);
     expect(JSON.stringify([detail, overview])).not.toContain(source.id);
+    expect(JSON.stringify([detail, overview])).not.toContain("copied");
   }
   expect((await db.select().from(table))[0].data.materials).toEqual(
     payload.materials,
