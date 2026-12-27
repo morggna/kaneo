@@ -1,6 +1,7 @@
 import type { Context, Next } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { aiPermissions } from "./ai-context";
+import { synthesize, synthesizeInput, synthesizeOutput } from "./synthesize";
 import {
   apiRouter,
   type BaseVariables,
@@ -57,6 +58,31 @@ const aiErrors = {
 const craft = apiRouter<
   BaseVariables & { workspaceId: string; authorizedProjectId?: string }
 >()
+  .openapi(
+    createRoute({
+      method: "post",
+      tags: ["Craft"],
+      path: "/ai/synthesize/{workspaceId}",
+      operationId: "synthesizeWorkspaceCraftIdeas",
+      middleware: [
+        workspaceAccess.fromParam("workspaceId"),
+        aiPermission,
+        requireJson,
+      ] as const,
+      request: {
+        params: z.object({ workspaceId: z.string() }),
+        body: {
+          required: true,
+          content: { "application/json": { schema: synthesizeInput } },
+        },
+      },
+      responses: {
+        ...aiErrors,
+        200: jsonResponse("Workspace planning proposal", synthesizeOutput),
+      },
+    }),
+    async (c) => c.json(await synthesize(c.var, c.req.valid("json")), 200),
+  )
   .openapi(
     createRoute({
       method: "post",

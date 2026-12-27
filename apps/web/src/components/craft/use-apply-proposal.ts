@@ -48,6 +48,7 @@ async function newSteps(id: string, titles: string[]) {
     });
 }
 const row = (text: string) => ({ id: crypto.randomUUID(), text });
+const unchecked = (text: string) => ({ ...row(text), done: false });
 function append<T>(
   existing: T[],
   incoming: T[],
@@ -84,7 +85,7 @@ export function mergeDraft(
     ...("stage" in d && includeStage ? { stage: d.stage } : {}),
     materials: append(
       c?.materials ?? [],
-      d.materials.map(row),
+      d.materials.map(unchecked),
       (m) => m.text,
       100,
     ),
@@ -96,7 +97,7 @@ export function mergeDraft(
     ),
     qualCriteria: append(
       c?.qualCriteria ?? [],
-      d.qualCriteria.map((text) => ({ ...row(text), done: false })),
+      d.qualCriteria.map(unchecked),
       (m) => m.text,
       30,
     ),
@@ -200,7 +201,7 @@ export function useApplyProposal(workspaceId: string) {
               ...craft,
               materials: [
                 ...craft.materials,
-                { ...row(s.materialText), sourceTaskId: id },
+                { ...unchecked(s.materialText), sourceTaskId: id },
               ],
             },
           });

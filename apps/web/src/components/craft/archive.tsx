@@ -48,6 +48,7 @@ export function Archive({
         id: crypto.randomUUID(),
         text: part,
         sourceTaskId: item.id,
+        done: false,
       })),
     ];
     if (materials.length > 100) {

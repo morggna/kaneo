@@ -114,25 +114,27 @@ function links<T extends z.infer<typeof relation>>(
   });
 }
 const fields =
-  "methodology 写清原理与做法，避免套话；materials 为具体素材字符串数组，routeSteps 为可执行子任务标题字符串数组，quantMetrics 为 {label,current 数字,target 正数,unit 字符串,step 正数,direction:at_least|at_most} 数组，qualCriteria 为体感、可持续性检查字符串数组，relations 为 {targetTaskId,relationType:boosts|hinders|reuses|blocks|related} 数组。无依据的数组留空。";
+  "methodology 写清原理与做法，避免套话；materials 是准备清单：开工前要买齐/备齐的设备、食材、工具或前置条件。只返回字符串数组，不写摘录或抽象笔记，新项保存时 done 默认 false。routeSteps 为可执行子任务标题字符串数组，quantMetrics 为 {label,current 数字,target 正数,unit 字符串,step 正数,direction:at_least|at_most} 数组，qualCriteria 为体感、可持续性检查字符串数组，relations 为 {targetTaskId,relationType:boosts|hinders|reuses|blocks|related} 数组。无依据的数组留空。";
+export function openIdeas(data: Studio) {
+  const inbox = data.projects.find(
+    (p) => p.name.toLowerCase() === "inbox" || p.slug.toLowerCase() === "inb",
+  );
+  return data.items.filter(
+    (i) =>
+      !i.isCompleted &&
+      i.status !== "archived" &&
+      (i.craft?.kind === "idea" ||
+        (!i.craft && i.status === "planned" && i.projectId === inbox?.id)),
+  );
+}
 export async function triage(
   { workspaceId, userId }: Scope,
   input: z.infer<typeof triageInput>,
 ) {
   const ask = proposalClient(userId);
   const data = await triageContext(workspaceId, userId);
-  const inbox = data.projects.find(
-    (p) => p.name.toLowerCase() === "inbox" || p.slug.toLowerCase() === "inb",
-  );
-  const ideas = data.items
-    .filter(
-      (i) =>
-        !i.isCompleted &&
-        i.status !== "archived" &&
-        (i.craft?.kind === "idea" ||
-          (!i.craft && i.status === "planned" && i.projectId === inbox?.id)) &&
-        (!input.ideaIds || input.ideaIds.includes(i.id)),
-    )
+  const ideas = openIdeas(data)
+    .filter((i) => !input.ideaIds || input.ideaIds.includes(i.id))
     .slice(0, 15)
     .map((i) => ({ id: i.id, title: i.title.slice(0, 255) }));
   if (!ideas.length) return { summary: "没有可处理的想法", suggestions: [] };

@@ -21,6 +21,7 @@ vi.mock("./store", () => ({}));
 vi.mock("./ai-context", () => {
   const triageContext = async () => ({
     projects: [],
+    relations: [],
     items: [
       { id: "i", title: "idea", craft: { kind: "idea" } },
       {
@@ -121,10 +122,10 @@ it("accepts empty JSON objects, enforces request limits and returns only proposa
   ).toBe(400);
   expect(mocks.fetch).toHaveBeenCalledOnce();
 });
-it("rejects the 31st call across both routes before fetching", async () => {
+it("rejects the 31st call across all AI routes before fetching", async () => {
   setup();
   for (let i = 0; i < 30; i++) proposalClient("throttled");
-  for (const path of ["/ai/plan/i", "/ai/triage/w"])
+  for (const path of ["/ai/plan/i", "/ai/triage/w", "/ai/synthesize/w"])
     expect(
       (
         await craft.request(path, {

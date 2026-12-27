@@ -402,9 +402,7 @@ export function TaskCraftPanel({
                                 version: c.version,
                                 date: new Date().toISOString().slice(0, 10),
                               }
-                            : key === "qualCriteria"
-                              ? { ...row, done: false }
-                              : row,
+                            : { ...row, done: false },
                         ],
                       });
                     }}
