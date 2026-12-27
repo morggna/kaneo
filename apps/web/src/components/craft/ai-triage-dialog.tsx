@@ -54,7 +54,7 @@ function TriagePreview({
     >
       {failed ? (
         <>
-          <p role="alert">{t("tasks:craft.aiError")}</p>
+          <p role="alert">{t(failed)}</p>
           <Button type="button" onClick={() => void generate()}>
             {t("tasks:craft.regenerate")}
           </Button>

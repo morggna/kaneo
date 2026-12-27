@@ -49,15 +49,27 @@ export function ProposalButton({
 }
 export function useProposal<T>(request: () => Promise<T>) {
   const [data, set] = useState<T>();
-  const [failed, fail] = useState(false);
+  const [failed, fail] = useState<
+    "tasks:craft.aiTimeout" | "tasks:craft.aiRateLimit" | "tasks:craft.aiError"
+  >();
   const started = useRef(false);
   async function generate() {
-    fail(false);
+    fail(undefined);
     set(undefined);
     try {
       set(await request());
-    } catch {
-      fail(true);
+    } catch (error) {
+      const status =
+        error && typeof error === "object" && "status" in error
+          ? error.status
+          : undefined;
+      fail(
+        status === 504
+          ? "tasks:craft.aiTimeout"
+          : status === 429
+            ? "tasks:craft.aiRateLimit"
+            : "tasks:craft.aiError",
+      );
     }
   }
   useEffect(() => {

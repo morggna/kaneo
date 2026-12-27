@@ -108,6 +108,21 @@ function show(dialog: React.ReactNode) {
     </QueryClientProvider>,
   );
 }
+it.each([
+  [504, "aiTimeout"],
+  [429, "aiRateLimit"],
+  [502, "aiError"],
+] as const)("distinguishes HTTP %s in both dialogs", async (status, key) => {
+  m.plan.mockRejectedValue({ status });
+  m.triage.mockRejectedValue({ status });
+  show(<AiPlanDialog enabled workspaceId="w" task={item} />);
+  fireEvent.click(screen.getByText("tasks:craft.aiPlan"));
+  await screen.findByText(`tasks:craft.${key}`);
+  cleanup();
+  show(<AiTriageDialog data={data} workspaceId="w" ideas={ideas} />);
+  fireEvent.click(screen.getByText("tasks:craft.triage"));
+  await screen.findByText(`tasks:craft.${key}`);
+});
 it("disables unconfigured AI", () => {
   show(<AiPlanDialog enabled={false} workspaceId="w" task={item} />);
   fireEvent.click(screen.getByRole("button"));

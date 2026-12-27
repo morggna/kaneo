@@ -24159,8 +24159,7 @@
                               "action",
                               "targetTaskId",
                               "materialText"
-                            ],
-                            "additionalProperties": false
+                            ]
                           },
                           {
                             "type": "object",
@@ -24244,8 +24243,7 @@
                                     "unit",
                                     "step",
                                     "direction"
-                                  ],
-                                  "additionalProperties": false
+                                  ]
                                 },
                                 "maxItems": 2
                               },
@@ -24282,8 +24280,7 @@
                                   "required": [
                                     "targetTaskId",
                                     "relationType"
-                                  ],
-                                  "additionalProperties": false
+                                  ]
                                 },
                                 "maxItems": 2
                               }
@@ -24298,8 +24295,7 @@
                               "quantMetrics",
                               "qualCriteria",
                               "relations"
-                            ],
-                            "additionalProperties": false
+                            ]
                           },
                           {
                             "type": "object",
@@ -24325,8 +24321,7 @@
                               "ideaId",
                               "reason",
                               "action"
-                            ],
-                            "additionalProperties": false
+                            ]
                           },
                           {
                             "type": "object",
@@ -24352,8 +24347,7 @@
                               "ideaId",
                               "reason",
                               "action"
-                            ],
-                            "additionalProperties": false
+                            ]
                           }
                         ]
                       },
@@ -24363,8 +24357,7 @@
                   "required": [
                     "summary",
                     "suggestions"
-                  ],
-                  "additionalProperties": false
+                  ]
                 }
               }
             }
@@ -24597,8 +24590,7 @@
                               "unit",
                               "step",
                               "direction"
-                            ],
-                            "additionalProperties": false
+                            ]
                           },
                           "maxItems": 3
                         },
@@ -24646,8 +24638,7 @@
                               "targetTaskId",
                               "relationType",
                               "reason"
-                            ],
-                            "additionalProperties": false
+                            ]
                           },
                           "maxItems": 3
                         }
@@ -24661,14 +24652,12 @@
                         "quantMetrics",
                         "qualCriteria",
                         "relations"
-                      ],
-                      "additionalProperties": false
+                      ]
                     }
                   },
                   "required": [
                     "plan"
-                  ],
-                  "additionalProperties": false
+                  ]
                 }
               }
             }

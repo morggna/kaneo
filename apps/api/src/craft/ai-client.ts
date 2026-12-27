@@ -4,6 +4,17 @@ import { craftAiConfig } from "./ai-config";
 
 const windows = new Map<string, number[]>();
 const limit = 256 * 1024;
+class AiResponseError extends Error {
+  constructor(
+    readonly reason:
+      | "empty_body"
+      | "body_too_large"
+      | "credential_echo"
+      | `upstream_http_${number}`,
+  ) {
+    super(reason);
+  }
+}
 async function content(response: Response) {
   if (
     !response.ok ||
@@ -11,7 +22,13 @@ async function content(response: Response) {
     Number(response.headers.get("content-length")) > limit
   ) {
     await response.body?.cancel();
-    throw new Error("Upstream error");
+    throw new AiResponseError(
+      !response.ok
+        ? `upstream_http_${response.status}`
+        : !response.body
+          ? "empty_body"
+          : "body_too_large",
+    );
   }
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -23,7 +40,7 @@ async function content(response: Response) {
     size += value.byteLength;
     if (size > limit) {
       await reader.cancel();
-      throw new Error("Response too large");
+      throw new AiResponseError("body_too_large");
     }
     text += decoder.decode(value, { stream: true });
   }
@@ -59,7 +76,8 @@ export function proposalClient(userId: string, send: typeof fetch = fetch) {
     instructions: string,
     data: unknown,
   ) => {
-    const signal = AbortSignal.timeout(45000);
+    const start = performance.now();
+    const signal = AbortSignal.timeout(120_000);
     try {
       const response = await send(`${config.baseUrl}/chat/completions`, {
         method: "POST",
@@ -71,6 +89,7 @@ export function proposalClient(userId: string, send: typeof fetch = fetch) {
         },
         body: JSON.stringify({
           model: config.model,
+          reasoning_effort: config.reasoningEffort,
           response_format: { type: "json_object" },
           messages: [
             {
@@ -83,15 +102,31 @@ export function proposalClient(userId: string, send: typeof fetch = fetch) {
       });
       const result = schema.parse(await content(response));
       if (JSON.stringify(result).includes(config.apiKey))
-        throw new Error("Invalid response");
+        throw new AiResponseError("credential_echo");
       return result;
     } catch (error) {
-      if (
+      const timeout =
         signal.aborted ||
-        (error instanceof Error && error.name === "TimeoutError")
-      )
-        throw new HTTPException(504, { message: "AI request timed out" });
-      throw new HTTPException(502, { message: "Invalid AI response" });
+        (error instanceof Error && error.name === "TimeoutError");
+      const status = timeout ? 504 : 502;
+      const reason = timeout
+        ? "timeout"
+        : error instanceof AiResponseError
+          ? error.reason
+          : error instanceof SyntaxError
+            ? "invalid_json"
+            : error instanceof z.ZodError
+              ? "invalid_schema"
+              : "network";
+      console.warn({
+        kind: "craft_ai_error",
+        status,
+        elapsedMs: Math.round(performance.now() - start),
+        reason,
+      });
+      throw new HTTPException(status, {
+        message: timeout ? "AI request timed out" : "Invalid AI response",
+      });
     }
   };
 }

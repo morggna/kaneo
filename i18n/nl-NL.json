@@ -4035,7 +4035,9 @@
 			"voiceSilent": "No speech detected. Try speaking closer to the microphone.",
 			"voiceStart": "Start dictation",
 			"voiceStop": "Stop dictation",
-			"write": "Apply to Studio"
+			"write": "Apply to Studio",
+			"aiRateLimit": "Too many requests. Try again in a minute.",
+			"aiTimeout": "AI took too long to respond. Please try again."
 		}
 	},
 	"invitations": {

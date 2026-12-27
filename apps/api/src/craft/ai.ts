@@ -17,18 +17,19 @@ export const planInput = z
     locale,
   })
   .strict();
-const relation = z
-  .object({
-    targetTaskId: id,
-    relationType: z.enum(["boosts", "hinders", "reuses", "blocks", "related"]),
-  })
-  .strict();
-const metric = craftQuantMetricSchema.omit({ id: true }).extend({
-  label: text(200),
-  unit: z.string().trim().max(32),
-  step: z.number().positive(),
-  direction: z.enum(["at_least", "at_most"]),
+const relation = z.object({
+  targetTaskId: id,
+  relationType: z.enum(["boosts", "hinders", "reuses", "blocks", "related"]),
 });
+const metric = craftQuantMetricSchema
+  .omit({ id: true })
+  .strip()
+  .extend({
+    label: text(200),
+    unit: z.string().trim().max(32),
+    step: z.number().positive(),
+    direction: z.enum(["at_least", "at_most"]),
+  });
 const draft = (n: number) => ({
   methodology: text(2000),
   materials: z.array(text(500)).max(n + 2),
@@ -38,41 +39,45 @@ const draft = (n: number) => ({
 });
 const base = { ideaId: id, reason };
 const suggestion = z.discriminatedUnion("action", [
-  z
-    .object({
-      ...base,
-      action: z.literal("attach_material"),
-      targetTaskId: id,
-      materialText: text(500),
-    })
-    .strict(),
-  z
-    .object({
-      ...base,
-      action: z.literal("promote_matter"),
-      ...draft(2),
-      relations: z.array(relation).max(2),
-    })
-    .strict(),
-  z.object({ ...base, action: z.literal("keep_todo") }).strict(),
-  z.object({ ...base, action: z.literal("defer_or_drop") }).strict(),
+  z.object({
+    ...base,
+    action: z.literal("attach_material"),
+    targetTaskId: id,
+    materialText: text(500),
+  }),
+  z.object({
+    ...base,
+    action: z.literal("promote_matter"),
+    ...draft(2),
+    relations: z.array(relation).max(2),
+  }),
+  z.object({ ...base, action: z.literal("keep_todo") }),
+  z.object({ ...base, action: z.literal("defer_or_drop") }),
 ]);
-export const triageOutput = z
-  .object({ summary: reason, suggestions: z.array(suggestion).max(15) })
-  .strict();
-export const planOutput = z
-  .object({
-    plan: z
-      .object({
-        summary: reason,
-        stage: craftStageSchema,
-        ...draft(3),
-        discoveryNote: text(1000).optional(),
-        relations: z.array(relation.extend({ reason })).max(3),
-      })
-      .strict(),
-  })
-  .strict();
+export const triageOutput = z.object({
+  summary: reason,
+  suggestions: z.array(suggestion).max(15),
+});
+export const planOutput = z.object({
+  plan: z.object({
+    summary: reason,
+    stage: craftStageSchema,
+    ...draft(3),
+    discoveryNote: text(1000).optional(),
+    relations: z.array(relation.extend({ reason })).max(3),
+  }),
+});
+// Normalize empty model fields before returning the public, non-nullable schema.
+const modelPlan = planOutput.extend({
+  plan: planOutput.shape.plan.extend({
+    discoveryNote: z
+      .string()
+      .trim()
+      .max(1000)
+      .nullish()
+      .transform((v) => v || undefined),
+  }),
+});
 type Scope = { workspaceId: string; userId: string };
 type Studio = Awaited<ReturnType<typeof triageContext>>;
 function context(data: Studio, exclude?: string) {
@@ -170,7 +175,7 @@ export async function plan(
   const { task, studio } = await planContext(taskId, workspaceId, userId);
   const matters = context(studio, taskId);
   const { plan: p } = await ask(
-    planOutput,
+    modelPlan,
     `根据证据${input.mode === "iterate" ? "复盘并设计下一轮实验" : "规划任务"}，避免重复已有子任务。返回 {plan:{summary,stage,methodology,materials,routeSteps,quantMetrics,qualCriteria,relations,discoveryNote}}。summary 一两句战略判断，stage 取 principle|materials|route|iterate|verify|precipitate，discoveryNote 可省略或写一句发现。数组依次最多5,6,3,3,3项。${fields}每条关系另加 reason 字符串。`,
     { ...input, task, matters },
   );

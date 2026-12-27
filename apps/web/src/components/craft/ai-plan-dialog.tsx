@@ -145,9 +145,7 @@ function PlanPreview({
             check("note", `${t("tasks:craft.notes")} · ${p.discoveryNote}`)}
         </>
       ) : (
-        <p role="status">
-          {t(failed ? "tasks:craft.aiError" : "tasks:craft.planning")}
-        </p>
+        <p role="status">{t(failed ?? "tasks:craft.planning")}</p>
       )}
     </Preview>
   );

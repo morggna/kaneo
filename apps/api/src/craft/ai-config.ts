@@ -1,3 +1,16 @@
+function reasoningEffort() {
+  const value = process.env.CRAFT_AI_REASONING_EFFORT?.trim().toLowerCase();
+  switch (value) {
+    case "off":
+      return undefined;
+    case "none":
+    case "medium":
+    case "high":
+      return value;
+    default:
+      return "low";
+  }
+}
 export function craftAiConfig() {
   const baseUrl = (process.env.CRAFT_AI_BASE_URL ?? "")
     .trim()
@@ -23,6 +36,7 @@ export function craftAiConfig() {
   return {
     baseUrl,
     apiKey,
+    reasoningEffort: reasoningEffort(),
     model: process.env.CRAFT_AI_MODEL?.trim() || "gpt-6.2-sol",
   };
 }

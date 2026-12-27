@@ -50,6 +50,7 @@ function setup() {
   vi.stubGlobal("fetch", mocks.fetch);
 }
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   mocks.fetch.mockReset();
@@ -178,6 +179,81 @@ it("limits each user independently and expires old requests", () => {
     now.mockRestore();
   }
 });
+it.each([
+  [undefined, "low"],
+  ["invalid", "low"],
+  ["none", "none"],
+  ["low", "low"],
+  ["medium", "medium"],
+  ["high", "high"],
+  ["off", undefined],
+])("sends only supported reasoning effort %s", async (value, expected) => {
+  setup();
+  vi.stubEnv("CRAFT_AI_REASONING_EFFORT", value);
+  answer({ ok: true });
+  const timeout = vi.spyOn(AbortSignal, "timeout");
+  await proposalClient("effort")(z.object({ ok: z.boolean() }), "test", {});
+  expect(timeout).toHaveBeenCalledWith(120000);
+  const body = JSON.parse(mocks.fetch.mock.calls[0]?.[1].body);
+  expect(body.reasoning_effort).toBe(expected);
+});
+it.each([null, "", "   "])(
+  "normalizes discovery %s and strips extra model fields",
+  async (discoveryNote) => {
+    setup();
+    answer({
+      extra: "discard",
+      plan: {
+        ...draft,
+        summary: "plan",
+        stage: "iterate",
+        title: "discard",
+        discoveryNote,
+        quantMetrics: [{ ...draft.quantMetrics[0], id: "discard" }],
+        relations: [
+          {
+            targetTaskId: "m",
+            relationType: "boosts",
+            reason: "test",
+            notes: "discard",
+          },
+        ],
+      },
+    });
+    const result = await plan({ ...scope, userId: "nullable" }, "i", {});
+    expect(result.plan.discoveryNote).toBeUndefined();
+    expect(JSON.stringify(result)).not.toContain("discard");
+  },
+);
+it("drops extra triage fields while enforcing caps and strict request bodies", async () => {
+  setup();
+  const idea = { ideaId: "i", action: "keep_todo", reason: "ok" };
+  answer({
+    summary: "ok",
+    notes: "drop",
+    suggestions: [{ ...idea, title: "drop", targetTaskId: "hidden" }],
+  });
+  expect(await triage({ ...scope, userId: "extras" }, {})).toEqual({
+    summary: "ok",
+    suggestions: [idea],
+  });
+  answer({
+    summary: "ok",
+    suggestions: Array.from({ length: 16 }, () => idea),
+  });
+  await expect(
+    triage({ ...scope, userId: "extras" }, {}),
+  ).rejects.toMatchObject({ status: 502 });
+  for (const path of ["/ai/plan/i", "/ai/triage/w"])
+    expect(
+      (
+        await craft.request(path, {
+          ...jsonPost,
+          body: JSON.stringify({ extra: true }),
+        })
+      ).status,
+    ).toBe(400);
+});
 it("accepts fenced plans and removes duplicates, self and hidden targets", async () => {
   setup();
   answer({
@@ -252,6 +328,7 @@ it("filters promotion edges and excludes unselected ideas", async () => {
 });
 it("maps malformed, oversized, invalid and timed-out responses safely", async () => {
   setup();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const ask = proposalClient("errors", mocks.fetch);
   mocks.fetch
     .mockResolvedValueOnce(new Response("not json"))
@@ -265,4 +342,16 @@ it("maps malformed, oversized, invalid and timed-out responses safely", async ()
       status,
       message: status === 504 ? "AI request timed out" : "Invalid AI response",
     });
+  expect(warn.mock.calls).toEqual(
+    ["invalid_json", "body_too_large", "invalid_schema", "timeout"].map(
+      (reason) => [
+        {
+          kind: "craft_ai_error",
+          status: reason === "timeout" ? 504 : 502,
+          elapsedMs: expect.any(Number),
+          reason,
+        },
+      ],
+    ),
+  );
 });

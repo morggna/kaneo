@@ -16495,6 +16495,12 @@
 						"aiError": {
 							"type": "string"
 						},
+						"aiTimeout": {
+							"type": "string"
+						},
+						"aiRateLimit": {
+							"type": "string"
+						},
 						"applied": {
 							"type": "string"
 						},
@@ -16796,6 +16802,8 @@
 						"appendMethod",
 						"write",
 						"aiError",
+						"aiTimeout",
+						"aiRateLimit",
 						"applyError",
 						"title",
 						"matters",
