@@ -9,16 +9,25 @@ import type { Craft } from "@/fetchers/craft";
 import { met } from "./model";
 type Metrics = Craft["quantMetrics"];
 export function MetricEditor({
-  compact = false,
+  onIncrement,
   metrics,
   change,
   celebrate,
 }: {
-  compact?: boolean;
   metrics: Metrics;
-  change: (metrics: Metrics) => void;
-  celebrate: (target: HTMLElement) => void;
-}) {
+} & (
+  | {
+      onIncrement: (id: string, node: HTMLElement) => void;
+      change?: never;
+      celebrate?: never;
+    }
+  | {
+      onIncrement?: never;
+      change: (metrics: Metrics) => void;
+      celebrate: (target: HTMLElement) => void;
+    }
+)) {
+  const compact = !!onIncrement;
   const [adding, setAdding] = useState(false);
   const [direction, setDirection] = useState("at_least");
   const { t } = useTranslation();
@@ -48,6 +57,7 @@ export function MetricEditor({
                 key={sign}
                 aria-label={`${m.label} ${sign === 1 ? "+" : "−"}`}
                 onClick={(e) => {
+                  if (onIncrement) return onIncrement(m.id, e.currentTarget);
                   const next = {
                     ...m,
                     current: Number(

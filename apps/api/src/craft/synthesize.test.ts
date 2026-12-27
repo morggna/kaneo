@@ -26,6 +26,7 @@ vi.mock("./ai-context", () => ({
 vi.mock("./store", () => ({}));
 const ids = Array.from({ length: 25 }, (_, i) => `i${i}`);
 const matter = {
+  projectId: "p",
   id: "m",
   title: "Network",
   craft: {
@@ -38,7 +39,7 @@ const matter = {
 };
 const edge = { sourceTaskId: "i0", targetTaskId: "m", relationType: "blocks" };
 const snapshot = {
-  projects: [],
+  projects: [{ id: "p", slug: "INB", name: "Inbox" }],
   items: [
     matter,
     ...ids.map((id) => ({
@@ -151,7 +152,9 @@ it("plans 25 ideas in one snapshot and one upstream call", async () => {
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({
     summary: "Priorities",
-    clusters: groups,
+    clusters: groups.map((c, i) =>
+      i === 0 ? c : { ...c, existingMatterId: undefined },
+    ),
     relations: [link],
   });
   expect(m.snapshot).toHaveBeenCalledExactlyOnceWith("w", "u");
@@ -168,6 +171,18 @@ it("plans 25 ideas in one snapshot and one upstream call", async () => {
     ],
     relations: [edge],
   });
+});
+it("claims a merge target once, retaining later ideas and dropping empty repeats", async () => {
+  answer([
+    group,
+    { ...group, id: "b", itemIds: ["i10"] },
+    { ...group, id: "c", itemIds: [] },
+  ]);
+  const { clusters } = await (await post()).json();
+  expect(clusters).toHaveLength(2);
+  expect(clusters[0].existingMatterId).toBe("m");
+  expect(clusters[1].itemIds).toEqual(["i10"]);
+  expect(clusters[1]).not.toHaveProperty("existingMatterId");
 });
 it("strips inaccessible IDs, repeated assignments, empty groups, nulls and dangling links", async () => {
   answer(

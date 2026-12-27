@@ -115,6 +115,54 @@ function show(dialog: React.ReactNode) {
     </QueryClientProvider>,
   );
 }
+it("skips existing and proposed reverse links while keeping different relation types", async () => {
+  const preview: Overview = {
+    ...data,
+    relations: [
+      {
+        id: "old",
+        sourceTaskId: "j",
+        targetTaskId: "i",
+        relationType: "boosts",
+      },
+    ],
+  };
+  m.fresh.mockReturnValue(preview);
+  const clusters = ideas.map((i) => ({
+    id: i.id,
+    title: i.title,
+    bucket: "focus",
+    why: "next",
+    itemIds: [i.id],
+    duplicateIds: [],
+  }));
+  const edge = {
+    fromClusterId: "i",
+    toClusterId: "j",
+    relationType: "boosts",
+    reason: "related",
+  };
+  m.synth.mockResolvedValue({
+    summary: "Connections",
+    clusters,
+    relations: [
+      edge,
+      { ...edge, relationType: "blocks" },
+      { ...edge, relationType: "blocks", fromClusterId: "j", toClusterId: "i" },
+    ],
+  });
+  show(<AiSynthesizeDialog workspaceId="w" data={preview} />);
+  fireEvent.click(screen.getByText("tasks:craft.synthesize"));
+  await screen.findByText("Connections");
+  fireEvent.click(screen.getByText("tasks:craft.applyPlan"));
+  await waitFor(() => expect(m.sound).toHaveBeenCalledOnce());
+  expect(m.link).toHaveBeenCalledExactlyOnceWith({
+    sourceTaskId: "i",
+    targetTaskId: "j",
+    relationType: "blocks",
+  });
+  expect(m.error).not.toHaveBeenCalled();
+});
 it("merges existing plans, preserves checked prep, cleans only empty markers and links confirmed groups", async () => {
   const marker = {
     kind: "idea" as const,

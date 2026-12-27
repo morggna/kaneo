@@ -31,7 +31,7 @@ export const craftMaterialSchema = z
   .object({
     id,
     text: z.string().min(1).max(500),
-    done: z.boolean().default(false),
+    done: z.boolean().optional(),
     sourceTaskId: z.string().max(64).nullable().optional(),
   })
   .strict();

@@ -43,7 +43,7 @@ function Planning({
   const { t } = useTranslation();
   const { canUpdateTasks } = useWorkspacePermission();
   const { data: project } = useGetProject({ id: task.projectId, workspaceId });
-  const { data, isError } = useTaskCraft(task.id);
+  const { data, isError, refetch } = useTaskCraft(task.id);
   const { data: overview } = useGetWorkspaceCraft(workspaceId);
   const save = useSaveCraft(workspaceId, task.id);
   const [draft, setDraft] = useState<Craft>();
@@ -51,7 +51,18 @@ function Planning({
   const [note, showNote] = useState(false);
   const [snapshot, showSnapshot] = useState<boolean>();
   const { celebrate, burst } = useCelebration();
-  const editable = canUpdateTasks() && task.status !== "archived";
+  const [refreshing, setRefreshing] = useState(false);
+  const editable =
+    canUpdateTasks() && task.status !== "archived" && !refreshing && !isError;
+  async function recover() {
+    setDraft(undefined);
+    setRefreshing(true);
+    try {
+      await refetch();
+    } finally {
+      setRefreshing(false);
+    }
+  }
   const c = draft ?? data?.craft;
   const ai = project &&
     editable &&
@@ -67,6 +78,7 @@ function Planning({
     save.mutate(
       { taskId: task.id, craft: next },
       {
+        onError: () => void recover(),
         onSuccess: () => {
           setDraft((current) => (current === next ? undefined : current));
           after?.();
@@ -98,7 +110,7 @@ function Planning({
             <div key={row.id} className="group flex items-center gap-1">
               <CompletionCheckbox
                 label={row.text}
-                checked={row.done}
+                checked={Boolean(row.done)}
                 onToggle={() => update({ done: !row.done })}
               />
               <Input
@@ -158,9 +170,14 @@ function Planning({
       {(isError || save.isError) && (
         <p role="alert" className="text-xs">
           {t("tasks:craft.error")}
-          {draft && (
-            <Button size="xs" variant="ghost" onClick={() => write(draft)}>
-              {t("tasks:craft.retry")}
+          {isError && (
+            <Button
+              size="xs"
+              variant="ghost"
+              disabled={refreshing}
+              onClick={() => void recover()}
+            >
+              {t("common:error.tryAgain")}
             </Button>
           )}
         </p>
@@ -172,7 +189,10 @@ function Planning({
             size="xs"
             disabled={save.isPending}
             onClick={() =>
-              save.mutate({ taskId: task.id, craft: { ...c, kind: "matter" } })
+              save.mutate(
+                { taskId: task.id, craft: { ...c, kind: "matter" } },
+                { onError: () => void recover() },
+              )
             }
           >
             <Plus />

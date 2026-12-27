@@ -1,5 +1,7 @@
-import { eq } from "drizzle-orm";
-import { beforeEach, expect, it } from "vite-plus/test";
+import { readFileSync } from "node:fs";
+import { eq, sql } from "drizzle-orm";
+import { beforeEach, expect, it, vi } from "vite-plus/test";
+import { synthesize } from "../../apps/api/src/craft/synthesize";
 import db, { schema } from "../../apps/api/src/database";
 import { table } from "../../apps/api/src/craft/store";
 import {
@@ -42,6 +44,184 @@ async function fixture() {
     path: `craft/task/${a.id}`,
   };
 }
+it("selects the first active step and excludes archived projects from overview and AI", async () => {
+  const { request, path, workspace, project, user, a, b } = await fixture();
+  const { project: past } = await createProjectFixture({
+    workspaceId: workspace.id,
+  });
+  const [old, oldIdea, done, first, last] = await db
+    .insert(schema.taskTable)
+    .values([
+      {
+        projectId: past.id,
+        title: "Archived plan",
+        status: "to-do",
+        number: 1,
+      },
+      {
+        projectId: past.id,
+        title: "Archived idea",
+        status: "planned",
+        number: 2,
+      },
+      { projectId: project.id, title: "Finished", status: "done", number: 3 },
+      {
+        projectId: project.id,
+        title: "Start here",
+        status: "to-do",
+        number: 4,
+      },
+      { projectId: project.id, title: "Then here", status: "to-do", number: 5 },
+    ])
+    .returning();
+  for (const [task, kind] of [
+    [a, "matter"],
+    [b, "idea"],
+    [old, "matter"],
+    [oldIdea, "idea"],
+  ] as const)
+    expect(
+      (await request(`craft/task/${task.id}`, "PUT", { kind })).status,
+    ).toBe(200);
+  await db.insert(schema.taskRelationTable).values(
+    [old, done, first, last].map((task, i) => ({
+      sourceTaskId: a.id,
+      targetTaskId: task.id,
+      relationType: "subtask",
+      createdAt: new Date(1000 * i),
+    })),
+  );
+  await db
+    .update(schema.projectTable)
+    .set({ archivedAt: new Date() })
+    .where(eq(schema.projectTable.id, past.id));
+  const overview = await (
+    await request(`craft/workspace/${workspace.id}`)
+  ).json();
+  expect(overview.projects.map((p: { id: string }) => p.id)).toEqual([
+    project.id,
+  ]);
+  expect(
+    overview.items.find((i: { id: string }) => i.id === a.id),
+  ).toMatchObject({
+    subtaskCounts: { completed: 1, total: 3 },
+    nextStep: {
+      id: first.id,
+      title: first.title,
+      projectId: project.id,
+      status: "to-do",
+      doneStatus: "done",
+    },
+  });
+  for (const id of [past.id, old.id, oldIdea.id])
+    expect(JSON.stringify(overview)).not.toContain(id);
+  const upstream = vi.fn().mockResolvedValue(
+    Response.json({
+      choices: [
+        {
+          message: {
+            content: JSON.stringify({ summary: "OK", clusters: [] }),
+          },
+        },
+      ],
+    }),
+  );
+  vi.stubEnv("CRAFT_AI_API_KEY", "fixture");
+  vi.stubEnv("CRAFT_AI_BASE_URL", "https://example.org/v1");
+  vi.stubGlobal("fetch", upstream);
+  try {
+    await synthesize({ workspaceId: workspace.id, userId: user.id }, {});
+    const context = JSON.parse(
+      JSON.parse(upstream.mock.calls[0][1].body).messages[1].content,
+    );
+    expect(context.ideas).toMatchObject([{ id: b.id }]);
+    expect(context.matters).toMatchObject([{ id: a.id }]);
+    for (const id of [old.id, oldIdea.id])
+      expect(JSON.stringify(context)).not.toContain(id);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
+  expect((await request(path)).status).toBe(200);
+});
+it("preserves sourced clone checks across grants and rolls back only material done keys in order", async () => {
+  const { request, path, workspace, project, a, b } = await fixture();
+  const { project: restricted } = await createProjectFixture({
+    workspaceId: workspace.id,
+  });
+  const [source] = await db
+    .insert(schema.taskTable)
+    .values({ projectId: restricted.id, title: "Restricted" })
+    .returning();
+  const sourced = {
+      id: "z",
+      text: "private checklist",
+      sourceTaskId: source.id,
+    },
+    local = { id: "a", text: "local" };
+  const original = {
+    kind: "matter",
+    methodology: "Keep",
+    qualCriteria: [{ id: "q", text: "Required", done: true }],
+    materials: [
+      { ...sourced, done: true },
+      { ...local, done: false },
+    ],
+  };
+  expect((await request(path, "PUT", original)).status).toBe(200);
+  const stored = async (id: string) =>
+    (await db.select().from(table).where(eq(table.taskId, id)))[0].data;
+  const before = await stored(a.id);
+  expect(before.materials).toStrictEqual([{ ...sourced, done: true }, local]);
+  expect((await (await request(path)).json()).craft).toStrictEqual(before);
+  const clonePath = `craft/task/${b.id}`;
+  const clone = { ...sourced, id: "clone" };
+  expect(
+    (
+      await request(clonePath, "PUT", {
+        kind: "matter",
+        materials: [{ ...clone, done: false }],
+      })
+    ).status,
+  ).toBe(200);
+  const copy = await stored(b.id);
+  expect(copy.materials).toStrictEqual([clone]);
+  const { user: editor } = await createWorkspaceMember();
+  const scope = { workspaceId: workspace.id, userId: editor.id };
+  await db
+    .insert(schema.workspaceUserTable)
+    .values({ ...scope, role: "member", joinedAt: new Date() });
+  await db
+    .insert(schema.workspaceMemberAccessTable)
+    .values({ ...scope, projectAccess: "selected" });
+  await db
+    .insert(schema.workspaceMemberProjectTable)
+    .values({ ...scope, projectId: project.id });
+  mockAuthenticatedSession(editor);
+  expect((await (await request(clonePath)).json()).craft.materials).toEqual([]);
+  const overview = await (
+    await request(`craft/workspace/${workspace.id}`)
+  ).json();
+  expect(JSON.stringify(overview)).not.toContain(sourced.text);
+  expect(JSON.stringify(overview)).not.toContain(source.id);
+  expect(
+    (await request(clonePath, "PUT", { kind: "matter", materials: [clone] }))
+      .status,
+  ).toBe(403);
+  const rollback = sql.raw(
+    readFileSync(
+      new URL("../../scripts/rollback-craft-materials-r8.sql", import.meta.url),
+      "utf8",
+    ),
+  );
+  expect((await db.execute(rollback)).rowCount).toBe(1);
+  expect(await stored(a.id)).toStrictEqual({
+    ...before,
+    materials: [sourced, local],
+  });
+  expect(await stored(b.id)).toStrictEqual(copy);
+  expect((await db.execute(rollback)).rowCount).toBe(0);
+});
 it("round trips, resets and cascades", async () => {
   const { request, path, a } = await fixture();
   expect(await (await request(path)).json()).toMatchObject({ exists: false });

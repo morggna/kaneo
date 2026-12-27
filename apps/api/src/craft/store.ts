@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { boundedTaskRead, type TaskReadDatabase } from "../task/bounded-read";
-import { visibleSources, redactSources } from "./provenance";
+import { visibleSources, redactSources, storedMaterial } from "./provenance";
 import { and, eq, sql } from "drizzle-orm";
 import { pgTable, text, jsonb, timestamp } from "drizzle-orm/pg-core";
 import { HTTPException } from "hono/http-exception";
@@ -143,11 +143,14 @@ export async function writeTask(
         submitted.size + hidden.length > 100
       )
         throw conflict();
-      const materials = [...submitted.values()];
+      const materials = [...submitted.values()].map(storedMaterial);
       const result = { ...craft, materials };
       const values = {
         kind: craft.kind,
-        data: { ...result, materials: [...materials, ...hidden] },
+        data: {
+          ...result,
+          materials: [...materials, ...hidden.map(storedMaterial)],
+        },
         updatedAt: sql`now() AT TIME ZONE 'utc'`,
       };
       const [row] = await tx

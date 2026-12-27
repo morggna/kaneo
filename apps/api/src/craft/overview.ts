@@ -41,6 +41,7 @@ export async function overview(
   const read = async (db: TaskReadDatabase) => {
     const accessible = and(
       eq(p.workspaceId, workspaceId),
+      isNull(p.archivedAt),
       projectAccessCondition(userId, p.id),
     );
     const statuses = {
@@ -55,7 +56,10 @@ export async function overview(
           and(
             eq(edge.targetTaskId, t.id),
             eq(edge.relationType, "subtask"),
-            inArray(edge.sourceTaskId, visibleTasks(workspaceId, userId, db)),
+            inArray(
+              edge.sourceTaskId,
+              visibleTasks(workspaceId, userId, db, true),
+            ),
           ),
         ),
     );
@@ -68,9 +72,14 @@ export async function overview(
         ...statuses,
       })
       .from(p)
-      .where(and(accessible, isNull(p.archivedAt)))
+      .where(accessible)
       .orderBy(p.name);
-    const relations = await getWorkspaceTaskRelations(workspaceId, userId, db);
+    const relations = await getWorkspaceTaskRelations(
+      workspaceId,
+      userId,
+      db,
+      true,
+    );
     const rows = await db
       .select({
         id: t.id,
@@ -93,10 +102,7 @@ export async function overview(
       .where(
         and(
           accessible,
-          or(
-            isNotNull(table.taskId),
-            and(isNull(p.archivedAt), ne(t.status, "archived"), root),
-          ),
+          or(isNotNull(table.taskId), and(ne(t.status, "archived"), root)),
         ),
       )
       .orderBy(

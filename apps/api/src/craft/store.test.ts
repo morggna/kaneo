@@ -43,7 +43,7 @@ it("round-trips checked preparations while locking and preserving hidden sources
   const read = () => readTask("t", "w", "u", tx as never);
   tx.where.mockResolvedValueOnce([{ data }]);
   const initial = await read();
-  expect(initial.craft?.materials).toEqual([{ ...legacy, done: false }]);
+  expect(initial.craft?.materials).toEqual([legacy]);
   const save = (id: string) => {
     tx.where.mockReturnValueOnce(tx);
     m.locked.mockImplementationOnce(async (_, run) => ({

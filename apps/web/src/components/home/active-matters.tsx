@@ -3,9 +3,10 @@ import { useTranslation } from "react-i18next";
 import { Pause, Play } from "lucide-react";
 import { useGetWorkspaceCraft, useSaveCraft } from "@/hooks/use-craft";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
-import type { Craft, Item, Overview } from "@/fetchers/craft";
+import { useState } from "react";
+import { getTaskCraft, type Item, type Overview } from "@/fetchers/craft";
 import { toast } from "@/lib/toast";
-import { active } from "../craft/model";
+import { active, met } from "../craft/model";
 import { TaskCheck } from "../craft/task-check";
 import { MetricEditor } from "../craft/metric-editor";
 import { useCelebration } from "../craft/use-celebration";
@@ -48,6 +49,46 @@ export function ActiveMatters({ workspaceId }: { workspaceId: string }) {
   const { canUpdateTasks } = useWorkspacePermission();
   const editable = canUpdateTasks();
   const { celebrate, burst } = useCelebration();
+  const [busy, setBusy] = useState(false);
+  async function change(
+    id: string,
+    edit: { dormant: boolean } | { metricId: string; node: HTMLElement },
+  ) {
+    if (busy || !editable) return;
+    setBusy(true);
+    try {
+      const { craft } = await getTaskCraft(id);
+      if (craft?.kind !== "matter") throw new Error("Plan changed");
+      if ("dormant" in edit) {
+        await save.mutateAsync({
+          taskId: id,
+          craft: { ...craft, dormant: edit.dormant },
+        });
+        return;
+      }
+      const metric = craft.quantMetrics.find((m) => m.id === edit.metricId);
+      if (!metric) throw new Error("Goal removed");
+      const next = {
+        ...metric,
+        current: Number((metric.current + metric.step).toPrecision(14)),
+      };
+      if (!Number.isFinite(next.current)) throw new Error("Invalid progress");
+      await save.mutateAsync({
+        taskId: id,
+        craft: {
+          ...craft,
+          quantMetrics: craft.quantMetrics.map((m) =>
+            m === metric ? next : m,
+          ),
+        },
+      });
+      if (!met(metric) && met(next)) celebrate(edit.node);
+    } catch {
+      toast.error(t("tasks:craft.error"));
+    } finally {
+      setBusy(false);
+    }
+  }
   if (!data) return null;
   const pending = data.items.filter(active),
     rest = data.items.filter(
@@ -61,11 +102,6 @@ export function ActiveMatters({ workspaceId }: { workspaceId: string }) {
   function card(item: Item) {
     const c = item.craft;
     if (!c || !data) return null;
-    const change = (patch: Partial<Craft>) =>
-      save.mutate(
-        { taskId: item.id, craft: { ...c, ...patch } },
-        { onError: () => toast.error(t("tasks:craft.error")) },
-      );
     const n = item.subtaskCounts;
     return (
       <article
@@ -105,8 +141,8 @@ export function ActiveMatters({ workspaceId }: { workspaceId: string }) {
                   ? "ml-auto"
                   : "ml-auto sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
               }
-              disabled={save.isPending}
-              onClick={() => change({ dormant: !c.dormant })}
+              disabled={busy}
+              onClick={() => void change(item.id, { dormant: !c.dormant })}
             >
               {c.dormant ? <Play /> : <Pause />}
               {t(c.dormant ? "tasks:craft.resume" : "tasks:craft.pause")}
@@ -119,17 +155,17 @@ export function ActiveMatters({ workspaceId }: { workspaceId: string }) {
           <>
             {(c.qualCriteria.length > 0 || c.quantMetrics.length > 0) && (
               <fieldset
-                disabled={!editable || save.isPending}
+                disabled={!editable || busy}
                 className="flex min-w-0 flex-wrap items-center gap-2"
               >
                 <span className="truncate text-sm text-muted-foreground">
                   {c.qualCriteria[0]?.text}
                 </span>
                 <MetricEditor
-                  compact
                   metrics={c.quantMetrics}
-                  celebrate={celebrate}
-                  change={(quantMetrics) => change({ quantMetrics })}
+                  onIncrement={(metricId, node) =>
+                    void change(item.id, { metricId, node })
+                  }
                 />
               </fieldset>
             )}

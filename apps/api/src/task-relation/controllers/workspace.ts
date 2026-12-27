@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import db from "../../database";
 import {
   taskTable as task,
@@ -11,6 +11,7 @@ export function visibleTasks(
   workspaceId: string,
   userId: string,
   reader: Pick<typeof db, "select"> = db,
+  activeOnly = false,
 ) {
   return reader
     .select({ id: task.id })
@@ -19,6 +20,7 @@ export function visibleTasks(
     .where(
       and(
         eq(project.workspaceId, workspaceId),
+        activeOnly ? isNull(project.archivedAt) : undefined,
         projectAccessCondition(userId, project.id),
       ),
     );
@@ -27,8 +29,9 @@ export async function getWorkspaceTaskRelations(
   workspaceId: string,
   userId: string,
   reader: Pick<typeof db, "select"> = db,
+  activeOnly = false,
 ) {
-  const visible = visibleTasks(workspaceId, userId, reader);
+  const visible = visibleTasks(workspaceId, userId, reader, activeOnly);
   const rows = await reader
     .select({
       id: edge.id,

@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { taskTable, projectTable } from "../database/schema";
 import type { TaskReadDatabase } from "../task/bounded-read";
@@ -27,6 +27,7 @@ export async function visibleSources(
       and(
         inArray(taskTable.id, [...ids]),
         eq(projectTable.workspaceId, workspaceId),
+        isNull(projectTable.archivedAt),
         projectAccessCondition(userId, projectTable.id),
       ),
     );
@@ -51,14 +52,21 @@ export async function visibleSources(
     throw new HTTPException(403, { message: "Material source unavailable" });
   return new Set(rows.map((r) => r.id));
 }
+// Unchecked preparations retain the exact r8 shape, including provenance.
+export function storedMaterial({
+  done,
+  ...material
+}: Craft["materials"][number]) {
+  return done ? { ...material, done: true } : material;
+}
 export function redactSources(
   craft: Craft,
   visible: ReadonlySet<string>,
 ): Craft {
   return {
     ...craft,
-    materials: craft.materials.filter(
-      (m) => m.sourceTaskId == null || visible.has(m.sourceTaskId),
-    ),
+    materials: craft.materials
+      .filter((m) => m.sourceTaskId == null || visible.has(m.sourceTaskId))
+      .map(storedMaterial),
   };
 }

@@ -15,6 +15,10 @@ import { useUpdateTaskStatus } from "@/hooks/mutations/task/use-update-task-stat
 import { inboxOf, openIdeas } from "./model";
 import { assertCurrent, mergeDraft, newSteps } from "./use-apply-proposal";
 
+// The API rejects either endpoint order for the same relation type.
+function relationKey(a: string, b: string, type: string) {
+  return JSON.stringify([...[a, b].sort(), type]);
+}
 function empty(c: Craft) {
   return (
     c.kind === "idea" &&
@@ -96,7 +100,7 @@ export function useApplySynthesis(workspaceId: string) {
     });
     const existing = new Set(
       data.relations.map((e) =>
-        JSON.stringify([e.sourceTaskId, e.targetTaskId, e.relationType]),
+        relationKey(e.sourceTaskId, e.targetTaskId, e.relationType),
       ),
     );
     async function connect(
@@ -104,7 +108,7 @@ export function useApplySynthesis(workspaceId: string) {
       targetTaskId: string,
       relationType: Synthesis["relations"][number]["relationType"] | "subtask",
     ) {
-      const key = JSON.stringify([sourceTaskId, targetTaskId, relationType]);
+      const key = relationKey(sourceTaskId, targetTaskId, relationType);
       if (sourceTaskId === targetTaskId || existing.has(key)) return;
       await link.mutateAsync({ sourceTaskId, targetTaskId, relationType });
       existing.add(key);

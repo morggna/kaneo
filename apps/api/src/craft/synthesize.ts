@@ -68,7 +68,10 @@ export async function synthesize(
   input: z.infer<typeof synthesizeInput>,
 ) {
   const data = await triageContext(workspaceId, userId);
+  // The snapshot's projects are restricted to visible, non-archived projects.
+  const activeProjects = new Set(data.projects.map((p) => p.id));
   const ideas = openIdeas(data)
+    .filter((i) => activeProjects.has(i.projectId))
     .slice(0, 60)
     .map(({ id, title, projectId }) => ({
       id,
@@ -86,7 +89,10 @@ export async function synthesize(
     };
   const matters = data.items
     .flatMap((i) =>
-      i.craft?.kind === "matter" && !i.isCompleted && i.status !== "archived"
+      activeProjects.has(i.projectId) &&
+      i.craft?.kind === "matter" &&
+      !i.isCompleted &&
+      i.status !== "archived"
         ? [
             {
               id: i.id,
@@ -126,14 +132,18 @@ export async function synthesize(
     relations,
   });
   const surviving = new Set<string>();
+  const seenMatters = new Set<string>();
   const clusters = result.clusters.flatMap((c) => {
     if (surviving.has(c.id)) return [];
     const itemIds = c.itemIds.filter((item) => remaining.delete(item));
     const existingMatterId =
-      c.existingMatterId && targets.has(c.existingMatterId)
+      c.existingMatterId &&
+      targets.has(c.existingMatterId) &&
+      !seenMatters.has(c.existingMatterId)
         ? c.existingMatterId
         : undefined;
     if (!itemIds.length && !existingMatterId) return [];
+    if (existingMatterId) seenMatters.add(existingMatterId);
     surviving.add(c.id);
     const duplicateIds = [...new Set(c.duplicateIds)].filter((item) =>
       itemIds.includes(item),

@@ -20,6 +20,8 @@ import { Studio } from "./studio";
 import { TaskCraftPanel } from "./task-craft-panel";
 import type { Craft, Item } from "@/fetchers/craft";
 const m = vi.hoisted(() => ({
+  fresh: vi.fn(),
+  refetch: vi.fn(),
   status: vi.fn(),
   save: vi.fn(),
   link: vi.fn(),
@@ -103,13 +105,16 @@ vi.mock("react-i18next", () => ({
     t: (key: string) => key,
   }),
 }));
-vi.mock("@/fetchers/craft", () => ({ triageIdeas: m.triage }));
+vi.mock("@/fetchers/craft", () => ({
+  triageIdeas: m.triage,
+  getTaskCraft: m.fresh,
+}));
 vi.mock("./use-apply-proposal", () => ({
   useApplyProposal: () => ({ digest: m.digest }),
 }));
 vi.mock("@/hooks/use-craft", () => ({
   useGetWorkspaceCraft: () => ({ data }),
-  useTaskCraft: () => ({ data: { craft } }),
+  useTaskCraft: () => ({ data: { craft }, refetch: m.refetch }),
   useSaveCraft: () => ({ mutate: m.save, mutateAsync: m.save }),
 }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
@@ -425,25 +430,85 @@ it("checks prep independently and keeps the step cue accurate", () => {
   });
 });
 it("creates a fresh plan with the saved lesson and unchecked prep", async () => {
+  const original = craft.materials;
+  craft.materials = [
+    { id: "restricted", text: "Shoes", sourceTaskId: "source", done: true },
+  ];
   m.create.mockResolvedValue({ id: "fresh" });
   render(<Studio workspaceId="w" view="library" />);
   fireEvent.click(screen.getByText("tasks:craft.reuseNew"));
+  try {
+    await waitFor(() =>
+      expect(m.save).toHaveBeenCalledWith({
+        taskId: "fresh",
+        craft: {
+          kind: "matter",
+          methodology: "repeat",
+          materials: [
+            expect.objectContaining({
+              id: expect.not.stringMatching(/^restricted$/),
+              text: "Shoes",
+              sourceTaskId: "source",
+              done: false,
+            }),
+          ],
+        },
+      }),
+    );
+  } finally {
+    craft.materials = original;
+  }
+});
+it("discards a failed draft and reloads the server document without replaying the write", async () => {
+  m.save.mockImplementationOnce((_payload, callbacks) => callbacks.onError());
+  render(<TaskCraftPanel task={task} workspaceId="w" />);
+  fireEvent.click(screen.getByRole("checkbox", { name: "Shoes" }));
+  await waitFor(() => expect(m.refetch).toHaveBeenCalledOnce());
+  expect(screen.getByRole("checkbox", { name: "Shoes" })).toHaveAttribute(
+    "aria-checked",
+    "false",
+  );
+  expect(screen.queryByText("tasks:craft.retry")).toBeNull();
+  expect(m.save).toHaveBeenCalledOnce();
+});
+it("changes only dormant on the freshly read plan and skips missing metrics", async () => {
+  const latest = { ...craft, methodology: "Revised", quantMetrics: [] };
+  m.fresh.mockResolvedValue({ craft: latest });
+  render(<ActiveMatters workspaceId="w" />);
+  fireEvent.click(screen.getAllByLabelText("distance +")[0]);
+  await waitFor(() =>
+    expect(screen.getAllByText("tasks:craft.pause")[0]).toBeEnabled(),
+  );
+  expect(m.save).not.toHaveBeenCalled();
+  fireEvent.click(screen.getAllByText("tasks:craft.pause")[0]);
   await waitFor(() =>
     expect(m.save).toHaveBeenCalledWith({
-      taskId: "fresh",
-      craft: {
-        kind: "matter",
-        methodology: "repeat",
-        materials: [expect.objectContaining({ text: "Shoes", done: false })],
-      },
+      taskId: "a",
+      craft: { ...latest, dormant: true },
     }),
   );
+  expect(m.fresh).toHaveBeenCalledTimes(2);
 });
-it("shows a direct link, nudges a metric and completes the next step on Home", () => {
+it("shows a direct link, nudges a fresh metric and completes the next step on Home", async () => {
+  const latest = {
+    ...craft,
+    methodology: "Concurrent change",
+    quantMetrics: [{ ...craft.quantMetrics[0], current: 5, step: 2 }],
+  };
+  m.fresh.mockResolvedValue({ craft: latest });
   render(<ActiveMatters workspaceId="w" />);
   expect(screen.getByText(/tasks:craft.boost/)).toBeVisible();
   fireEvent.click(screen.getAllByLabelText("distance +")[0]);
-  expect(m.save.mock.calls[0][0].craft.quantMetrics[0].current).toBe(2);
+  await waitFor(() =>
+    expect(m.save).toHaveBeenCalledWith({
+      taskId: "a",
+      craft: {
+        ...latest,
+        quantMetrics: [{ ...latest.quantMetrics[0], current: 7 }],
+      },
+    }),
+  );
+  expect(m.fresh).toHaveBeenCalledExactlyOnceWith("a");
   fireEvent.click(screen.getAllByRole("checkbox", { name: "Next walk" })[0]);
   expect(m.status).toHaveBeenCalledWith(
     { id: "s", status: "done", projectId: "p" },

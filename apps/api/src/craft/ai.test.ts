@@ -20,12 +20,13 @@ vi.mock("../utils/workspace-access-middleware", () => ({
 vi.mock("./store", () => ({}));
 vi.mock("./ai-context", () => {
   const triageContext = async () => ({
-    projects: [],
+    projects: [{ id: "p", name: "Inbox", slug: "INB" }],
     relations: [],
     items: [
-      { id: "i", title: "idea", craft: { kind: "idea" } },
+      { id: "i", projectId: "p", title: "idea", craft: { kind: "idea" } },
       {
         id: "m",
+        projectId: "p",
         title: "matter",
         craft: { kind: "matter", methodology: "", precipitations: [] },
       },

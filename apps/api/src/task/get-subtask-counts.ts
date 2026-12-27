@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   columnTable,
   projectTable,
@@ -58,6 +58,7 @@ export async function getSubtaskCounts(
         inArray(taskRelationTable.sourceTaskId, taskIds),
         eq(taskRelationTable.relationType, "subtask"),
         eq(projectTable.workspaceId, workspaceId),
+        isNull(projectTable.archivedAt),
         publicOnly ? eq(projectTable.isPublic, true) : undefined,
         userId ? projectAccessCondition(userId, projectTable.id) : undefined,
       ),

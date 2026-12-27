@@ -45,9 +45,10 @@ export function Archive({
           kind: "matter",
           methodology,
           materials:
-            item.craft?.materials.map(({ text }) => ({
+            item.craft?.materials.map(({ text, sourceTaskId }) => ({
               id: crypto.randomUUID(),
               text,
+              sourceTaskId,
               done: false,
             })) ?? [],
         },
