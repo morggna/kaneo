@@ -13,7 +13,7 @@ export function TaskCheck({ item }: { item: Item }) {
     <CompletionCheckbox
       label={item.title}
       checked={preview ?? item.isCompleted}
-      disabled={!status || mutation.isPending}
+      disabled={!status || mutation.isPending || item.status === "archived"}
       onToggle={() => {
         if (!status) return;
         set(!item.isCompleted);

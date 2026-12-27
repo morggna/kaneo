@@ -16635,6 +16635,36 @@
 						},
 						"add": {
 							"type": "string"
+						},
+						"subtitle": {
+							"type": "string"
+						},
+						"back": {
+							"type": "string"
+						},
+						"basics": {
+							"type": "string"
+						},
+						"acceptance": {
+							"type": "string"
+						},
+						"history": {
+							"type": "string"
+						},
+						"met": {
+							"type": "string"
+						},
+						"intro": {
+							"type": "string"
+						},
+						"finish": {
+							"type": "string"
+						},
+						"inject": {
+							"type": "string"
+						},
+						"direction": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -16710,7 +16740,17 @@
 						"saved",
 						"saving",
 						"more",
-						"add"
+						"add",
+						"subtitle",
+						"back",
+						"basics",
+						"acceptance",
+						"history",
+						"met",
+						"intro",
+						"finish",
+						"inject",
+						"direction"
 					]
 				}
 			},

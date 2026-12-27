@@ -3925,7 +3925,17 @@
 			"to": "Target",
 			"unit": "Unit",
 			"upgrade": "Promote to matter (principles · route · acceptance)",
-			"verify": "Verify"
+			"verify": "Verify",
+			"acceptance": "Acceptance criteria",
+			"back": "Back to Craft Studio",
+			"basics": "Principles & materials",
+			"direction": "Target direction",
+			"finish": "Save and archive task",
+			"history": "Iterations & takeaways",
+			"inject": "Add material",
+			"intro": "Capture an idea now. Define steps and criteria when ready.",
+			"met": "Met",
+			"subtitle": "Capture ideas, iterate on what matters and plan with AI."
 		}
 	},
 	"invitations": {

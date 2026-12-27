@@ -1,9 +1,13 @@
+import { Button } from "@/components/ui/button";
+import { Pause, Play } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Bar } from "./controls";
 import { useTranslation } from "react-i18next";
 import type { Item, Overview } from "@/fetchers/craft";
 import { useSaveCraft } from "@/hooks/use-craft";
 import { AiAction } from "./ai-action";
 import { TaskCheck } from "./task-check";
-import { action, met, ratio, stages } from "./model";
+import { met, ratio, stages } from "./model";
 export function MatterCard({
   item,
   data,
@@ -24,18 +28,32 @@ export function MatterCard({
   const index = stages.indexOf(c.stage);
   const { completed, total } = item.subtaskCounts;
   return (
-    <article className="relative space-y-4 rounded-2xl border bg-card p-5 shadow-sm transition-shadow hover:shadow-md">
+    <article
+      className={`group relative min-w-0 space-y-4 rounded-xl border border-border/70 p-5 transition-all hover:border-border hover:shadow-sm ${c.dormant ? "border-dashed bg-muted/30" : "bg-card"}`}
+    >
       <header className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="rounded-md bg-muted px-2 py-1">
+        <span className="max-w-40 truncate rounded-full bg-muted px-2 py-1">
           {item.projectName}
         </span>
-        <span className="text-emerald-600 dark:text-emerald-400">
-          0{index + 1} {t(`tasks:craft.${c.stage}`)} · v{c.version}
-        </span>
+        <Badge
+          variant={c.dormant ? "warning" : "success"}
+          className="rounded-full px-2"
+        >
+          {c.dormant
+            ? t("tasks:craft.dormant")
+            : `0${index + 1} ${t(`tasks:craft.${c.stage}`)}`}{" "}
+          · v{c.version}
+        </Badge>
         {editable && (
-          <button
+          <Button
+            variant="ghost"
+            size="icon-xs"
             type="button"
-            className={`${action} relative z-10 ml-auto`}
+            aria-label={t(
+              c.dormant ? "tasks:craft.resume" : "tasks:craft.pause",
+            )}
+            title={t(c.dormant ? "tasks:craft.resume" : "tasks:craft.pause")}
+            className="ml-auto text-muted-foreground transition-opacity pointer-fine:opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
             disabled={save.isPending}
             onClick={() =>
               save.mutate({
@@ -44,8 +62,8 @@ export function MatterCard({
               })
             }
           >
-            {t(c.dormant ? "tasks:craft.resume" : "tasks:craft.pause")}
-          </button>
+            {c.dormant ? <Play /> : <Pause />}
+          </Button>
         )}
       </header>
       <div className="flex items-center gap-2">
@@ -54,56 +72,65 @@ export function MatterCard({
             <TaskCheck item={item} />
           </span>
         )}
-        <button
+        <Button
+          variant="ghost"
+          size="xs"
           type="button"
-          className="break-all text-left text-lg font-semibold after:absolute after:inset-0"
+          className="h-auto min-w-0 shrink whitespace-normal break-words px-0 text-left text-[15px] font-semibold leading-snug text-foreground hover:bg-transparent hover:underline sm:text-[15px]"
           onClick={() => open(item.id)}
         >
           {item.title}
-        </button>
+        </Button>
       </div>
-      <div className="flex gap-1">
+      <div className="flex gap-1.5">
         {stages.map((s, i) => (
           <span
             key={s}
+            title={`0${i + 1} ${t(`tasks:craft.${s}`)}`}
             className={`h-1 flex-1 rounded-full ${i <= index ? "bg-emerald-500" : "bg-muted"}`}
           />
         ))}
       </div>
       <div className="flex items-center gap-2 text-xs tabular-nums">
         <span>{t("tasks:craft.progress")}</span>
-        <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full rounded-full bg-linear-to-r from-teal-400 to-emerald-600 transition-all duration-500"
-            style={{ width: `${c.progress}%` }}
-          />
-        </div>
+        <Bar value={c.progress} muted={c.dormant} className="flex-1" />
         {c.progress}%
       </div>
-      <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
-        <span>
-          {t("tasks:craft.quant")} {c.quantMetrics.filter(met).length}/
-          {c.quantMetrics.length}
-        </span>
-        <span>
-          {t("tasks:craft.qual")} {c.qualCriteria.filter((q) => q.done).length}/
-          {c.qualCriteria.length}
-        </span>
-        <span>
-          {t("tasks:craft.route")} {completed}/{total}
-        </span>
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            ["quant", c.quantMetrics.filter(met).length, c.quantMetrics.length],
+            [
+              "qual",
+              c.qualCriteria.filter((q) => q.done).length,
+              c.qualCriteria.length,
+            ],
+            ["route", completed, total],
+          ] as const
+        ).map(([key, n, max]) => (
+          <span
+            key={key}
+            className={`rounded-lg px-2.5 py-1.5 text-xs tabular-nums ${max && n === max ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-muted/50 text-muted-foreground"}`}
+          >
+            {t(`tasks:craft.${key}`)} {n}/{max}
+          </span>
+        ))}
       </div>
       {!!c.quantMetrics.length && (
-        <div className="grid gap-1">
-          {c.quantMetrics.map((m) => (
+        <div className="grid gap-2">
+          {c.quantMetrics.slice(0, 2).map((m) => (
             <div className="flex items-center gap-2 text-xs" key={m.id}>
               <span className="w-1/3 truncate">{m.label}</span>
-              <progress
-                className="h-1 flex-1 accent-teal-500"
-                value={ratio(m)}
-                max={100}
-              />
-              {m.current}/{m.target} {m.unit}
+              <Bar value={ratio(m)} className="h-1 flex-1" muted={!met(m)} />
+              <span
+                className={
+                  met(m)
+                    ? "text-emerald-700 dark:text-emerald-300"
+                    : "text-muted-foreground"
+                }
+              >
+                {m.current}/{m.target} {m.unit}
+              </span>
             </div>
           ))}
         </div>
@@ -119,10 +146,18 @@ export function MatterCard({
           const out = e.sourceTaskId === item.id;
           const other = out ? e.targetTaskId : e.sourceTaskId;
           return (
-            <span className="rounded-full bg-muted px-2 py-1" key={e.id}>
-              {out ? "↗" : "↙"} {t(`tasks:relations.${k}`)}:{" "}
-              {data.items.find((i) => i.id === other)?.title ?? other}
-            </span>
+            <Button
+              variant="ghost"
+              size="xs"
+              key={e.id}
+              className={`max-w-full rounded-full px-2 hover:brightness-90 ${{ boosts: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300", hinders: "bg-amber-500/10 text-amber-700 dark:text-amber-300", reuses: "bg-blue-500/10 text-blue-700 dark:text-blue-300", blocks: "bg-rose-500/10 text-rose-700 dark:text-rose-300", related: "bg-muted" }[k]}`}
+              onClick={() => open(other)}
+            >
+              <span className="truncate">
+                {out ? "↗" : "↙"} {t(`tasks:relations.${k}`)} ·{" "}
+                {data.items.find((i) => i.id === other)?.title ?? other}
+              </span>
+            </Button>
           );
         })}
         <span className="relative z-10 ml-auto">

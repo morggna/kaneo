@@ -1,6 +1,8 @@
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { action, field } from "./model";
+import { Plus } from "lucide-react";
 export function Composer({
   label,
   max,
@@ -22,8 +24,8 @@ export function Composer({
   }
   return (
     <div className="flex gap-2">
-      <input
-        className={`${field} flex-1`}
+      <Input
+        className="min-w-0 flex-1"
         aria-label={label}
         placeholder={disabled ? t("tasks:craft.limit") : label}
         disabled={disabled}
@@ -41,14 +43,17 @@ export function Composer({
           }
         }}
       />
-      <button
+      <Button
+        variant="outline"
+        size="xs"
         type="button"
-        className={action}
+
         onClick={add}
         disabled={disabled || !text.trim()}
       >
+        <Plus />
         {t("tasks:craft.add")}
-      </button>
+      </Button>
     </div>
   );
 }

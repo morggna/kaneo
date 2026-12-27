@@ -122,8 +122,9 @@ it("edits stages and celebrates only a newly met metric", () => {
     }),
     expect.anything(),
   );
-  fireEvent.click(screen.getByText("+"));
-  fireEvent.click(screen.getByText("+"));
+  fireEvent.click(screen.getByText("tasks:craft.acceptance"));
+  fireEvent.click(screen.getByLabelText("distance +"));
+  fireEvent.click(screen.getByLabelText("distance +"));
   expect(m.sound).toHaveBeenCalledTimes(1);
   expect(
     document.body.querySelector(":scope > [data-completion-burst]"),
@@ -153,19 +154,15 @@ it("captures an Inbox idea only after IME commits", async () => {
     }),
   );
 });
-it("inspects and edits directed graph links", () => {
+it("inspects and edits directed graph links", async () => {
   render(<Studio workspaceId="w" />);
   fireEvent.click(screen.getByText("tasks:craft.graph"));
   expect(document.querySelector('[data-edge="boosts"]')).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Walk" }));
   fireEvent.click(screen.getByText("common:actions.delete"));
   expect(m.remove).toHaveBeenCalledWith("r");
-  fireEvent.change(screen.getByLabelText("tasks:craft.to"), {
-    target: { value: "b" },
-  });
-  fireEvent.change(screen.getByLabelText("tasks:craft.link"), {
-    target: { value: "hinders" },
-  });
+  await choose("to", "Run");
+  await choose("link", "tasks:relations.hinders");
   fireEvent.click(screen.getByRole("button", { name: "tasks:craft.link" }));
   expect(m.link).toHaveBeenCalledWith(
     { sourceTaskId: "a", targetTaskId: "b", relationType: "hinders" },
@@ -175,9 +172,9 @@ it("inspects and edits directed graph links", () => {
 it("reuses a snapshot with an edge and provenance", async () => {
   render(<Studio workspaceId="w" />);
   fireEvent.click(screen.getByText("tasks:craft.archive"));
-  fireEvent.change(screen.getByLabelText("tasks:craft.reuse"), {
-    target: { value: "b" },
-  });
+  await choose("reuse", "[INB · Inbox] Run");
+  expect(m.link).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("tasks:craft.inject"));
   expect(m.link).toHaveBeenCalledWith({
     sourceTaskId: "b",
     targetTaskId: "a",
@@ -195,7 +192,7 @@ it("reuses a snapshot with an edge and provenance", async () => {
   );
 });
 
-it("drops orphan edges and rejects stale inspector and builder endpoints after a refresh", () => {
+it("drops orphan edges and rejects stale inspector and builder endpoints after a refresh", async () => {
   const second = { ...task, id: "b", title: "Run" };
   const edge = {
     id: "r",
@@ -218,18 +215,121 @@ it("drops orphan edges and rejects stale inspector and builder endpoints after a
   expect(screen.queryByText("orphan-id")).toBeNull();
   expect(document.querySelectorAll("[data-edge]")).toHaveLength(1);
   fireEvent.click(screen.getByRole("button", { name: "Walk" }));
-  fireEvent.change(screen.getByLabelText("tasks:craft.to"), {
-    target: { value: "b" },
-  });
+  await choose("to", "Run");
   const submit = screen.getByRole("button", { name: "tasks:craft.link" });
+  expect(submit).toBeDisabled();
+  await choose("link", "tasks:relations.reuses");
   expect(submit).toBeEnabled();
   view.rerender(graph([task]));
-  expect(screen.getByLabelText("tasks:craft.to")).toHaveValue("");
+  expect(screen.getByLabelText("tasks:craft.to")).toHaveAttribute(
+    "data-placeholder",
+  );
   expect(submit).toBeDisabled();
   expect(document.querySelectorAll("[data-edge]")).toHaveLength(0);
   view.rerender(graph([second]));
   expect(screen.queryByText("tasks:craft.open")).toBeNull();
-  expect(screen.getByLabelText("tasks:craft.from")).toHaveValue("");
+  expect(screen.getByLabelText("tasks:craft.from")).toHaveAttribute(
+    "data-placeholder",
+  );
   fireEvent.click(submit);
   expect(m.link).not.toHaveBeenCalled();
+});
+
+async function choose(key: string, name: string) {
+  const trigger = screen.getByRole("combobox", { name: `tasks:craft.${key}` });
+  fireEvent.click(trigger);
+  const option = await screen.findByRole("option", { name });
+  fireEvent.pointerDown(option);
+  fireEvent.click(option);
+}
+it("saves a snapshot before beginning the next version", () => {
+  render(<TaskCraftPanel task={task} workspaceId="w" />);
+  fireEvent.click(screen.getByText("tasks:craft.history"));
+  fireEvent.click(screen.getByText("tasks:craft.snapshot"));
+  fireEvent.change(screen.getByPlaceholderText("tasks:craft.takeaway"), {
+    target: { value: "Short walks" },
+  });
+  fireEvent.click(screen.getByText("tasks:craft.restart"));
+  expect(m.save).toHaveBeenCalledWith(
+    expect.objectContaining({
+      craft: expect.objectContaining({
+        version: 2,
+        progress: 0,
+        precipitations: [
+          craft.precipitations[0],
+          expect.objectContaining({
+            version: 1,
+            methodTakeaway: "Short walks",
+            quantSummary: "distance: 1/2 km",
+          }),
+        ],
+      }),
+    }),
+    expect.anything(),
+  );
+});
+it("adds an upper-bound metric via the native picker", async () => {
+  render(<TaskCraftPanel task={task} workspaceId="w" />);
+  fireEvent.click(screen.getByText("tasks:craft.acceptance"));
+  fireEvent.click(screen.getByRole("button", { name: "tasks:craft.metric" }));
+  await choose("direction", "tasks:craft.at_most");
+  fireEvent.change(screen.getByLabelText("tasks:craft.label"), {
+    target: { value: "Minutes" },
+  });
+  fireEvent.change(screen.getByLabelText("tasks:craft.target"), {
+    target: { value: "15" },
+  });
+  fireEvent.click(
+    screen.getAllByRole("button", { name: "tasks:craft.metric" })[1],
+  );
+  expect(m.save).toHaveBeenCalledWith(
+    expect.objectContaining({
+      craft: expect.objectContaining({
+        quantMetrics: [
+          craft.quantMetrics[0],
+          expect.objectContaining({ direction: "at_most", target: 15 }),
+        ],
+      }),
+    }),
+    expect.anything(),
+  );
+});
+it("keeps composers across tabs and collapses the studio", () => {
+  render(<TaskCraftPanel task={task} workspaceId="w" />);
+  const input = screen.getByPlaceholderText("tasks:craft.pool");
+  fireEvent.change(input, { target: { value: "draft" } });
+  fireEvent.click(screen.getByText("tasks:craft.history"));
+  expect(input).not.toBeVisible();
+  fireEvent.click(screen.getByText("tasks:craft.snapshot"));
+  expect(screen.getByLabelText("tasks:craft.summary")).toHaveValue(
+    "distance: 1/2 km",
+  );
+  fireEvent.click(screen.getByText("tasks:craft.basics"));
+  expect(input).toHaveValue("draft");
+  fireEvent.click(screen.getByText("tasks:craft.title"));
+  expect(input).not.toBeVisible();
+  expect(document.querySelector("details,progress,select")).toBeNull();
+});
+it("layers sources, hubs and sinks without stacking cards", () => {
+  const items = Array.from({ length: 7 }, (_, i) => ({
+    ...task,
+    id: String(i),
+    title: `T${i}`,
+  }));
+  const relations = items.slice(1).map(({ id }) => ({
+    id,
+    sourceTaskId: id === "1" ? "0" : "1",
+    targetTaskId: id,
+    relationType: "boosts" as const,
+  }));
+  render(
+    <Graph editable open={vi.fn()} data={{ projects: [], items, relations }} />,
+  );
+  expect(screen.getByLabelText("T0")).toHaveAttribute("data-layer", "0");
+  expect(screen.getByLabelText("T1")).toHaveAttribute("data-layer", "1");
+  const sinks = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-layer="2"]'),
+  );
+  expect(new Set(sinks.map((n) => n.style.top)).size).toBe(5);
+  expect(document.querySelector("select,progress")).toBeNull();
 });

@@ -1,3 +1,16 @@
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Compass,
+  Lightbulb,
+  Network,
+  Archive as ArchiveIcon,
+  ArrowLeft,
+  Plus,
+  ChevronDown,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Picker } from "./controls";
 import { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useGetWorkspaceCraft, useSaveCraft } from "@/hooks/use-craft";
@@ -8,7 +21,7 @@ import useGetTask from "@/hooks/queries/task/use-get-task";
 import type { Item } from "@/fetchers/craft";
 import { toast } from "@/lib/toast";
 import TaskDetailsContent from "../task/task-details-content";
-import { action, active, field, primary } from "./model";
+import { active } from "./model";
 import { MatterCard } from "./matter-card";
 import { TaskCheck } from "./task-check";
 import { Graph } from "./graph";
@@ -26,6 +39,7 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
   const create = useCreateTask();
   const save = useSaveCraft(workspaceId);
   const status = useUpdateTaskStatus();
+  const [showRest, setShowRest] = useState(true);
   const [adding, setAdding] = useState(false);
   const [projectId, setProject] = useState("");
   const [text, setText] = useState("");
@@ -35,9 +49,14 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
   }, [adding, tab, focus]);
   if (isError)
     return (
-      <button type="button" onClick={() => void refetch()}>
+      <Button
+        variant="ghost"
+        size="xs"
+        type="button"
+        onClick={() => void refetch()}
+      >
         {t("common:error.tryAgain")}
-      </button>
+      </Button>
     );
   if (!data) return <p>{t("common:empty.loading")}</p>;
   const { items, projects } = data;
@@ -59,10 +78,9 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
         (!i.craft && i.status === "planned" && i.projectId === inbox?.id)),
   );
   const candidates = items.filter((i) => !i.isCompleted && !i.craft);
-  const assets = items.reduce(
-    (n, i) => n + (i.craft?.precipitations.length ?? 0),
-    0,
-  );
+  const assets = items
+    .filter((i) => i.craft?.kind === "matter")
+    .reduce((n, i) => n + (i.craft?.precipitations.length ?? 0), 0);
   const busy = create.isPending || save.isPending;
   async function capture() {
     if (!project || !text.trim() || busy) return;
@@ -92,9 +110,11 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
     }
   }
   const promote = (i: Item) => (
-    <button
+    <Button
+      variant="ghost"
+      size="xs"
       type="button"
-      className={action}
+
       disabled={busy}
       onClick={() =>
         save.mutate(
@@ -106,8 +126,9 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
         )
       }
     >
+      <Compass />
       {t("tasks:craft.promote")}
-    </button>
+    </Button>
   );
   const cards = (rows: Item[]) => (
     <div className="grid gap-4 md:grid-cols-2">
@@ -124,10 +145,12 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
     </div>
   );
   const form = editable && canCreateTasks() && (
-    <div className="flex flex-wrap items-center gap-2">
-      <input
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-2 shadow-xs focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20">
+      <Lightbulb className="ml-2 size-4 text-amber-500" />
+      <Input
+        unstyled
         ref={input}
-        className={`${field} min-w-48 flex-1`}
+        className="min-w-40 flex-1 text-sm"
         disabled={!project}
         readOnly={busy}
         value={text}
@@ -147,53 +170,104 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
           }
         }}
       />
-      <select
-        className={`${field} max-w-44`}
-        aria-label={t("tasks:craft.project")}
+      <kbd className="hidden text-xs text-muted-foreground sm:block">
+        ↵ Enter
+      </kbd>
+      <Picker
+        className="w-36"
+        label={t("tasks:craft.project")}
         value={project?.id ?? ""}
-        onChange={(e) => setProject(e.target.value)}
-      >
-        {projects.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.name}
-          </option>
-        ))}
-      </select>
-      <button
+        change={setProject}
+        options={projects.map((p) => ({ value: p.id, label: p.name }))}
+      />
+      <Button
+        size="sm"
         type="button"
-        className={primary}
         disabled={!project || !text.trim() || busy}
         onClick={() => void capture()}
       >
-        + {t("tasks:craft.add")}
-      </button>
+        <Plus />
+        {t("tasks:craft.add")}
+      </Button>
     </div>
   );
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-      <nav className="flex flex-wrap gap-1 rounded-xl bg-muted/60 p-1">
-        {tabs.map((k) => (
-          <button
-            type="button"
-            aria-pressed={tab === k}
-            className="flex-1 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
-            key={k}
-            onClick={() => {
-              setTab(k);
-              open("");
-              setText("");
-              setAdding(false);
-            }}
-          >
-            {t(`tasks:craft.${k}`)}
-          </button>
-        ))}
-      </nav>
+      {!focus && (
+        <>
+          <header className="flex items-start justify-between gap-3">
+            <div>
+              <h1 className="text-xl font-semibold tracking-tight">
+                {t("tasks:craft.title")}
+              </h1>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {t("tasks:craft.subtitle")}
+              </p>
+            </div>
+            {tab === "matters" && editable && canCreateTasks() && (
+              <Button
+                size="sm"
+                aria-expanded={adding}
+                onClick={() => setAdding(!adding)}
+              >
+                <Plus />
+                {t("tasks:craft.new")}
+              </Button>
+            )}
+          </header>
+          <nav className="grid grid-cols-2 gap-1 rounded-xl border border-border/70 bg-muted/40 p-1 sm:grid-cols-4">
+            {tabs.map((k) => {
+              const Icon = {
+                matters: Compass,
+                ideas: Lightbulb,
+                graph: Network,
+                archive: ArchiveIcon,
+              }[k];
+              const count = {
+                matters: pending.length,
+                ideas: ideas.length,
+                graph: null,
+                archive: assets,
+              }[k];
+              return (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={t(`tasks:craft.${k}`)}
+                  aria-pressed={tab === k}
+                  className="flex-1 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
+                  key={k}
+                  onClick={() => {
+                    setTab(k);
+                    open("");
+                    setText("");
+                    setAdding(false);
+                  }}
+                >
+                  <Icon />
+                  {t(`tasks:craft.${k}`)}
+                  {count !== null && (
+                    <Badge
+                      variant="secondary"
+                      className="rounded-full tabular-nums"
+                    >
+                      {count}
+                    </Badge>
+                  )}
+                </Button>
+              );
+            })}
+          </nav>
+        </>
+      )}
       {focus ? (
         <section className="mx-auto max-w-3xl space-y-4">
-          <button type="button" className={action} onClick={() => open("")}>
-            ← {t(`tasks:craft.${tab}`)}
-          </button>
+          <div className="border-b pb-3">
+            <Button variant="ghost" size="sm" onClick={() => open("")}>
+              <ArrowLeft />
+              {t("tasks:craft.back")}
+            </Button>
+          </div>
           {detail.data ? (
             <TaskDetailsContent
               key={focus}
@@ -215,21 +289,23 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
       ) : tab === "ideas" ? (
         <>
           {form}
-          <div className="divide-y">
+          <div className="divide-y divide-border/60 rounded-xl border bg-card [&>p]:p-5">
             {ideas.map((i) => (
               <div
                 key={i.id}
-                className="flex flex-wrap items-center gap-3 py-3"
+                className="flex flex-wrap items-center gap-3 px-4 py-3"
               >
                 {editable && <TaskCheck item={i} />}
-                <button
+                <Button
+                  variant="ghost"
+                  size="xs"
                   type="button"
-                  className="min-w-32 flex-1 break-all text-left"
+                  className="h-auto min-w-32 flex-1 shrink justify-start whitespace-normal break-words text-left sm:text-sm"
                   onClick={() => open(i.id)}
                 >
                   {i.title}
-                </button>
-                <small className="text-muted-foreground">
+                </Button>
+                <small className="rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">
                   {i.projectName} ·{" "}
                   {t(i.craft ? "tasks:craft.idea" : "tasks:craft.candidate")}
                 </small>
@@ -237,9 +313,11 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
                 {editable && (
                   <>
                     {promote(i)}
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="xs"
                       type="button"
-                      className={action}
+
                       disabled={status.isPending}
                       onClick={() =>
                         status.mutate(
@@ -254,8 +332,9 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
                         )
                       }
                     >
+                      <ArchiveIcon />
                       {t("tasks:craft.archiveTask")}
-                    </button>
+                    </Button>
                   </>
                 )}
               </div>
@@ -265,7 +344,7 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
         </>
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {(
               [
                 ["matters", pending.length],
@@ -274,7 +353,10 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
                 ["assets", assets],
               ] as const
             ).map(([k, n]) => (
-              <div key={k}>
+              <div
+                key={k}
+                className="rounded-xl border border-border/60 bg-card/60 px-4 py-3"
+              >
                 <span className="block text-xs text-muted-foreground">
                   {t(`tasks:craft.${k}`)}
                 </span>
@@ -283,15 +365,6 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
                 </strong>
               </div>
             ))}
-            {editable && canCreateTasks() && (
-              <button
-                type="button"
-                className={`${primary} ml-auto`}
-                onClick={() => setAdding(!adding)}
-              >
-                + {t("tasks:craft.new")}
-              </button>
-            )}
           </div>
           {adding && form}
           {!matters.length && (
@@ -312,12 +385,19 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
           )}
           {cards(pending)}
           {!!resting.length && (
-            <details>
-              <summary className="mb-3 cursor-pointer text-muted-foreground">
+            <section>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="mb-3 text-muted-foreground"
+                aria-expanded={showRest}
+                onClick={() => setShowRest(!showRest)}
+              >
+                <ChevronDown className={showRest ? "" : "-rotate-90"} />
                 {t("tasks:craft.dormant")} · {resting.length}
-              </summary>
-              {cards(resting)}
-            </details>
+              </Button>
+              {showRest && cards(resting)}
+            </section>
           )}
           {cards(completed)}
         </>

@@ -3997,7 +3997,17 @@
 			"saved": "Saved",
 			"saving": "Saving…",
 			"more": "Long notes will be split into multiple materials.",
-			"add": "Add"
+			"add": "Add",
+			"subtitle": "Capture ideas, iterate on what matters and plan with AI.",
+			"back": "Back to Craft Studio",
+			"basics": "Principles & materials",
+			"acceptance": "Acceptance criteria",
+			"history": "Iterations & takeaways",
+			"met": "Met",
+			"intro": "Capture an idea now. Define steps and criteria when ready.",
+			"finish": "Save and archive task",
+			"inject": "Add material",
+			"direction": "Target direction"
 		}
 	},
 	"invitations": {
