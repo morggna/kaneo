@@ -24344,7 +24344,7 @@
           "Craft"
         ],
         "operationId": "getWorkspaceCraft",
-        "summary": "List accessible projects, relations and up to 300 tasks, craft first",
+        "summary": "List accessible projects, up to 1000 relations and 300 tasks (craft first). Requires project:read and task:read.",
         "parameters": [
           {
             "schema": {

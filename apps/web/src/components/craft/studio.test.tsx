@@ -1,3 +1,4 @@
+import { Graph } from "./graph";
 import {
   cleanup,
   fireEvent,
@@ -192,4 +193,43 @@ it("reuses a snapshot with an edge and provenance", async () => {
       }),
     }),
   );
+});
+
+it("drops orphan edges and rejects stale inspector and builder endpoints after a refresh", () => {
+  const second = { ...task, id: "b", title: "Run" };
+  const edge = {
+    id: "r",
+    sourceTaskId: "a",
+    targetTaskId: "b",
+    relationType: "boosts" as const,
+  };
+  const graph = (items: Item[]) => (
+    <Graph
+      editable
+      open={vi.fn()}
+      data={{
+        projects: [],
+        items,
+        relations: [edge, { ...edge, id: "hidden", targetTaskId: "orphan-id" }],
+      }}
+    />
+  );
+  const view = render(graph([task, second]));
+  expect(screen.queryByText("orphan-id")).toBeNull();
+  expect(document.querySelectorAll("[data-edge]")).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", { name: "Walk" }));
+  fireEvent.change(screen.getByLabelText("tasks:craft.to"), {
+    target: { value: "b" },
+  });
+  const submit = screen.getByRole("button", { name: "tasks:craft.link" });
+  expect(submit).toBeEnabled();
+  view.rerender(graph([task]));
+  expect(screen.getByLabelText("tasks:craft.to")).toHaveValue("");
+  expect(submit).toBeDisabled();
+  expect(document.querySelectorAll("[data-edge]")).toHaveLength(0);
+  view.rerender(graph([second]));
+  expect(screen.queryByText("tasks:craft.open")).toBeNull();
+  expect(screen.getByLabelText("tasks:craft.from")).toHaveValue("");
+  fireEvent.click(submit);
+  expect(m.link).not.toHaveBeenCalled();
 });

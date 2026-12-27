@@ -25,14 +25,18 @@ export function Graph({
   const { t } = useTranslation();
   const prefix = useId();
   const [ideas, setIdeas] = useState(false);
-  const [selected, select] = useState("");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [selection, select] = useState("");
+  const [source, setFrom] = useState("");
+  const [target, setTo] = useState("");
   const [kind, setKind] = useState<keyof typeof styles>("boosts");
   const create = useCreateTaskRelation();
-  const remove = useDeleteTaskRelation(selected);
   const tasks = new Map(data.items.map((i) => [i.id, i]));
-  const edges = data.relations.filter((e) => e.relationType !== "subtask");
+  const edges = data.relations.filter(
+    (e) =>
+      e.relationType !== "subtask" &&
+      tasks.has(e.sourceTaskId) &&
+      tasks.has(e.targetTaskId),
+  );
   const ids = new Set(
     data.items
       .filter((i) => i.craft?.kind === "matter" || (ideas && i.craft))
@@ -42,6 +46,12 @@ export function Graph({
     ids.add(e.sourceTaskId);
     ids.add(e.targetTaskId);
   }
+  // The query can change while the inspector or builder is open.
+  const selected = ids.has(selection) ? selection : "";
+  const from = ids.has(source) ? source : "";
+  const to = ids.has(target) ? target : "";
+  const remove = useDeleteTaskRelation(selected);
+  const canLink = !!from && !!to && from !== to && !create.isPending;
   const columns = Math.min(4, Math.max(1, Math.ceil(Math.sqrt(ids.size))));
   const points = new Map(
     [...ids]
@@ -55,7 +65,7 @@ export function Graph({
   const connected = edges.filter(
     (e) => e.sourceTaskId === selected || e.targetTaskId === selected,
   );
-  const title = (id: string) => tasks.get(id)?.title ?? id;
+  const title = (id: string) => tasks.get(id)?.title;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3 text-xs">
@@ -176,9 +186,11 @@ export function Graph({
               className="flex flex-wrap items-center gap-2 text-sm"
             >
               {title(e.sourceTaskId)} →{" "}
-              {e.relationType !== "subtask" && (
-                <RelationTag kind={e.relationType} />
-              )}{" "}
+              {e.relationType !== "subtask" &&
+                tasks.has(e.sourceTaskId) &&
+                tasks.has(e.targetTaskId) && (
+                  <RelationTag kind={e.relationType} />
+                )}{" "}
               {title(e.targetTaskId)}
               {editable && (
                 <button
@@ -233,13 +245,14 @@ export function Graph({
           <button
             type="button"
             className={primary}
-            disabled={!from || !to || from === to || create.isPending}
-            onClick={() =>
+            disabled={!canLink}
+            onClick={() => {
+              if (!canLink) return;
               create.mutate(
                 { sourceTaskId: from, targetTaskId: to, relationType: kind },
                 { onSuccess: () => select(from) },
-              )
-            }
+              );
+            }}
           >
             {t("tasks:craft.link")}
           </button>

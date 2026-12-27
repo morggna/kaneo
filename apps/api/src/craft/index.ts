@@ -121,8 +121,11 @@ const craft = apiRouter<
       method: "get",
       operationId: "getWorkspaceCraft",
       summary:
-        "List accessible projects, relations and up to 300 tasks, craft first",
-      middleware: [workspaceAccess.fromParam("workspaceId"), read] as const,
+        "List accessible projects, up to 1000 relations and 300 tasks (craft first). Requires project:read and task:read.",
+      middleware: [
+        workspaceAccess.fromParam("workspaceId"),
+        requireWorkspacePermission({ project: ["read"], task: ["read"] }),
+      ] as const,
       request: { params: z.object({ workspaceId: z.string() }) },
       responses: { ...errors, 200: jsonResponse("Studio", overviewSchema) },
     }),

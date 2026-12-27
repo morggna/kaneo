@@ -2,7 +2,12 @@ import { expect, it, vi } from "vite-plus/test";
 import { ensureTaskCraftTable, writeTask } from "./store";
 import { craftPayloadSchema } from "./schema";
 const m = vi.hoisted(() => ({ execute: vi.fn(), locked: vi.fn() }));
-vi.mock("../database", () => ({ default: { execute: m.execute } }));
+vi.mock("../database", () => ({
+  default: {
+    transaction: (run: (tx: { execute: typeof m.execute }) => Promise<void>) =>
+      run({ execute: m.execute }),
+  },
+}));
 vi.mock("../task/controllers/with-locked-task", () => ({
   withLockedTask: m.locked,
 }));
@@ -12,7 +17,7 @@ it("shares DDL across requests and retries only after rejection", async () => {
   expect(ensureTaskCraftTable()).toBe(first);
   await expect(first).rejects.toThrow("offline");
   await Promise.all([ensureTaskCraftTable(), ensureTaskCraftTable()]);
-  expect(m.execute).toHaveBeenCalledTimes(2);
+  expect(m.execute).toHaveBeenCalledTimes(4);
 });
 it("fails closed without middleware project scope", async () => {
   await expect(

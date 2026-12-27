@@ -88,6 +88,11 @@ function TaskCardContent({
   const projectSlug = useProjectStore((state) => state.project?.slug);
   const taskIsCompleted =
     isFinalColumn ?? isTaskCompleted(task.status, columns);
+  const optimisticStatus = board?.completion.optimisticStatusById.get(task.id);
+  const effectiveDone =
+    board && optimisticStatus !== undefined
+      ? isTaskCompleted(optimisticStatus, board.columns)
+      : taskIsCompleted;
   const hasPriority = Boolean(task.priority) && task.priority !== "no-priority";
   const { data: workspace } = useActiveWorkspace();
   const workspaceId = workspace?.id ?? "";
@@ -245,14 +250,10 @@ function TaskCardContent({
                 board.columns.some((c) => c.isFinal) && (
                   <CompletionCheckbox
                     label={task.title}
-                    checked={isTaskCompleted(
-                      board.completion.optimisticStatusById.get(task.id) ??
-                        task.status,
-                      board.columns,
-                    )}
+                    checked={effectiveDone}
                     disabled={board.completion.pendingIds.has(task.id)}
                     onToggle={() =>
-                      void board.completion.toggle(task, taskIsCompleted, false)
+                      void board.completion.toggle(task, effectiveDone, false)
                     }
                   />
                 )}

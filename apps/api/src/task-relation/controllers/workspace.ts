@@ -39,6 +39,8 @@ export async function getWorkspaceTaskRelations(
         inArray(edge.targetTaskId, visible),
         inArray(edge.relationType, edgeSchema.shape.relationType.options),
       ),
-    );
+    )
+    .orderBy(edge.createdAt, edge.id)
+    .limit(1000);
   return rows.map((row) => edgeSchema.parse(row));
 }

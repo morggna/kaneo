@@ -1,3 +1,4 @@
+import { visibleSources, redactSources } from "./provenance";
 import {
   and,
   eq,
@@ -102,6 +103,16 @@ export async function overview(workspaceId: string, userId: string) {
         )
         .limit(300),
     ]);
+    const documents = rows.map((r) =>
+      r.craft ? craftPayloadSchema.parse(r.craft) : null,
+    );
+    const visible = await visibleSources(
+      db,
+      workspaceId,
+      userId,
+      documents.filter((c) => c !== null),
+      "read",
+    );
     const counts = await getSubtaskCounts(
       db,
       rows.map((r) => r.id),
@@ -112,9 +123,9 @@ export async function overview(workspaceId: string, userId: string) {
     return {
       projects,
       relations,
-      items: rows.map((r) => ({
+      items: rows.map((r, i) => ({
         ...r,
-        craft: r.craft ? craftPayloadSchema.parse(r.craft) : null,
+        craft: documents[i] ? redactSources(documents[i], visible) : null,
         dueDate: r.dueDate?.toISOString() ?? null,
         craftUpdatedAt: r.craftUpdatedAt?.toISOString() ?? null,
         subtaskCounts: counts.get(r.id) ?? { completed: 0, total: 0 },

@@ -109,3 +109,116 @@ it("filters both endpoints and projects after revocation", async () => {
   mockAuthenticatedSession(foreign.user);
   expect([403, 404]).toContain((await request(path)).status);
 });
+
+it("denies a task-only role the project overview", async () => {
+  const { workspace, user, request, path } = await fixture();
+  const role = "task-only";
+  await db.insert(schema.workspaceRoleTable).values({
+    workspaceId: workspace.id,
+    role,
+    permission: JSON.stringify({ task: ["read"] }),
+  });
+  await db
+    .update(schema.workspaceUserTable)
+    .set({ role })
+    .where(eq(schema.workspaceUserTable.userId, user.id));
+  expect((await request(path)).status).toBe(200);
+  expect((await request(`craft/workspace/${workspace.id}`)).status).toBe(403);
+});
+it("checks provenance on write and redacts revoked and deleted sources on both reads", async () => {
+  const { workspace, user, project, a, b, request, path } = await fixture();
+  const other = await createProjectFixture({ workspaceId: workspace.id });
+  const [source] = await db
+    .insert(schema.taskTable)
+    .values({ projectId: other.project.id, title: "restricted" })
+    .returning();
+  const payload = {
+    kind: "matter",
+    materials: [
+      { id: "1", text: "copied", sourceTaskId: source.id },
+      { id: "2", text: "local", sourceTaskId: b.id },
+    ],
+  };
+  expect((await request(path, "PUT", payload)).status).toBe(200);
+  expect(await (await request(path)).json()).toMatchObject({
+    craft: { materials: payload.materials },
+  });
+  const scope = { userId: user.id, workspaceId: workspace.id };
+  await db
+    .insert(schema.workspaceMemberAccessTable)
+    .values({ ...scope, projectAccess: "selected" });
+  await db
+    .insert(schema.workspaceMemberProjectTable)
+    .values({ ...scope, projectId: project.id });
+  expect((await request(path, "PUT", payload)).status).toBe(403);
+  for (const local of [b.id, null]) {
+    if (!local)
+      await db.delete(schema.taskTable).where(eq(schema.taskTable.id, b.id));
+    const expected = {
+      materials: [
+        { text: "copied", sourceTaskId: null },
+        { text: "local", sourceTaskId: local },
+      ],
+    };
+    const detail = await (await request(path)).json();
+    expect(detail.craft).toMatchObject(expected);
+    const overview = await (
+      await request(`craft/workspace/${workspace.id}`)
+    ).json();
+    expect(
+      overview.items.find((item: { id: string }) => item.id === a.id).craft,
+    ).toMatchObject(expected);
+    expect(JSON.stringify([detail, overview])).not.toContain(source.id);
+  }
+  expect((await db.select().from(table))[0].data.materials).toEqual(
+    payload.materials,
+  );
+});
+it("denies missing and foreign-workspace material sources", async () => {
+  const { request, path, workspace, user } = await fixture();
+  const other = await createWorkspaceMember();
+  const { project } = await createProjectFixture({
+    workspaceId: other.workspace.id,
+  });
+  const [source] = await db
+    .insert(schema.taskTable)
+    .values({ projectId: project.id, title: "foreign" })
+    .returning();
+  await db.insert(schema.workspaceUserTable).values({
+    workspaceId: other.workspace.id,
+    userId: user.id,
+    role: "member",
+    joinedAt: new Date(),
+  });
+  expect(other.workspace.id).not.toBe(workspace.id);
+  for (const sourceTaskId of [source.id, "missing", ""])
+    expect(
+      (
+        await request(path, "PUT", {
+          materials: [{ id: "1", text: "copy", sourceTaskId }],
+        })
+      ).status,
+    ).toBe(403);
+});
+it("caps both workspace edge lists and breaks timestamp ties by id", async () => {
+  const { workspace, a, b, request } = await fixture();
+  const edges = Array.from({ length: 1001 }, (_, i) => ({
+    id: `edge-${String(i).padStart(4, "0")}`,
+    sourceTaskId: a.id,
+    targetTaskId: b.id,
+    relationType: "related",
+    createdAt: new Date(i === 1000 ? 0 : 1000),
+  }));
+  await db.insert(schema.taskRelationTable).values(edges.reverse());
+  const relations = await (
+    await request(`task-relation/workspace/${workspace.id}`)
+  ).json();
+  expect(relations).toHaveLength(1000);
+  expect(relations[0].id).toBe("edge-1000");
+  expect(relations[1].id).toBe("edge-0000");
+  expect(relations.at(-1).id).toBe("edge-0998");
+  const overview = await (
+    await request(`craft/workspace/${workspace.id}`)
+  ).json();
+  expect(overview.relations).toEqual(relations);
+});

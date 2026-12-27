@@ -291,3 +291,23 @@ it("completes the main board card without navigating and celebrates in a portal"
   ).toBeTruthy();
   await act(async () => refresh.resolve());
 });
+
+it("reopens a main task on the second click before the first refresh settles", async () => {
+  const { view, client } = setup();
+  const refresh = stallRefresh(client);
+  const box = view.getByRole("checkbox", { name: "parent" });
+  await act(async () => {
+    fireEvent.click(box);
+  });
+  expect(box).toBeChecked();
+  expect(box).toBeEnabled();
+  await act(async () => {
+    fireEvent.click(box);
+  });
+  expect(m.update.mock.calls.map(([, input]) => input.status)).toEqual([
+    "done",
+    "todo",
+  ]);
+  expect(box).not.toBeChecked();
+  await act(async () => refresh.resolve());
+});

@@ -112,7 +112,7 @@ export function Archive({
                 .filter((i) => active(i) && i.id !== item.id)
                 .map((i) => (
                   <option key={i.id} value={i.id}>
-                    {i.title}
+                    [{i.projectSlug} · {i.projectName}] {i.title}
                   </option>
                 ))}
             </select>
