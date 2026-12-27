@@ -352,6 +352,7 @@ it("maps malformed, oversized, invalid and timed-out responses safely", async ()
           status: reason === "timeout" ? 504 : 502,
           elapsedMs: expect.any(Number),
           reason,
+          ...(reason === "invalid_schema" ? { issues: [":invalid_type"] } : {}),
         },
       ],
     ),

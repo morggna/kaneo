@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import type { Context, Next } from "hono";
 import { HTTPException } from "hono/http-exception";
 import craft from "./index";
+import { synthesizeOutput } from "./synthesize";
 const m = vi.hoisted(() => ({
   snapshot: vi.fn(),
   fetch: vi.fn(),
@@ -72,14 +73,18 @@ function post(body = "{}", headers = {}) {
     body,
   });
 }
-function answer(clusters: unknown[], relations: unknown[] = []) {
+function answer(
+  clusters: unknown[],
+  relations: unknown = [],
+  summary: unknown = "Priorities",
+) {
   m.fetch.mockResolvedValueOnce(
     Response.json({
       choices: [
         {
           message: {
             content: JSON.stringify({
-              summary: "Priorities",
+              summary,
               clusters,
               relations,
               extra: true,
@@ -120,6 +125,122 @@ const link = {
   relationType: "boosts",
   reason: "Connectivity",
 };
+it("normalizes blank optional text, null lists and numeric goals without losing a cluster", async () => {
+  answer(
+    [
+      {
+        ...group,
+        existingMatterId: "",
+        triggerCondition: " ",
+        approach: "",
+        qualGoal: "",
+        duplicateIds: null,
+        prepItems: [" 买网线 ", "", null],
+        steps: null,
+        quantMetric: { label: "体重", target: "74", unit: null },
+      },
+    ],
+    null,
+  );
+  const response = await post();
+  expect(response.status).toBe(200);
+  const result = synthesizeOutput.parse(await response.json());
+  expect(result.relations).toEqual([]);
+  const c = result.clusters[0];
+  expect(c).toMatchObject({
+    duplicateIds: [],
+    prepItems: ["买网线"],
+    quantMetric: { label: "体重", target: 74, unit: "", direction: "at_least" },
+  });
+  for (const field of [
+    "existingMatterId",
+    "triggerCondition",
+    "approach",
+    "qualGoal",
+    "steps",
+  ])
+    expect(c).not.toHaveProperty(field);
+});
+it.each([
+  {},
+  null,
+  { label: " ", target: 9 },
+  { label: "x", target: -1 },
+  { label: "x", target: "1e999" },
+  { label: "x", target: true },
+  { label: "x", target: 2, direction: "unknown" },
+])("drops only invalid model metric %#", async (quantMetric) => {
+  answer([{ ...group, quantMetric }]);
+  const result = synthesizeOutput.parse(await (await post()).json());
+  expect(result.clusters).toHaveLength(1);
+  expect(result.clusters[0]).not.toHaveProperty("quantMetric");
+});
+it("bounds prose and actions, drops bad edges and never truncates references", async () => {
+  answer(
+    [
+      {
+        ...group,
+        why: " ",
+        existingMatterId: "m".repeat(65),
+        duplicateIds: [null, " ", " i0 ", "foreign"],
+        qualGoal: "字".repeat(199) + "🚲" + "余".repeat(5),
+        approach: "法".repeat(601),
+        steps: [null, " ", ...Array(10).fill("走".repeat(161))],
+      },
+      { ...group, id: "c2", itemIds: ["i10"] },
+    ],
+    [
+      null,
+      {},
+      { ...link, relationType: "invalid" },
+      { ...link, reason: " " },
+      link,
+    ],
+    null,
+  );
+  const result = synthesizeOutput.parse(await (await post()).json());
+  expect(result.relations).toEqual([link]);
+  expect(result.summary).toContain(group.title);
+  expect(result.clusters[0]).toMatchObject({
+    why: group.title,
+    duplicateIds: ["i0"],
+    qualGoal: "字".repeat(199),
+    approach: "法".repeat(600),
+    steps: Array(8).fill("走".repeat(160)),
+  });
+  expect(result.clusters[0]).not.toHaveProperty("existingMatterId");
+});
+it("rejects invalid core fields and logs at most five paths and codes without values", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    answer(
+      Array.from({ length: 6 }, (_, i) => ({
+        ...group,
+        id: `c${i}`,
+        bucket: "private-model-value",
+      })),
+    );
+    expect(
+      (await post(JSON.stringify({ instruction: "private-prompt" }))).status,
+    ).toBe(502);
+    expect(warn.mock.calls).toEqual([
+      [
+        {
+          kind: "craft_ai_error",
+          status: 502,
+          elapsedMs: expect.any(Number),
+          reason: "invalid_schema",
+          issues: Array.from(
+            { length: 5 },
+            (_, i) => `clusters.${i}.bucket:invalid_value`,
+          ),
+        },
+      ],
+    ]);
+  } finally {
+    warn.mockRestore();
+  }
+});
 it("checks update permission and rejects a revoked snapshot before disclosure", async () => {
   expect((await post("{}", { deny: "1" })).status).toBe(403);
   expect(m.snapshot).not.toHaveBeenCalled();

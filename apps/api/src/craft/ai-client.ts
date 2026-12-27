@@ -100,7 +100,9 @@ export function proposalClient(userId: string, send: typeof fetch = fetch) {
           ],
         }),
       });
-      const result = schema.parse(await content(response));
+      const parsed = schema.safeParse(await content(response));
+      if (!parsed.success) throw parsed.error;
+      const result = parsed.data;
       if (JSON.stringify(result).includes(config.apiKey))
         throw new AiResponseError("credential_echo");
       return result;
@@ -123,6 +125,13 @@ export function proposalClient(userId: string, send: typeof fetch = fetch) {
         status,
         elapsedMs: Math.round(performance.now() - start),
         reason,
+        ...(error instanceof z.ZodError
+          ? {
+              issues: error.issues
+                .slice(0, 5)
+                .map((issue) => `${issue.path.join(".")}:${issue.code}`),
+            }
+          : {}),
       });
       throw new HTTPException(status, {
         message: timeout ? "AI request timed out" : "Invalid AI response",
