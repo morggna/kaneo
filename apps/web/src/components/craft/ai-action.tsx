@@ -9,7 +9,7 @@ export function AiAction({
   workspaceId,
   enabled,
 }: {
-  task: PromptTask & { projectId: string };
+  task: PromptTask & { projectId: string; status: string };
   enabled: boolean;
   workspaceId: string;
 }) {

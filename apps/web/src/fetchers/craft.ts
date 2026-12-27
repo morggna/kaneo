@@ -45,6 +45,7 @@ export async function triageIdeas(
 export async function resetIdea(taskId: string) {
   const response = await client.craft.task[":taskId"].$delete({
     param: { taskId },
+    query: { onlyEmptyIdea: "true" },
   });
   if (!response.ok) throw await HttpError.fromResponse(response);
 }

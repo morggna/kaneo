@@ -1,3 +1,6 @@
+import type { Context, Next } from "hono";
+import { HTTPException } from "hono/http-exception";
+import { aiPermissions } from "./ai-context";
 import {
   apiRouter,
   type BaseVariables,
@@ -20,10 +23,13 @@ import {
   planOutput,
   triageOutput,
 } from "./ai";
-const aiPermission = requireWorkspacePermission({
-  project: ["read"],
-  task: ["read", "update"],
-});
+const aiPermission = requireWorkspacePermission(aiPermissions);
+// Hono otherwise validates missing/non-JSON bodies as {} when all fields are optional.
+async function requireJson(c: Context, next: Next) {
+  if (!/^application\/json(?:\s*;|$)/i.test(c.req.header("content-type") ?? ""))
+    throw new HTTPException(415, { message: "Expected application/json" });
+  await next();
+}
 const params = z.object({ taskId: z.string() });
 const task = {
   path: "/task/{taskId}",
@@ -42,6 +48,7 @@ const errors = {
 const aiErrors = {
   ...errors,
   400: errorResponse("Invalid input"),
+  415: errorResponse("Expected application/json"),
   429: errorResponse("Too many requests"),
   502: errorResponse("Invalid AI response"),
   503: errorResponse("AI unavailable"),
@@ -59,11 +66,12 @@ const craft = apiRouter<
       middleware: [
         workspaceAccess.fromParam("workspaceId"),
         aiPermission,
+        requireJson,
       ] as const,
       request: {
         params: z.object({ workspaceId: z.string() }),
         body: {
-          required: false,
+          required: true,
           content: { "application/json": { schema: triageInput } },
         },
       },
@@ -72,7 +80,7 @@ const craft = apiRouter<
         200: jsonResponse("Ideas proposal", triageOutput),
       },
     }),
-    async (c) => c.json(await triage(c.var, c.req.valid("json") ?? {}), 200),
+    async (c) => c.json(await triage(c.var, c.req.valid("json")), 200),
   )
   .openapi(
     createRoute({
@@ -80,11 +88,15 @@ const craft = apiRouter<
       tags: ["Craft"],
       path: "/ai/plan/{taskId}",
       operationId: "planTaskCraft",
-      middleware: [workspaceAccess.fromTaskId("taskId"), aiPermission] as const,
+      middleware: [
+        workspaceAccess.fromTaskId("taskId"),
+        aiPermission,
+        requireJson,
+      ] as const,
       request: {
         params,
         body: {
-          required: false,
+          required: true,
           content: { "application/json": { schema: planInput } },
         },
       },
@@ -95,11 +107,7 @@ const craft = apiRouter<
     }),
     async (c) =>
       c.json(
-        await plan(
-          c.var,
-          c.req.valid("param").taskId,
-          c.req.valid("json") ?? {},
-        ),
+        await plan(c.var, c.req.valid("param").taskId, c.req.valid("json")),
         200,
       ),
   )
@@ -155,7 +163,7 @@ const craft = apiRouter<
       responses: {
         ...errors,
         400: errorResponse("Invalid craft"),
-        409: errorResponse("Task moved"),
+        409: errorResponse("Task moved or materials conflict"),
         200: jsonResponse(
           "Saved craft",
           params.extend({ craft: craftPayloadSchema, updatedAt: z.string() }),
@@ -179,16 +187,25 @@ const craft = apiRouter<
       method: "delete",
       operationId: "deleteTaskCraft",
       summary: "Reset task craft",
+      request: {
+        params,
+        query: z.object({ onlyEmptyIdea: z.literal("true").optional() }),
+      },
       middleware: [...update] as const,
       responses: {
         ...errors,
-        409: errorResponse("Task moved"),
+        409: errorResponse("Task moved or reset unsafe"),
         200: jsonResponse("Reset task", params),
       },
     }),
     async (c) => {
       const param = c.req.valid("param");
-      await writeTask(param.taskId, c.var, null);
+      await writeTask(
+        param.taskId,
+        c.var,
+        null,
+        c.req.valid("query").onlyEmptyIdea === "true",
+      );
       return c.json(param, 200);
     },
   )

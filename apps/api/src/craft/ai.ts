@@ -1,8 +1,7 @@
 import { z } from "../openapi";
 import { craftQuantMetricSchema, craftStageSchema } from "./schema";
 import { proposalClient } from "./ai-client";
-import { overview } from "./overview";
-import { planContext } from "./ai-context";
+import { planContext, triageContext } from "./ai-context";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 const id = text(64),
@@ -75,7 +74,7 @@ export const planOutput = z
   })
   .strict();
 type Scope = { workspaceId: string; userId: string };
-type Studio = Awaited<ReturnType<typeof overview>>;
+type Studio = Awaited<ReturnType<typeof triageContext>>;
 function context(data: Studio, exclude?: string) {
   return data.items
     .filter((i) => i.id !== exclude && i.craft?.kind === "matter")
@@ -116,7 +115,7 @@ export async function triage(
   input: z.infer<typeof triageInput>,
 ) {
   const ask = proposalClient(userId);
-  const data = await overview(workspaceId, userId, false);
+  const data = await triageContext(workspaceId, userId);
   const inbox = data.projects.find(
     (p) => p.name.toLowerCase() === "inbox" || p.slug.toLowerCase() === "inb",
   );
@@ -168,8 +167,8 @@ export async function plan(
   input: z.infer<typeof planInput>,
 ) {
   const ask = proposalClient(userId);
-  const task = await planContext(taskId, workspaceId, userId);
-  const matters = context(await overview(workspaceId, userId, false), taskId);
+  const { task, studio } = await planContext(taskId, workspaceId, userId);
+  const matters = context(studio, taskId);
   const { plan: p } = await ask(
     planOutput,
     `根据证据${input.mode === "iterate" ? "复盘并设计下一轮实验" : "规划任务"}，避免重复已有子任务。返回 {plan:{summary,stage,methodology,materials,routeSteps,quantMetrics,qualCriteria,relations,discoveryNote}}。summary 一两句战略判断，stage 取 principle|materials|route|iterate|verify|precipitate，discoveryNote 可省略或写一句发现。数组依次最多5,6,3,3,3项。${fields}每条关系另加 reason 字符串。`,

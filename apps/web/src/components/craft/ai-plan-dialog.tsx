@@ -25,11 +25,12 @@ export function AiPlanDialog(props: Props) {
 }
 function PlanPreview({
   workspaceId,
-  task,
+  task: initialTask,
   title,
   close,
 }: Props & { title: string; close: () => void }) {
   const { t, i18n } = useTranslation();
+  const [task] = useState(initialTask);
   const { data } = useGetWorkspaceCraft(workspaceId);
   const { apply } = useApplyProposal(workspaceId);
   const [focus, setFocus] = useState("");

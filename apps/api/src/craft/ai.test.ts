@@ -18,8 +18,8 @@ vi.mock("../utils/workspace-access-middleware", () => ({
   workspaceAccess: { fromParam: mocks.access, fromTaskId: mocks.access },
 }));
 vi.mock("./store", () => ({}));
-vi.mock("./overview", () => ({
-  overview: async () => ({
+vi.mock("./ai-context", () => {
+  const triageContext = async () => ({
     projects: [],
     items: [
       { id: "i", title: "idea", craft: { kind: "idea" } },
@@ -29,11 +29,16 @@ vi.mock("./overview", () => ({
         craft: { kind: "matter", methodology: "", precipitations: [] },
       },
     ],
-  }),
-}));
-vi.mock("./ai-context", () => ({
-  planContext: async () => ({ children: [{ title: "Existing" }] }),
-}));
+  });
+  return {
+    aiPermissions: { project: ["read"], task: ["read", "update"] },
+    triageContext,
+    planContext: async () => ({
+      studio: await triageContext(),
+      task: { children: [{ title: "Existing" }] },
+    }),
+  };
+});
 vi.mock("../utils/is-instance-admin", () => ({
   isInstanceAdmin: (c: Context) => c.req.header("user") !== "deny",
 }));
@@ -74,18 +79,34 @@ const draft = {
   ],
   qualCriteria: ["comfortable"],
 };
-it("handles optional bodies, enforces request limits and returns only proposals", async () => {
+const jsonPost = {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: "{}",
+};
+it.each(["/ai/plan/i", "/ai/triage/w"])(
+  "requires explicit JSON on %s",
+  async (path) => {
+    setup();
+    for (const init of [
+      { method: "POST" },
+      { method: "POST", body: "{}" },
+      { ...jsonPost, body: "" },
+    ])
+      expect([400, 415]).toContain((await craft.request(path, init)).status);
+    expect(mocks.fetch).not.toHaveBeenCalled();
+  },
+);
+it("accepts empty JSON objects, enforces request limits and returns only proposals", async () => {
   setup();
   vi.stubEnv("CRAFT_AI_API_KEY", "");
-  expect((await craft.request("/ai/plan/i", { method: "POST" })).status).toBe(
-    503,
-  );
+  expect((await craft.request("/ai/plan/i", jsonPost)).status).toBe(503);
   setup();
   answer({
     summary: "ok",
     suggestions: [{ ideaId: "i", action: "keep_todo", reason: "small" }],
   });
-  const response = await craft.request("/ai/triage/w", { method: "POST" });
+  const response = await craft.request("/ai/triage/w", jsonPost);
   expect(response.status).toBe(200);
   expect(await response.json()).toMatchObject({ summary: "ok" });
   expect(
@@ -106,8 +127,8 @@ it("rejects the eleventh call across both routes before fetching", async () => {
     expect(
       (
         await craft.request(path, {
-          method: "POST",
-          headers: { user: "throttled" },
+          ...jsonPost,
+          headers: { ...jsonPost.headers, user: "throttled" },
         })
       ).status,
     ).toBe(429);

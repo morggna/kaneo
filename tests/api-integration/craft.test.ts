@@ -2,6 +2,10 @@ import { eq } from "drizzle-orm";
 import { beforeEach, expect, it } from "vite-plus/test";
 import db, { schema } from "../../apps/api/src/database";
 import { table } from "../../apps/api/src/craft/store";
+import {
+  planContext,
+  triageContext,
+} from "../../apps/api/src/craft/ai-context";
 import { createApp } from "../../apps/api/src/index";
 import { mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
@@ -171,6 +175,133 @@ it("checks provenance on write and redacts revoked and deleted sources on both r
   expect((await db.select().from(table))[0].data.materials).toEqual(
     payload.materials,
   );
+});
+it("keeps private provenance through destination-only writes, conflicts and resets", async () => {
+  const { workspace, user, project, request, path, a } = await fixture();
+  const other = await createProjectFixture({ workspaceId: workspace.id });
+  const [source] = await db
+    .insert(schema.taskTable)
+    .values({ projectId: other.project.id, title: "private" })
+    .returning();
+  const material = {
+    id: "source-row",
+    sourceTaskId: source.id,
+    text: "private material",
+  };
+  expect(
+    (await request(path, "PUT", { kind: "idea", materials: [material] }))
+      .status,
+  ).toBe(200);
+  const { user: editor } = await createWorkspaceMember();
+  const scope = { workspaceId: workspace.id, userId: editor.id };
+  await db
+    .insert(schema.workspaceUserTable)
+    .values({ ...scope, role: "member", joinedAt: new Date() });
+  await db
+    .insert(schema.workspaceMemberAccessTable)
+    .values({ ...scope, projectAccess: "selected" });
+  await db
+    .insert(schema.workspaceMemberProjectTable)
+    .values({ ...scope, projectId: project.id });
+  mockAuthenticatedSession(editor);
+  const { craft } = await (await request(path)).json();
+  expect(craft.materials).toEqual([]);
+  expect((await request(`${path}?onlyEmptyIdea=true`, "DELETE")).status).toBe(
+    409,
+  );
+  const update = {
+    ...craft,
+    progress: 35,
+    materials: [{ id: "local", text: "public" }],
+  };
+  const saved = await request(path, "PUT", update);
+  expect(saved.status).toBe(200);
+  expect((await saved.json()).craft).toEqual(update);
+  expect(
+    (
+      await request(path, "PUT", {
+        materials: [{ id: material.id, text: "replace" }],
+      })
+    ).status,
+  ).toBe(409);
+  expect(
+    (
+      await request(path, "PUT", {
+        materials: Array.from({ length: 100 }, (_, i) => ({
+          id: `m${i}`,
+          text: "full",
+        })),
+      })
+    ).status,
+  ).toBe(409);
+  expect((await request(path, "DELETE")).status).toBe(409);
+  expect((await (await request(path)).json()).craft).toEqual(update);
+  const plan = await planContext(a.id, workspace.id, editor.id);
+  expect(JSON.stringify(plan)).not.toContain(source.id);
+  expect(JSON.stringify(plan)).not.toContain(material.text);
+  await expect(
+    planContext(source.id, workspace.id, editor.id),
+  ).rejects.toMatchObject({ status: 404 });
+  mockAuthenticatedSession(user);
+  expect((await (await request(path)).json()).craft).toEqual({
+    ...update,
+    materials: [...update.materials, material],
+  });
+});
+it("revalidates AI membership and stored role permissions in both context loaders", async () => {
+  const { workspace, user, a, b, request, path } = await fixture();
+  await request(path, "PUT", { kind: "matter" });
+  await db.insert(schema.activityTable).values({
+    taskId: a.id,
+    type: "comment",
+    content: "internal note",
+    userId: user.id,
+  });
+  await db.insert(schema.taskRelationTable).values({
+    sourceTaskId: a.id,
+    targetTaskId: b.id,
+    relationType: "subtask",
+  });
+  const plan = () => planContext(a.id, workspace.id, user.id),
+    triage = () => triageContext(workspace.id, user.id);
+  expect((await plan()).task).toMatchObject({
+    comments: [{ text: "internal note" }],
+    children: [{ title: "B" }],
+  });
+  expect((await triage()).items.map((i) => i.id)).toContain(a.id);
+  const denied = async () => {
+    for (const load of [plan, triage])
+      await expect(load()).rejects.toMatchObject({ status: 403 });
+  };
+  const membership = eq(schema.workspaceUserTable.userId, user.id);
+  for (const [role, permissions] of Object.entries({
+    noProject: { task: ["read", "update"] },
+    noUpdate: { project: ["read"], task: ["read"] },
+    noRead: { project: ["read"], task: ["update"] },
+  })) {
+    await db.insert(schema.workspaceRoleTable).values({
+      workspaceId: workspace.id,
+      role,
+      permission: JSON.stringify(permissions),
+    });
+    await db.update(schema.workspaceUserTable).set({ role }).where(membership);
+    await denied();
+  }
+  await db.delete(schema.workspaceUserTable).where(membership);
+  await denied();
+});
+it("resets only an unchanged empty idea when explicitly guarded", async () => {
+  const { request, path } = await fixture();
+  const guarded = `${path}?onlyEmptyIdea=true`;
+  for (const payload of [
+    { kind: "matter" },
+    { kind: "idea", methodology: "changed" },
+  ]) {
+    expect((await request(path, "PUT", payload)).status).toBe(200);
+    expect((await request(guarded, "DELETE")).status).toBe(409);
+  }
+  await request(path, "PUT", { kind: "idea" });
+  expect((await request(guarded, "DELETE")).status).toBe(200);
 });
 it("denies missing and foreign-workspace material sources", async () => {
   const { request, path, workspace, user } = await fixture();

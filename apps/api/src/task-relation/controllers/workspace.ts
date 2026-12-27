@@ -7,8 +7,12 @@ import {
 } from "../../database/schema";
 import { projectAccessCondition } from "../../project-access/project-access-condition";
 import { edgeSchema } from "../response";
-export function visibleTasks(workspaceId: string, userId: string) {
-  return db
+export function visibleTasks(
+  workspaceId: string,
+  userId: string,
+  reader: Pick<typeof db, "select"> = db,
+) {
+  return reader
     .select({ id: task.id })
     .from(task)
     .innerJoin(project, eq(project.id, task.projectId))
@@ -24,7 +28,7 @@ export async function getWorkspaceTaskRelations(
   userId: string,
   reader: Pick<typeof db, "select"> = db,
 ) {
-  const visible = visibleTasks(workspaceId, userId);
+  const visible = visibleTasks(workspaceId, userId, reader);
   const rows = await reader
     .select({
       id: edge.id,

@@ -5,9 +5,10 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AiPlanDialog } from "./ai-plan-dialog";
+import { mergeDraft } from "./use-apply-proposal";
 import { AiTriageDialog } from "./ai-triage-dialog";
 import type { Item, Overview } from "@/fetchers/craft";
 const m = vi.hoisted(() => ({
@@ -19,12 +20,24 @@ const m = vi.hoisted(() => ({
   status: vi.fn(),
   sound: vi.fn(),
   get: vi.fn(),
+  latest: vi.fn(),
+  relations: vi.fn(),
+  canCreate: vi.fn(),
+  reset: vi.fn(),
+  error: vi.fn(),
+}));
+vi.mock("@/fetchers/task/get-task", () => ({ default: m.latest }));
+vi.mock("@/fetchers/task-relation/get-task-relations", () => ({
+  default: m.relations,
+}));
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({ canCreateTasks: m.canCreate }),
 }));
 vi.mock("@/lib/i18n", () => ({ i18n: { t: (key: string) => key } }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ i18n: { language: "zh-CN" }, t: (s: string) => s }),
 }));
-vi.mock("@/lib/toast", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+vi.mock("@/lib/toast", () => ({ toast: { error: m.error, success: vi.fn() } }));
 vi.mock("@/lib/completion-sound", () => ({ playCompleteSound: m.sound }));
 vi.mock("@/hooks/use-craft", () => ({
   useGetWorkspaceCraft: () => ({ data }),
@@ -34,6 +47,7 @@ vi.mock("@/fetchers/craft", () => ({
   planTask: m.plan,
   triageIdeas: m.triage,
   getTaskCraft: m.get,
+  resetIdea: m.reset,
   getWorkspaceCraft: async () => data,
 }));
 vi.mock("@/hooks/mutations/task/use-create-task", () => ({
@@ -77,9 +91,15 @@ const data: Overview = {
   items: ideas,
   relations: [],
 };
+beforeEach(() => {
+  m.latest.mockResolvedValue(item);
+  m.canCreate.mockReturnValue(true);
+  m.relations.mockResolvedValue([]);
+  m.get.mockResolvedValue({ craft: null });
+});
 afterEach(() => {
   cleanup();
-  vi.clearAllMocks();
+  vi.resetAllMocks();
 });
 function show(dialog: React.ReactNode) {
   render(
@@ -92,6 +112,135 @@ it("disables unconfigured AI", () => {
   show(<AiPlanDialog enabled={false} workspaceId="w" task={item} />);
   fireEvent.click(screen.getByRole("button"));
   expect(m.plan).not.toHaveBeenCalled();
+});
+const proposal = {
+  summary: "Preview",
+  methodology: "Method",
+  stage: "route",
+  materials: [],
+  routeSteps: [" step ", "STEP", "new", " NEW "],
+  quantMetrics: [],
+  qualCriteria: [],
+  relations: [],
+};
+async function confirmPlan() {
+  m.plan.mockResolvedValue(proposal);
+  show(<AiPlanDialog enabled workspaceId="w" task={item} />);
+  fireEvent.click(screen.getByText("tasks:craft.aiPlan"));
+  await screen.findByText("Preview");
+  fireEvent.click(screen.getByText("tasks:craft.write"));
+}
+it("preserves identical methodology without appending a second copy", () => {
+  const plan = { ...proposal, stage: "route" as const };
+  const original = {
+    kind: "matter" as const,
+    stage: "route" as const,
+    methodology: " Method ",
+    version: 1,
+    dormant: false,
+    dormantReason: "",
+    progress: 0,
+    materials: [],
+    quantMetrics: [],
+    qualCriteria: [],
+    discoveries: [],
+    precipitations: [],
+  };
+  expect(mergeDraft(original, plan).methodology).toBe(original.methodology);
+});
+it("rechecks the source status before archiving an idea", async () => {
+  m.latest
+    .mockResolvedValueOnce(item)
+    .mockResolvedValueOnce({ ...item, status: "done" });
+  m.triage.mockResolvedValue({
+    summary: "Digest",
+    suggestions: [{ ideaId: "i", action: "defer_or_drop", reason: "later" }],
+  });
+  show(<AiTriageDialog data={data} workspaceId="w" ideas={ideas} />);
+  fireEvent.click(screen.getByText("tasks:craft.triage"));
+  await screen.findByText("Digest");
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(screen.getByText("tasks:craft.confirm"));
+  await waitFor(() => expect(m.error).toHaveBeenCalledOnce());
+  expect(m.status).not.toHaveBeenCalled();
+});
+it("skips route creation without permission", async () => {
+  m.canCreate.mockReturnValue(false);
+  await confirmPlan();
+  await waitFor(() => expect(m.sound).toHaveBeenCalledOnce());
+  expect(m.create).not.toHaveBeenCalled();
+  expect(m.relations).not.toHaveBeenCalled();
+  expect(m.save).toHaveBeenCalledOnce();
+});
+it("deduplicates existing and proposed subtasks after normalizing titles", async () => {
+  m.relations.mockResolvedValue([
+    {
+      sourceTaskId: "i",
+      relationType: "subtask",
+      targetTask: { title: "sTEp " },
+    },
+  ]);
+  m.create.mockResolvedValue({ id: "child" });
+  await confirmPlan();
+  await waitFor(() => expect(m.sound).toHaveBeenCalledOnce());
+  expect(m.create).toHaveBeenCalledOnce();
+  expect(m.create).toHaveBeenCalledWith(
+    expect.objectContaining({ title: "new" }),
+  );
+});
+it.each([{ projectId: "moved" }, { status: "done" }])(
+  "rejects a stale plan before writing %o",
+  async (change) => {
+    m.latest.mockResolvedValue({ ...item, ...change });
+    await confirmPlan();
+    await waitFor(() => expect(m.error).toHaveBeenCalledOnce());
+    expect(m.save).not.toHaveBeenCalled();
+    expect(m.create).not.toHaveBeenCalled();
+  },
+);
+it("stops before linking a newly created child if the parent moves", async () => {
+  m.latest
+    .mockResolvedValueOnce(item)
+    .mockResolvedValueOnce(item)
+    .mockResolvedValueOnce({ ...item, projectId: "elsewhere" });
+  m.create.mockResolvedValue({ id: "child" });
+  await confirmPlan();
+  await waitFor(() => expect(m.error).toHaveBeenCalledOnce());
+  expect(m.create).toHaveBeenCalledOnce();
+  expect(m.link).not.toHaveBeenCalled();
+});
+it("leaves status untouched when the server rejects a hidden-source reset", async () => {
+  const idea: Item = {
+    ...item,
+    craft: {
+      kind: "idea",
+      methodology: "",
+      stage: "principle",
+      version: 1,
+      dormant: false,
+      dormantReason: "",
+      progress: 0,
+      materials: [],
+      quantMetrics: [],
+      qualCriteria: [],
+      discoveries: [],
+      precipitations: [],
+    },
+  };
+  m.get.mockResolvedValue({ craft: idea.craft });
+  m.reset.mockRejectedValue({ status: 409 });
+  m.triage.mockResolvedValue({
+    summary: "Digest",
+    suggestions: [{ ideaId: "i", action: "keep_todo", reason: "small" }],
+  });
+  show(<AiTriageDialog data={data} workspaceId="w" ideas={[idea]} />);
+  fireEvent.click(screen.getByText("tasks:craft.triage"));
+  await screen.findByText("Digest");
+  fireEvent.click(screen.getByText("tasks:craft.confirm"));
+  await waitFor(() => expect(m.error).toHaveBeenCalledOnce());
+  expect(m.reset).toHaveBeenCalledWith("i");
+  expect(m.status).not.toHaveBeenCalled();
+  expect(m.sound).not.toHaveBeenCalled();
 });
 it("previews, regenerates with focus, and writes only checked plan sections", async () => {
   m.plan.mockResolvedValue({

@@ -11,7 +11,7 @@ import {
   notExists,
   inArray,
 } from "drizzle-orm";
-import { boundedTaskRead } from "../task/bounded-read";
+import type { TaskReadDatabase } from "../task/bounded-read";
 import {
   projectTable as p,
   taskTable as t,
@@ -25,7 +25,7 @@ import {
   getWorkspaceTaskRelations,
   visibleTasks,
 } from "../task-relation/controllers/workspace";
-import { table, ensureTaskCraftTable } from "./store";
+import { table, craftRead } from "./store";
 import { craftPayloadSchema } from "./schema";
 function status(final: boolean) {
   return sql<
@@ -36,10 +36,9 @@ import { isCraftAiEnabled } from "./ai-config";
 export async function overview(
   workspaceId: string,
   userId: string,
-  initialize = true,
+  reader?: TaskReadDatabase,
 ) {
-  if (initialize) await ensureTaskCraftTable();
-  return boundedTaskRead(async (db) => {
+  const read = async (db: TaskReadDatabase) => {
     const accessible = and(
       eq(p.workspaceId, workspaceId),
       projectAccessCondition(userId, p.id),
@@ -56,58 +55,56 @@ export async function overview(
           and(
             eq(edge.targetTaskId, t.id),
             eq(edge.relationType, "subtask"),
-            inArray(edge.sourceTaskId, visibleTasks(workspaceId, userId)),
+            inArray(edge.sourceTaskId, visibleTasks(workspaceId, userId, db)),
           ),
         ),
     );
-    const [projects, relations, rows] = await Promise.all([
-      db
-        .select({
-          id: p.id,
-          name: p.name,
-          slug: p.slug,
-          icon: p.icon,
-          ...statuses,
-        })
-        .from(p)
-        .where(and(accessible, isNull(p.archivedAt)))
-        .orderBy(p.name),
-      getWorkspaceTaskRelations(workspaceId, userId, db),
-      db
-        .select({
-          id: t.id,
-          title: t.title,
-          projectId: p.id,
-          projectName: p.name,
-          projectSlug: p.slug,
-          status: t.status,
-          isCompleted: subtaskIsCompleted,
-          number: t.number,
-          dueDate: t.dueDate,
-          craft: table.data,
-          craftUpdatedAt: table.updatedAt,
-          ...statuses,
-        })
-        .from(t)
-        .innerJoin(p, eq(t.projectId, p.id))
-        .leftJoin(table, eq(table.taskId, t.id))
-        .where(
-          and(
-            accessible,
-            or(
-              isNotNull(table.taskId),
-              and(isNull(p.archivedAt), ne(t.status, "archived"), root),
-            ),
+    const projects = await db
+      .select({
+        id: p.id,
+        name: p.name,
+        slug: p.slug,
+        icon: p.icon,
+        ...statuses,
+      })
+      .from(p)
+      .where(and(accessible, isNull(p.archivedAt)))
+      .orderBy(p.name);
+    const relations = await getWorkspaceTaskRelations(workspaceId, userId, db);
+    const rows = await db
+      .select({
+        id: t.id,
+        title: t.title,
+        projectId: p.id,
+        projectName: p.name,
+        projectSlug: p.slug,
+        status: t.status,
+        isCompleted: subtaskIsCompleted,
+        number: t.number,
+        dueDate: t.dueDate,
+        craft: table.data,
+        craftUpdatedAt: table.updatedAt,
+        ...statuses,
+      })
+      .from(t)
+      .innerJoin(p, eq(t.projectId, p.id))
+      .leftJoin(table, eq(table.taskId, t.id))
+      .where(
+        and(
+          accessible,
+          or(
+            isNotNull(table.taskId),
+            and(isNull(p.archivedAt), ne(t.status, "archived"), root),
           ),
-        )
-        .orderBy(
-          desc(isNotNull(table.taskId)),
-          desc(table.updatedAt),
-          desc(t.updatedAt),
-          t.id,
-        )
-        .limit(300),
-    ]);
+        ),
+      )
+      .orderBy(
+        desc(isNotNull(table.taskId)),
+        desc(table.updatedAt),
+        desc(t.updatedAt),
+        t.id,
+      )
+      .limit(300);
     const documents = rows.map((r) =>
       r.craft ? craftPayloadSchema.parse(r.craft) : null,
     );
@@ -137,5 +134,6 @@ export async function overview(
         subtaskCounts: counts.get(r.id) ?? { completed: 0, total: 0 },
       })),
     };
-  }, "Studio query timed out");
+  };
+  return craftRead(reader, read, "Studio query timed out");
 }

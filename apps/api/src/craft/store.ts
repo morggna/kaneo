@@ -1,4 +1,5 @@
-import { boundedTaskRead } from "../task/bounded-read";
+import { isDeepStrictEqual } from "node:util";
+import { boundedTaskRead, type TaskReadDatabase } from "../task/bounded-read";
 import { visibleSources, redactSources } from "./provenance";
 import { and, eq, sql } from "drizzle-orm";
 import { pgTable, text, jsonb, timestamp } from "drizzle-orm/pg-core";
@@ -37,14 +38,24 @@ export function ensureTaskCraftTable() {
     });
   return ready;
 }
+// AI callers supply an already authorized snapshot. Never run DDL or nest a
+// transaction in that path.
+export async function craftRead<T>(
+  reader: TaskReadDatabase | undefined,
+  read: (tx: TaskReadDatabase) => Promise<T>,
+  message: string,
+) {
+  if (reader) return read(reader);
+  await ensureTaskCraftTable();
+  return boundedTaskRead(read, message);
+}
 export async function readTask(
   taskId: string,
   workspaceId: string,
   userId: string,
-  initialize = true,
+  reader?: TaskReadDatabase,
 ) {
-  if (initialize) await ensureTaskCraftTable();
-  return boundedTaskRead(async (tx) => {
+  const read = async (tx: TaskReadDatabase) => {
     const [row] = await tx
       .select({ data: table.data, updatedAt: table.updatedAt })
       .from(taskTable)
@@ -70,12 +81,14 @@ export async function readTask(
         : null,
       updatedAt: row.updatedAt?.toISOString() ?? null,
     };
-  }, "Craft query timed out");
+  };
+  return craftRead(reader, read, "Craft query timed out");
 }
 export async function writeTask(
   taskId: string,
   scope: { authorizedProjectId?: string; workspaceId: string; userId: string },
   craft: Craft | null,
+  onlyEmptyIdea = false,
 ) {
   const { authorizedProjectId: projectId, workspaceId, userId } = scope;
   if (!projectId)
@@ -89,14 +102,52 @@ export async function writeTask(
       permission: "update",
     },
     async (tx) => {
+      const [rowBefore] = await tx
+        .select({ data: table.data })
+        .from(table)
+        .where(eq(table.taskId, taskId))
+        .for("update");
+      const existing = rowBefore
+        ? craftPayloadSchema.parse(rowBefore.data)
+        : null;
+      const visible = existing
+        ? await visibleSources(tx, workspaceId, userId, [existing], "read")
+        : new Set<string>();
+      const hidden =
+        existing?.materials.filter(
+          (m) => m.sourceTaskId != null && !visible.has(m.sourceTaskId),
+        ) ?? [];
+      const conflict = () =>
+        new HTTPException(409, {
+          message: "Craft changed or cannot be replaced safely",
+        });
       if (!craft) {
+        if (
+          hidden.length ||
+          (onlyEmptyIdea &&
+            !isDeepStrictEqual(
+              existing,
+              craftPayloadSchema.parse({ kind: "idea" }),
+            ))
+        )
+          throw conflict();
         await tx.delete(table).where(eq(table.taskId, taskId));
         return null;
       }
       await visibleSources(tx, workspaceId, userId, [craft], "write");
+      // Never expose preserved material through PUT, including its ID. Reject
+      // collisions or overflow atomically instead of dropping either side.
+      const submitted = new Map(craft.materials.map((m) => [m.id, m]));
+      if (
+        hidden.some((m) => submitted.has(m.id)) ||
+        submitted.size + hidden.length > 100
+      )
+        throw conflict();
+      const materials = [...submitted.values()];
+      const result = { ...craft, materials };
       const values = {
         kind: craft.kind,
-        data: craft,
+        data: { ...result, materials: [...materials, ...hidden] },
         updatedAt: sql`now() AT TIME ZONE 'utc'`,
       };
       const [row] = await tx
@@ -105,7 +156,7 @@ export async function writeTask(
         .onConflictDoUpdate({ target: table.taskId, set: values })
         .returning({ updatedAt: table.updatedAt });
       if (!row) throw new HTTPException(500, { message: "Craft write failed" });
-      return { taskId, craft, updatedAt: row.updatedAt.toISOString() };
+      return { taskId, craft: result, updatedAt: row.updatedAt.toISOString() };
     },
   );
   return after;

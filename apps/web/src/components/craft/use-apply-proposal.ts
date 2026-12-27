@@ -1,4 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
+import getTask from "@/fetchers/task/get-task";
+import getTaskRelations from "@/fetchers/task-relation/get-task-relations";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { useSaveCraft } from "@/hooks/use-craft";
 import useCreateTask from "@/hooks/mutations/task/use-create-task";
 import useCreateTaskRelation from "@/hooks/mutations/task-relation/use-create-task-relation";
@@ -14,7 +17,36 @@ import {
   type Craft,
 } from "@/fetchers/craft";
 
-export type Subject = Pick<Item, "id" | "projectId" | "craft">;
+export type Subject = Pick<Item, "id" | "projectId" | "craft" | "status">;
+async function assertCurrent(task: Subject) {
+  const latest = await getTask(task.id, "board");
+  if (
+    latest.projectId !== task.projectId ||
+    latest.status !== task.status ||
+    latest.status === "archived"
+  )
+    throw new Error("Task changed");
+}
+async function newSteps(id: string, titles: string[]) {
+  if (!titles.length) return [];
+  const normalize = (title: string) => title.trim().toLowerCase();
+  const seen = new Set(
+    (await getTaskRelations(id))
+      .filter(
+        (r) =>
+          r.relationType === "subtask" && r.sourceTaskId === id && r.targetTask,
+      )
+      .map((r) => normalize(r.targetTask?.title ?? "")),
+  );
+  return titles
+    .map((title) => title.trim())
+    .filter((title) => {
+      const key = normalize(title);
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
 const row = (text: string) => ({ id: crypto.randomUUID(), text });
 function append<T>(
   existing: T[],
@@ -40,9 +72,10 @@ export function mergeDraft(
   includeStage = true,
 ): Partial<Craft> {
   const note = "discoveryNote" in d && d.discoveryNote;
-  const methodology = [c?.methodology, d.methodology]
-    .filter(Boolean)
-    .join("\n\n");
+  const methodology =
+    c?.methodology.trim() === d.methodology.trim()
+      ? c.methodology
+      : [c?.methodology, d.methodology].filter(Boolean).join("\n\n");
   if (methodology.length > 4000) throw new Error("Method too long");
   return {
     ...c,
@@ -84,6 +117,7 @@ export function mergeDraft(
   };
 }
 export function useApplyProposal(workspaceId: string) {
+  const { canCreateTasks } = useWorkspacePermission();
   const save = useSaveCraft(workspaceId),
     create = useCreateTask(),
     link = useCreateTaskRelation(),
@@ -99,11 +133,14 @@ export function useApplyProposal(workspaceId: string) {
     if (craft?.kind !== task.craft?.kind) throw new Error("Task changed");
     const project = data.projects.find((p) => p.id === task.projectId);
     if (!project) throw new Error("Project unavailable");
+    const steps = canCreateTasks() ? await newSteps(task.id, d.routeSteps) : [];
+    await assertCurrent(task);
     await save.mutateAsync({
       taskId: task.id,
       craft: mergeDraft(craft, d, includeStage),
     });
-    for (const title of d.routeSteps) {
+    for (const title of steps) {
+      await assertCurrent(task);
       const child = await create.mutateAsync({
         title,
         projectId: project.id,
@@ -111,6 +148,7 @@ export function useApplyProposal(workspaceId: string) {
         priority: "no-priority",
         description: "",
       });
+      await assertCurrent(task);
       await link.mutateAsync({
         sourceTaskId: task.id,
         targetTaskId: child.id,
@@ -145,7 +183,9 @@ export function useApplyProposal(workspaceId: string) {
       }
       const { id, projectId } = task;
       const { craft: current } = await getTaskCraft(id);
-      if (current?.kind === "matter") throw new Error("Already promoted");
+      if (current?.kind !== task.craft?.kind || current?.kind === "matter")
+        throw new Error("Idea changed");
+      await assertCurrent(task);
       if (s.action === "attach_material") {
         const { craft } = await getTaskCraft(s.targetTaskId);
         if (craft?.kind !== "matter") throw new Error("Matter unavailable");
@@ -184,19 +224,27 @@ export function useApplyProposal(workspaceId: string) {
               current.stage !== "principle"))
         )
           throw new Error("Cannot safely reset idea");
+        if (task.craft && current) {
+          // A 409 must stop the conversion before the status is changed.
+          try {
+            await resetIdea(id);
+          } finally {
+            await cache.invalidateQueries({ queryKey: ["task-craft", id] });
+            await cache.invalidateQueries({
+              queryKey: ["workspace-craft", workspaceId],
+            });
+          }
+        }
+        await assertCurrent(task);
         await status.mutateAsync({
           id,
           projectId,
           status: task.firstOpenStatus,
         });
-        if (current) {
-          await resetIdea(id);
-          await cache.invalidateQueries({ queryKey: ["task-craft", id] });
-          await cache.invalidateQueries({
-            queryKey: ["workspace-craft", workspaceId],
-          });
-        }
-      } else await status.mutateAsync({ id, projectId, status: "archived" });
+      } else {
+        await assertCurrent(task);
+        await status.mutateAsync({ id, projectId, status: "archived" });
+      }
     }
   }
   return { apply, digest };
