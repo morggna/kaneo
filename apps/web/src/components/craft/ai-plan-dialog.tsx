@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { planTask } from "@/fetchers/craft";
 import { useGetWorkspaceCraft } from "@/hooks/use-craft";
 import { VoiceInputButton } from "./voice-input-button";
+import { Thinking } from "./thinking";
 import { DraftRows, Preview, ProposalButton, useProposal } from "./proposal";
 import { useApplyProposal, type Subject } from "./use-apply-proposal";
 
@@ -144,8 +145,10 @@ function PlanPreview({
           {p.discoveryNote &&
             check("note", `${t("tasks:craft.notes")} · ${p.discoveryNote}`)}
         </>
+      ) : failed ? (
+        <p role="alert">{t(failed)}</p>
       ) : (
-        <p role="status">{t(failed ?? "tasks:craft.planning")}</p>
+        <Thinking />
       )}
     </Preview>
   );

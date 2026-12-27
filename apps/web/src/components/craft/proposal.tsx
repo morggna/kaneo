@@ -47,6 +47,15 @@ export function ProposalButton({
     </>
   );
 }
+export function proposalError(error: unknown) {
+  const status =
+    error && typeof error === "object" && "status" in error
+      ? error.status
+      : undefined;
+  if (status === 504) return "tasks:craft.aiTimeout" as const;
+  if (status === 429) return "tasks:craft.aiRateLimit" as const;
+  return "tasks:craft.aiError" as const;
+}
 export function useProposal<T>(request: () => Promise<T>) {
   const [data, set] = useState<T>();
   const [failed, fail] = useState<
@@ -59,17 +68,7 @@ export function useProposal<T>(request: () => Promise<T>) {
     try {
       set(await request());
     } catch (error) {
-      const status =
-        error && typeof error === "object" && "status" in error
-          ? error.status
-          : undefined;
-      fail(
-        status === 504
-          ? "tasks:craft.aiTimeout"
-          : status === 429
-            ? "tasks:craft.aiRateLimit"
-            : "tasks:craft.aiError",
-      );
+      fail(proposalError(error));
     }
   }
   useEffect(() => {

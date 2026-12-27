@@ -16,6 +16,8 @@ const m = vi.hoisted(() => ({
   create: vi.fn(),
   sound: vi.fn(),
   remove: vi.fn(),
+  triage: vi.fn(),
+  digest: vi.fn(),
 }));
 const craft: Craft = {
   kind: "matter",
@@ -66,6 +68,7 @@ const task: Item = {
   subtaskCounts: { completed: 1, total: 2 },
 };
 const data = {
+  aiEnabled: true,
   items: [
     task,
     { ...task, id: "b", title: "Run", craft: { ...craft, precipitations: [] } },
@@ -78,7 +81,14 @@ const data = {
 };
 vi.mock("@/lib/i18n", () => ({ i18n: { t: (key: string) => key } }));
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    i18n: { language: "zh-CN" },
+    t: (key: string) => key,
+  }),
+}));
+vi.mock("@/fetchers/craft", () => ({ triageIdeas: m.triage }));
+vi.mock("./use-apply-proposal", () => ({
+  useApplyProposal: () => ({ digest: m.digest }),
 }));
 vi.mock("@/hooks/use-craft", () => ({
   useGetWorkspaceCraft: () => ({ data }),
@@ -112,8 +122,99 @@ vi.mock("@/lib/toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("../task/task-details-content", () => ({ default: () => null }));
 afterEach(() => {
   cleanup();
+  data.items.splice(3);
+  m.triage.mockReset();
   vi.clearAllMocks();
 });
+async function startTriage() {
+  const idea = data.items[2]!;
+  data.items.push(
+    ...Array.from({ length: 15 }, (_, i) => ({
+      ...idea,
+      id: `x${i}`,
+      title: `Idea ${i}`,
+    })),
+    { ...idea, id: "done", isCompleted: true },
+  );
+  render(<Studio workspaceId="w" />);
+  fireEvent.click(screen.getByRole("button", { name: "tasks:craft.ideas" }));
+  fireEvent.click(screen.getByText("tasks:craft.triage"));
+  await waitFor(() => expect(m.triage).toHaveBeenCalledTimes(2));
+  expect(screen.getByRole("progressbar")).toHaveAttribute(
+    "aria-valuemax",
+    "16",
+  );
+}
+function batch(ids: string[]) {
+  return {
+    summary: `summary ${ids[0]}`,
+    suggestions: ids.map((ideaId) => ({
+      ideaId,
+      action: "keep_todo",
+      reason: `reason ${ideaId}`,
+    })),
+  };
+}
+it("streams two concurrent batches, keeps earlier toggles and retries only failed IDs", async () => {
+  const first = pendingBatch();
+  const second = pendingBatch();
+  m.triage
+    .mockReturnValueOnce(first.promise)
+    .mockReturnValueOnce(second.promise)
+    .mockRejectedValueOnce({ status: 504 })
+    .mockImplementation(async (_, ids) => batch(ids));
+  await startTriage();
+  second.resolve(batch(m.triage.mock.calls[1]![1]));
+  await screen.findByText("reason x5");
+  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "6");
+  const toggle = screen.getAllByRole("checkbox")[0]!;
+  fireEvent.click(toggle);
+  expect(m.triage.mock.calls.flatMap((call) => call[1])).toEqual(
+    data.items.slice(2, -1).map((i) => i.id),
+  );
+  first.resolve(batch(m.triage.mock.calls[0]![1]));
+  fireEvent.click(await screen.findByText("tasks:craft.batchRetry"));
+  await screen.findByText("reason x14");
+  expect(m.triage).toHaveBeenCalledTimes(4);
+  expect(m.triage.mock.calls[3]![1]).toEqual(m.triage.mock.calls[2]![1]);
+  expect(screen.getByRole("progressbar")).toHaveAttribute(
+    "aria-valuenow",
+    "16",
+  );
+  expect(toggle).not.toBeChecked();
+  expect(screen.getAllByRole("checkbox")).toHaveLength(16);
+});
+it("aborts both requests on close and ignores late responses", async () => {
+  const pending = pendingBatch();
+  m.triage.mockReturnValue(pending.promise);
+  await startTriage();
+  fireEvent.click(screen.getByLabelText("common:actions.close"));
+  expect(m.triage.mock.calls.every((call) => call[3].aborted)).toBe(true);
+  pending.resolve(batch(["c"]));
+  await pending.promise;
+  expect(m.triage).toHaveBeenCalledTimes(2);
+});
+it("stops analysis and applies only the available cards", async () => {
+  const first = pendingBatch();
+  m.triage
+    .mockReturnValueOnce(first.promise)
+    .mockReturnValue(new Promise(() => {}));
+  await startTriage();
+  first.resolve(batch(m.triage.mock.calls[0]![1]));
+  await screen.findByText("reason c");
+  fireEvent.click(screen.getByText("tasks:craft.batchStop"));
+  expect(m.triage.mock.calls[1]![3].aborted).toBe(true);
+  fireEvent.click(screen.getByText("tasks:craft.confirm"));
+  await waitFor(() => expect(m.digest).toHaveBeenCalledOnce());
+  expect(m.digest.mock.calls[0]![1]).toHaveLength(6);
+});
+function pendingBatch() {
+  let resolve!: (value: ReturnType<typeof batch>) => void;
+  const promise = new Promise<ReturnType<typeof batch>>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
 it("edits stages and celebrates only a newly met metric", () => {
   render(<TaskCraftPanel task={task} workspaceId="w" />);
   fireEvent.click(screen.getByText(/01 tasks:craft.principle/));

@@ -121,9 +121,9 @@ it("accepts empty JSON objects, enforces request limits and returns only proposa
   ).toBe(400);
   expect(mocks.fetch).toHaveBeenCalledOnce();
 });
-it("rejects the eleventh call across both routes before fetching", async () => {
+it("rejects the 31st call across both routes before fetching", async () => {
   setup();
-  for (let i = 0; i < 10; i++) proposalClient("throttled");
+  for (let i = 0; i < 30; i++) proposalClient("throttled");
   for (const path of ["/ai/plan/i", "/ai/triage/w"])
     expect(
       (
@@ -170,7 +170,7 @@ it("limits each user independently and expires old requests", () => {
   setup();
   const now = vi.spyOn(Date, "now").mockReturnValue(1000);
   try {
-    for (let i = 0; i < 10; i++) proposalClient("busy");
+    for (let i = 0; i < 30; i++) proposalClient("busy");
     expect(() => proposalClient("busy")).toThrow(/Too many/);
     expect(() => proposalClient("other")).not.toThrow();
     now.mockReturnValue(61001);
@@ -193,7 +193,7 @@ it.each([
   answer({ ok: true });
   const timeout = vi.spyOn(AbortSignal, "timeout");
   await proposalClient("effort")(z.object({ ok: z.boolean() }), "test", {});
-  expect(timeout).toHaveBeenCalledWith(120000);
+  expect(timeout).toHaveBeenCalledWith(180000);
   const body = JSON.parse(mocks.fetch.mock.calls[0]?.[1].body);
   expect(body.reasoning_effort).toBe(expected);
 });

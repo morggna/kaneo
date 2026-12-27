@@ -304,7 +304,7 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
             <AiTriageDialog
               workspaceId={workspaceId}
               data={data}
-              ideas={ideas.filter((i) => !i.isCompleted).slice(0, 15)}
+              ideas={ideas.filter((i) => !i.isCompleted)}
             />
           )}
           <div className="divide-y divide-border/60 rounded-xl border bg-card [&>p]:p-5">

@@ -16468,6 +16468,36 @@
 						"triage": {
 							"type": "string"
 						},
+						"batchThinking": {
+							"type": "string"
+						},
+						"batchProgress": {
+							"type": "string"
+						},
+						"batchDone": {
+							"type": "string"
+						},
+						"batchRetry": {
+							"type": "string"
+						},
+						"batchStop": {
+							"type": "string"
+						},
+						"batchStopped": {
+							"type": "string"
+						},
+						"planThinking": {
+							"type": "string"
+						},
+						"planRead": {
+							"type": "string"
+						},
+						"planRoute": {
+							"type": "string"
+						},
+						"planCriteria": {
+							"type": "string"
+						},
 						"attach_material": {
 							"type": "string"
 						},
@@ -16793,6 +16823,16 @@
 						"planning",
 						"triaging",
 						"triage",
+						"batchThinking",
+						"batchProgress",
+						"batchDone",
+						"batchRetry",
+						"batchStop",
+						"batchStopped",
+						"planThinking",
+						"planRead",
+						"planRoute",
+						"planCriteria",
 						"attach_material",
 						"promote_matter",
 						"keep_todo",

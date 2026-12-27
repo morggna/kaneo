@@ -34,11 +34,15 @@ export async function triageIdeas(
   workspaceId: string,
   ideaIds: string[],
   locale: string,
+  signal?: AbortSignal,
 ) {
-  const response = await client.craft.ai.triage[":workspaceId"].$post({
-    param: { workspaceId },
-    json: { ideaIds, locale },
-  });
+  const response = await client.craft.ai.triage[":workspaceId"].$post(
+    {
+      param: { workspaceId },
+      json: { ideaIds, locale },
+    },
+    { init: { signal } },
+  );
   if (!response.ok) throw await HttpError.fromResponse(response);
   return response.json();
 }

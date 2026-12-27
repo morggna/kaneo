@@ -66,7 +66,7 @@ export function proposalClient(userId: string, send: typeof fetch = fetch) {
   const recent = (windows.get(userId) ?? []).filter(
     (time) => time > now - 60000,
   );
-  if (recent.length >= 10)
+  if (recent.length >= 30)
     throw new HTTPException(429, {
       message: "Too many AI requests. Try again in one minute.",
     });
@@ -77,7 +77,7 @@ export function proposalClient(userId: string, send: typeof fetch = fetch) {
     data: unknown,
   ) => {
     const start = performance.now();
-    const signal = AbortSignal.timeout(120_000);
+    const signal = AbortSignal.timeout(180_000);
     try {
       const response = await send(`${config.baseUrl}/chat/completions`, {
         method: "POST",

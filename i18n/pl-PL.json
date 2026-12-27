@@ -4495,7 +4495,17 @@
 			"voiceStop": "Stop dictation",
 			"write": "Apply to Studio",
 			"aiRateLimit": "Too many requests. Try again in a minute.",
-			"aiTimeout": "AI took too long to respond. Please try again."
+			"aiTimeout": "AI took too long to respond. Please try again.",
+			"batchDone": "Batch {{batch}} ({{size}}) complete: ",
+			"batchProgress": "{{done}} / {{total}} ideas analyzed",
+			"batchRetry": "Retry failed batches ({{size}} ideas)",
+			"batchStop": "Stop analysis",
+			"batchStopped": "Stopped. You can still apply the suggestions below.",
+			"batchThinking": "Thinking · Batch {{active}}/{{total}} · {{seconds}}s elapsed",
+			"planCriteria": "Designing measurable and qualitative criteria and links across topics…",
+			"planRead": "Reading the task, subtasks and related topics…",
+			"planRoute": "Identifying principles and practical steps…",
+			"planThinking": "Thinking for {{seconds}}s"
 		}
 	},
 	"press": {
