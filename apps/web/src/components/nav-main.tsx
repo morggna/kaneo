@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
   CircleCheck,
+  Compass,
   House,
   Inbox,
   type LucideIcon,
@@ -21,6 +22,8 @@ import useGetAssignedTasks from "@/hooks/queries/task/use-get-assigned-tasks";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { cn } from "@/lib/cn";
 
+import { useGetWorkspaceCraft } from "@/hooks/use-craft";
+import { active } from "./craft/model";
 type NavItem = {
   title: string;
   icon: LucideIcon;
@@ -44,6 +47,7 @@ export function NavMain() {
     true,
   );
 
+  const { data: studio } = useGetWorkspaceCraft(workspace?.id);
   if (!workspace) return null;
 
   const homeUrl = `/dashboard/workspace/${workspace.id}`;
@@ -53,6 +57,12 @@ export function NavMain() {
 
   const navItems: NavItem[] = [
     { title: t("navigation:sidebar.home"), icon: House, url: homeUrl },
+    {
+      title: t("tasks:craft.title"),
+      icon: Compass,
+      url: `${homeUrl}/craft`,
+      count: studio?.items.filter(active).length || undefined,
+    },
     {
       title: t("navigation:sidebar.inbox"),
       icon: Inbox,

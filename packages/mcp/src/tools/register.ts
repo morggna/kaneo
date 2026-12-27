@@ -1,3 +1,13 @@
+import { craftInput } from "./craft.js";
+export {
+  craftInput,
+  craftStageSchema,
+  craftQuantMetricSchema,
+  craftQualCriterionSchema,
+  craftMaterialSchema,
+  craftDiscoverySchema,
+  craftPrecipitationSchema,
+} from "./craft.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { encodeCustomFieldValue } from "../kaneo/custom-field-value.js";
@@ -565,14 +575,63 @@ export function registerTools(
   );
 
   registerTool(
+    "get_workspace_craft",
+    {
+      description:
+        "Read visible ideas, matters, archived insights, projects and relations.",
+      inputSchema: z.object({ workspaceId: nonEmptyString }),
+    },
+    async ({ workspaceId }) =>
+      run(() =>
+        client.json(`/api/craft/workspace/${encodeURIComponent(workspaceId)}`, {
+          method: "GET",
+        }),
+      ),
+  );
+  registerTool(
+    "get_task_craft",
+    {
+      description: "Read the complete craft document before replacing it.",
+      inputSchema: z.object({ taskId: nonEmptyString }),
+    },
+    async ({ taskId }) =>
+      run(() =>
+        client.json(`/api/craft/task/${encodeURIComponent(taskId)}`, {
+          method: "GET",
+        }),
+      ),
+  );
+  registerTool(
+    "upsert_task_craft",
+    {
+      description:
+        "Replace the complete craft document. Read first and preserve unchanged fields, especially history. Omitted fields reset to defaults.",
+      inputSchema: craftInput.extend({ taskId: nonEmptyString }),
+    },
+    async ({ taskId, ...data }) =>
+      run(() =>
+        client.json(`/api/craft/task/${encodeURIComponent(taskId)}`, {
+          method: "PUT",
+          body: JSON.stringify(data),
+        }),
+      ),
+  );
+  registerTool(
     "create_task_relation",
     {
       description:
-        "Create a relation between two tasks. relationType: 'subtask' (sourceTaskId is the parent, targetTaskId the child), 'blocks' (sourceTaskId blocks targetTaskId), or 'related' (bidirectional).",
+        "Create a relation between two tasks. relationType: 'subtask' (sourceTaskId is the parent, targetTaskId the child), 'blocks' (sourceTaskId blocks targetTaskId), 'related' (bidirectional), 'boosts', 'hinders', or 'reuses'.",
       inputSchema: z.object({
         sourceTaskId: nonEmptyString,
         targetTaskId: nonEmptyString,
-        relationType: z.enum(["subtask", "blocks", "related"]),
+        relationType: z.enum([
+          "subtask",
+          "blocks",
+          "related",
+          "boosts",
+          "hinders",
+          "reuses",
+        ]),
       }),
     },
     async (args) =>
@@ -588,20 +647,21 @@ export function registerTools(
       ),
   );
 
-  registerTool(
-    "get_task_relations",
-    {
-      description:
-        "List all relations (subtask/blocks/related) involving a task.",
-      inputSchema: z.object({ taskId: nonEmptyString }),
-    },
-    async (args) =>
-      run(() =>
-        client.json(`/api/task-relation/${encodeURIComponent(args.taskId)}`, {
-          method: "GET",
-        }),
-      ),
-  );
+  for (const name of ["get_task_relations", "list_task_relations"])
+    registerTool(
+      name,
+      {
+        description:
+          "List all relations (subtask/blocks/related/boosts/hinders/reuses) involving a task.",
+        inputSchema: z.object({ taskId: nonEmptyString }),
+      },
+      async (args) =>
+        run(() =>
+          client.json(`/api/task-relation/${encodeURIComponent(args.taskId)}`, {
+            method: "GET",
+          }),
+        ),
+    );
 
   registerTool(
     "delete_task_relation",

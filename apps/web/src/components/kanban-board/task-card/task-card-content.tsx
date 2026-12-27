@@ -1,3 +1,5 @@
+import { CompletionCheckbox } from "@/components/task-chips/completion-checkbox";
+import { CraftBadge } from "@/components/craft/craft-badge";
 import { TaskRename } from "@/components/task/task-rename";
 import { RenameButton } from "@/components/task/rename-button";
 import { BoardSubtasks } from "../board-subtasks";
@@ -238,6 +240,22 @@ function TaskCardContent({
                   : "font-semibold text-board-title",
               )}
             >
+              {board?.canEdit &&
+                task.status !== "archived" &&
+                board.columns.some((c) => c.isFinal) && (
+                  <CompletionCheckbox
+                    label={task.title}
+                    checked={isTaskCompleted(
+                      board.completion.optimisticStatusById.get(task.id) ??
+                        task.status,
+                      board.columns,
+                    )}
+                    disabled={board.completion.pendingIds.has(task.id)}
+                    onToggle={() =>
+                      void board.completion.toggle(task, taskIsCompleted, false)
+                    }
+                  />
+                )}
               {editing && rename ? (
                 <TaskRename task={task} close={() => setEditing?.(false)} />
               ) : (
@@ -245,6 +263,7 @@ function TaskCardContent({
               )}
             </div>
 
+            <CraftBadge workspaceId={workspaceId} taskId={task.id} />
             {taskIsCompleted ? (
               <InlineSubtasks
                 {...actions}

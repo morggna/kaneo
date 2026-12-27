@@ -1,0 +1,44 @@
+import { and, eq, inArray } from "drizzle-orm";
+import db from "../../database";
+import {
+  taskTable as task,
+  projectTable as project,
+  taskRelationTable as edge,
+} from "../../database/schema";
+import { projectAccessCondition } from "../../project-access/project-access-condition";
+import { edgeSchema } from "../response";
+export function visibleTasks(workspaceId: string, userId: string) {
+  return db
+    .select({ id: task.id })
+    .from(task)
+    .innerJoin(project, eq(project.id, task.projectId))
+    .where(
+      and(
+        eq(project.workspaceId, workspaceId),
+        projectAccessCondition(userId, project.id),
+      ),
+    );
+}
+export async function getWorkspaceTaskRelations(
+  workspaceId: string,
+  userId: string,
+  reader: Pick<typeof db, "select"> = db,
+) {
+  const visible = visibleTasks(workspaceId, userId);
+  const rows = await reader
+    .select({
+      id: edge.id,
+      sourceTaskId: edge.sourceTaskId,
+      targetTaskId: edge.targetTaskId,
+      relationType: edge.relationType,
+    })
+    .from(edge)
+    .where(
+      and(
+        inArray(edge.sourceTaskId, visible),
+        inArray(edge.targetTaskId, visible),
+        inArray(edge.relationType, edgeSchema.shape.relationType.options),
+      ),
+    );
+  return rows.map((row) => edgeSchema.parse(row));
+}

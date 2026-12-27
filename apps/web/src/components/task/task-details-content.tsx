@@ -10,6 +10,7 @@ import useGetTaskRelations from "@/hooks/queries/task-relation/use-get-task-rela
 import { cn } from "@/lib/cn";
 import type { ExternalLink } from "@/types/external-link";
 import { TaskActivity } from "./task-activity";
+import { TaskCraftPanel } from "../craft/task-craft-panel";
 import TaskDescription from "./task-description";
 import TaskRelations from "./task-relations";
 import TaskSubtasks from "./task-subtasks";
@@ -85,6 +86,9 @@ export default function TaskDetailsContent({
 
       {properties}
 
+      {task && (
+        <TaskCraftPanel key={taskId} task={task} workspaceId={workspaceId} />
+      )}
       <TaskDescription taskId={taskId} />
 
       <div className="mt-6 flex flex-col gap-6">

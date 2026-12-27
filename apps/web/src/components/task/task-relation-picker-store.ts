@@ -1,6 +1,13 @@
 import { create } from "zustand";
 
-export type RelationPickerMode = "related" | "blocks" | "blockedBy" | "parent";
+export type RelationPickerMode =
+  | "boosts"
+  | "hinders"
+  | "reuses"
+  | "related"
+  | "blocks"
+  | "blockedBy"
+  | "parent";
 
 type RelationPickerRequest = { taskId: string; mode: RelationPickerMode };
 

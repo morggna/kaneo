@@ -579,3 +579,40 @@ describe("registerTools", () => {
     ]);
   });
 });
+
+it("routes studio tools through the authenticated client and validates before HTTP", async () => {
+  const { server, tools } = createServerMock();
+  const client = { json: vi.fn().mockResolvedValue({}) };
+  registerTools(server as never, { client });
+  for (const [name, args, path] of [
+    ["get_workspace_craft", { workspaceId: "a/b" }, "craft/workspace"],
+    ["get_task_craft", { taskId: "a/b" }, "craft/task"],
+    ["list_task_relations", { taskId: "a/b" }, "task-relation"],
+    ["upsert_task_craft", { taskId: "a/b", kind: "matter" }, "craft/task"],
+  ] as const) {
+    expect((await tools.get(name)?.handler(args))?.isError).toBe(false);
+    expect(client.json).toHaveBeenLastCalledWith(
+      `/api/${path}/a%2Fb`,
+      expect.objectContaining({
+        method: name === "upsert_task_craft" ? "PUT" : "GET",
+      }),
+    );
+    expect((await tools.get(name)?.handler({}))?.isError).toBe(true);
+  }
+  expect(
+    (
+      await tools
+        .get("upsert_task_craft")
+        ?.handler({ taskId: "t", progress: 101 })
+    )?.isError,
+  ).toBe(true);
+  expect(client.json).toHaveBeenCalledTimes(4);
+  for (const relationType of ["boosts", "hinders", "reuses"])
+    expect(
+      (
+        await tools
+          .get("create_task_relation")
+          ?.handler({ sourceTaskId: "a", targetTaskId: "b", relationType })
+      )?.isError,
+    ).toBe(false);
+});

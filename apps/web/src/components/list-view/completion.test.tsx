@@ -9,6 +9,7 @@ import {
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import type { ProjectWithTasks } from "@/types/project";
 import ListView from ".";
+import useProjectStore from "@/store/project";
 
 const mocks = vi.hoisted(() => ({
   save: vi.fn(),
@@ -62,10 +63,12 @@ vi.mock("@/fetchers/task/update-task-status", () => ({ default: mocks.save }));
 
 afterEach(() => {
   cleanup();
+  useProjectStore.getState().setProject(undefined);
+  vi.clearAllMocks();
   localStorage.clear();
 });
 
-function renderExpanded() {
+function renderExpanded(withFinal = false) {
   const project = {
     id: "p",
     workspaceId: "w",
@@ -84,11 +87,22 @@ function renderExpanded() {
       },
     ],
   } as ProjectWithTasks;
+  if (withFinal) {
+    project.columns.push({
+      ...project.columns[0],
+      id: "shipped",
+      slug: "shipped",
+      isFinal: true,
+      tasks: [],
+    });
+    useProjectStore.getState().setProject(project);
+  }
   render(
     <QueryClientProvider client={new QueryClient()}>
       <ListView project={project} />
     </QueryClientProvider>,
   );
+  if (withFinal) return;
   expect(screen.queryByRole("checkbox")).toBeNull();
   fireEvent.click(
     screen.getByRole("button", { name: "tasks:listView.expandSubtasks" }),
@@ -121,6 +135,22 @@ it("completes only the expanded child without activating the row", async () => {
       id: "child",
       status: "shipped",
       projectId: "p",
+    }),
+  );
+  expect(mocks.navigate).not.toHaveBeenCalled();
+});
+
+it("checks a main list task outside the drag activator", async () => {
+  renderExpanded(true);
+  const box = screen.getByRole("checkbox", { name: "parent" });
+  fireEvent.click(box);
+  expect(box).toBeChecked();
+  expect(mocks.sound).toHaveBeenCalledOnce();
+  await waitFor(() =>
+    expect(mocks.save).toHaveBeenCalledWith("parent", {
+      id: "parent",
+      projectId: "p",
+      status: "shipped",
     }),
   );
   expect(mocks.navigate).not.toHaveBeenCalled();

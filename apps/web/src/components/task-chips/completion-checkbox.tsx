@@ -112,57 +112,63 @@ export function CompletionCheckbox({
           </svg>
         )}
       </motion.span>
-      {burst &&
-        !reduced &&
-        createPortal(
-          <span
-            key={burst.id}
-            aria-hidden="true"
-            data-completion-burst=""
-            className="fixed pointer-events-none z-[9999] flex size-5 items-center justify-center overflow-visible"
-            style={{ left: burst.x - 10, top: burst.y - 10 }}
-          >
-            <motion.span
-              className="absolute inset-0 rounded-full border-2 border-emerald-500"
-              initial={{ scale: 0.8, opacity: 0.6 }}
-              animate={{ scale: 2.4, opacity: 0 }}
-              transition={{ duration: 0.34 }}
-            />
-            {particles.map(({ angle, x, y, color, ribbon, sparkle }) => (
-              <motion.span
-                key={angle}
-                className={cn(
-                  "absolute",
-                  sparkle
-                    ? "size-2.5"
-                    : ribbon
-                      ? "h-[8px] w-[3px] rounded-xs"
-                      : "size-[5px] rounded-full",
-                )}
-                style={{
-                  backgroundColor: color,
-                  clipPath: sparkle
-                    ? "polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%)"
-                    : undefined,
-                }}
-                initial={{ x: 0, y: 0, scale: 0.35, opacity: 1 }}
-                animate={{
-                  x: [0, x * 0.86, x],
-                  y: [0, y * 0.86 - 6, y + 6],
-                  scale: [0.35, 1.15, 0.85],
-                  rotate: [0, angle * 42 + 25, angle * 60 + 60],
-                  opacity: [1, 1, 0],
-                }}
-                transition={{
-                  duration: 0.65,
-                  times: [0, 0.43, 1],
-                  ease: "easeOut",
-                }}
-              />
-            ))}
-          </span>,
-          document.body,
-        )}
+      {burst && !reduced && <CompletionBurst burst={burst} />}
     </button>
+  );
+}
+
+export function CompletionBurst({
+  burst,
+}: {
+  burst: { id: number; x: number; y: number };
+}) {
+  return createPortal(
+    <span
+      key={burst.id}
+      aria-hidden="true"
+      data-completion-burst=""
+      className="fixed pointer-events-none z-[9999] flex size-5 items-center justify-center overflow-visible"
+      style={{ left: burst.x - 10, top: burst.y - 10 }}
+    >
+      <motion.span
+        className="absolute inset-0 rounded-full border-2 border-emerald-500"
+        initial={{ scale: 0.8, opacity: 0.6 }}
+        animate={{ scale: 2.4, opacity: 0 }}
+        transition={{ duration: 0.34 }}
+      />
+      {particles.map(({ angle, x, y, color, ribbon, sparkle }) => (
+        <motion.span
+          key={angle}
+          className={cn(
+            "absolute",
+            sparkle
+              ? "size-2.5"
+              : ribbon
+                ? "h-[8px] w-[3px] rounded-xs"
+                : "size-[5px] rounded-full",
+          )}
+          style={{
+            backgroundColor: color,
+            clipPath: sparkle
+              ? "polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%)"
+              : undefined,
+          }}
+          initial={{ x: 0, y: 0, scale: 0.35, opacity: 1 }}
+          animate={{
+            x: [0, x * 0.86, x],
+            y: [0, y * 0.86 - 6, y + 6],
+            scale: [0.35, 1.15, 0.85],
+            rotate: [0, angle * 42 + 25, angle * 60 + 60],
+            opacity: [1, 1, 0],
+          }}
+          transition={{
+            duration: 0.65,
+            times: [0, 0.43, 1],
+            ease: "easeOut",
+          }}
+        />
+      ))}
+    </span>,
+    document.body,
   );
 }

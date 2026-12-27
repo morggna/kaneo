@@ -269,3 +269,25 @@ it("expires a stalled refresh after eight seconds", async () => {
   expect(box).toHaveAttribute("aria-checked", "false");
   await act(async () => refresh.resolve());
 });
+
+it("completes the main board card without navigating and celebrates in a portal", async () => {
+  const { view, client } = setup();
+  const refresh = stallRefresh(client);
+  const box = view.getByRole("checkbox", { name: "parent" });
+  m.navigate.mockClear();
+  await act(async () => {
+    fireEvent.pointerDown(box);
+    fireEvent.click(box);
+  });
+  expect(m.update).toHaveBeenCalledWith("parent", {
+    id: "parent",
+    projectId: "p",
+    status: "done",
+  });
+  expect(m.navigate).not.toHaveBeenCalled();
+  expect(box).toHaveAttribute("aria-checked", "true");
+  expect(
+    document.body.querySelector(":scope > [data-completion-burst]"),
+  ).toBeTruthy();
+  await act(async () => refresh.resolve());
+});

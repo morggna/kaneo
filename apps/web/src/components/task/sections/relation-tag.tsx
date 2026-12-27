@@ -1,10 +1,38 @@
-import { Ban, Link2, OctagonAlert } from "lucide-react";
+import {
+  TrendingUp,
+  Zap,
+  Recycle,
+  Ban,
+  Link2,
+  OctagonAlert,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
 
-export type RelationKind = "blocked_by" | "blocks" | "related";
+export type RelationKind =
+  | "blocked_by"
+  | "blocks"
+  | "related"
+  | "boosts"
+  | "hinders"
+  | "reuses";
 
 const tones = {
+  boosts: {
+    className: "bg-emerald-500/10 text-emerald-600",
+    icon: TrendingUp,
+    labelKey: "tasks:relations.boosts",
+  },
+  hinders: {
+    className: "bg-amber-500/10 text-amber-600",
+    icon: Zap,
+    labelKey: "tasks:relations.hinders",
+  },
+  reuses: {
+    className: "bg-blue-500/10 text-blue-600",
+    icon: Recycle,
+    labelKey: "tasks:relations.reuses",
+  },
   blocked_by: {
     className: "bg-destructive/8 text-destructive-foreground",
     icon: Ban,

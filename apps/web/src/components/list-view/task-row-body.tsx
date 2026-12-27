@@ -1,3 +1,4 @@
+import { CraftBadge } from "@/components/craft/craft-badge";
 import { TaskRename } from "@/components/task/task-rename";
 import { RenameButton } from "@/components/task/rename-button";
 import { useTranslation } from "react-i18next";
@@ -98,6 +99,7 @@ export function TaskRowBody({
             {task.title}
           </span>
         )}
+        <CraftBadge workspaceId={workspaceId} taskId={task.id} />
         {setEditing && !editing && (
           <RenameButton
             className="opacity-0 group-hover/row:opacity-100"

@@ -1,0 +1,124 @@
+import {
+  and,
+  eq,
+  isNull,
+  isNotNull,
+  ne,
+  or,
+  desc,
+  sql,
+  notExists,
+  inArray,
+} from "drizzle-orm";
+import { boundedTaskRead } from "../task/bounded-read";
+import {
+  projectTable as p,
+  taskTable as t,
+  columnTable as col,
+  taskRelationTable as edge,
+} from "../database/schema";
+import { projectAccessCondition } from "../project-access/project-access-condition";
+import { getSubtaskCounts } from "../task/get-subtask-counts";
+import { subtaskIsCompleted } from "../task/task-is-completed";
+import {
+  getWorkspaceTaskRelations,
+  visibleTasks,
+} from "../task-relation/controllers/workspace";
+import { table, ensureTaskCraftTable } from "./store";
+import { craftPayloadSchema } from "./schema";
+function status(final: boolean) {
+  return sql<
+    string | null
+  >`(select ${col.slug} from ${col} where ${col.projectId}=${p.id} and ${col.isFinal}=${final} order by ${col.position},${col.createdAt},${col.id} limit 1)`;
+}
+export async function overview(workspaceId: string, userId: string) {
+  await ensureTaskCraftTable();
+  return boundedTaskRead(async (db) => {
+    const accessible = and(
+      eq(p.workspaceId, workspaceId),
+      projectAccessCondition(userId, p.id),
+    );
+    const statuses = {
+      doneStatus: status(true),
+      firstOpenStatus: status(false),
+    };
+    const root = notExists(
+      db
+        .select({ id: edge.id })
+        .from(edge)
+        .where(
+          and(
+            eq(edge.targetTaskId, t.id),
+            eq(edge.relationType, "subtask"),
+            inArray(edge.sourceTaskId, visibleTasks(workspaceId, userId)),
+          ),
+        ),
+    );
+    const [projects, relations, rows] = await Promise.all([
+      db
+        .select({
+          id: p.id,
+          name: p.name,
+          slug: p.slug,
+          icon: p.icon,
+          ...statuses,
+        })
+        .from(p)
+        .where(and(accessible, isNull(p.archivedAt)))
+        .orderBy(p.name),
+      getWorkspaceTaskRelations(workspaceId, userId, db),
+      db
+        .select({
+          id: t.id,
+          title: t.title,
+          projectId: p.id,
+          projectName: p.name,
+          projectSlug: p.slug,
+          status: t.status,
+          isCompleted: subtaskIsCompleted,
+          number: t.number,
+          dueDate: t.dueDate,
+          craft: table.data,
+          craftUpdatedAt: table.updatedAt,
+          ...statuses,
+        })
+        .from(t)
+        .innerJoin(p, eq(t.projectId, p.id))
+        .leftJoin(table, eq(table.taskId, t.id))
+        .where(
+          and(
+            accessible,
+            or(
+              isNotNull(table.taskId),
+              and(isNull(p.archivedAt), ne(t.status, "archived"), root),
+            ),
+          ),
+        )
+        .orderBy(
+          desc(isNotNull(table.taskId)),
+          desc(table.updatedAt),
+          desc(t.updatedAt),
+          t.id,
+        )
+        .limit(300),
+    ]);
+    const counts = await getSubtaskCounts(
+      db,
+      rows.map((r) => r.id),
+      workspaceId,
+      false,
+      userId,
+    );
+    return {
+      projects,
+      relations,
+      items: rows.map((r) => ({
+        ...r,
+        craft: r.craft ? craftPayloadSchema.parse(r.craft) : null,
+        dueDate: r.dueDate?.toISOString() ?? null,
+        craftUpdatedAt: r.craftUpdatedAt?.toISOString() ?? null,
+        subtaskCounts: counts.get(r.id) ?? { completed: 0, total: 0 },
+      })),
+    };
+  }, "Studio query timed out");
+}

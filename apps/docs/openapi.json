@@ -4054,6 +4054,256 @@
           "updatedAt"
         ]
       },
+      "CraftPayload": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "idea",
+              "matter"
+            ],
+            "default": "idea"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "principle",
+              "materials",
+              "route",
+              "iterate",
+              "verify",
+              "precipitate"
+            ],
+            "default": "principle"
+          },
+          "progress": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 0
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999,
+            "default": 1
+          },
+          "dormant": {
+            "type": "boolean",
+            "default": false
+          },
+          "dormantReason": {
+            "type": "string",
+            "maxLength": 300,
+            "default": ""
+          },
+          "methodology": {
+            "type": "string",
+            "maxLength": 4000,
+            "default": ""
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "sourceTaskId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "id",
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 100,
+            "default": []
+          },
+          "quantMetrics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "current": {
+                  "type": "number"
+                },
+                "target": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "type": "string",
+                  "maxLength": 32,
+                  "default": ""
+                },
+                "step": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "default": 1
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "at_least",
+                    "at_most"
+                  ],
+                  "default": "at_least"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "current",
+                "target"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 30,
+            "default": []
+          },
+          "qualCriteria": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false
+                }
+              },
+              "required": [
+                "id",
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 30,
+            "default": []
+          },
+          "discoveries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999
+                },
+                "date": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                }
+              },
+              "required": [
+                "id",
+                "version",
+                "date",
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 200,
+            "default": []
+          },
+          "precipitations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999
+                },
+                "archivedAt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "quantSummary": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "methodTakeaway": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "nextHint": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "id",
+                "version",
+                "archivedAt",
+                "quantSummary",
+                "methodTakeaway"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 50,
+            "default": []
+          }
+        },
+        "additionalProperties": false
+      },
       "TaskRelation": {
         "type": "object",
         "properties": {
@@ -4068,7 +4318,15 @@
           },
           "relationType": {
             "type": "string",
-            "description": "How the two tasks relate: `subtask`, `blocks`, or `related`."
+            "enum": [
+              "subtask",
+              "blocks",
+              "related",
+              "boosts",
+              "hinders",
+              "reuses"
+            ],
+            "description": "How the two tasks relate: `subtask`, `blocks`, `related`, `boosts`, `hinders`, or `reuses`."
           },
           "createdAt": {
             "type": "string",
@@ -23805,6 +24063,607 @@
         }
       }
     },
+    "/craft/task/{taskId}": {
+      "get": {
+        "tags": [
+          "Craft"
+        ],
+        "operationId": "getTaskCraft",
+        "summary": "Read task craft",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "taskId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task craft",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "taskId": {
+                      "type": "string"
+                    },
+                    "exists": {
+                      "type": "boolean"
+                    },
+                    "craft": {
+                      "$ref": "#/components/schemas/CraftPayload"
+                    },
+                    "updatedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "taskId",
+                    "exists",
+                    "craft",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Craft"
+        ],
+        "operationId": "putTaskCraft",
+        "summary": "Replace task craft",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "taskId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CraftPayload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved craft",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "taskId": {
+                      "type": "string"
+                    },
+                    "craft": {
+                      "$ref": "#/components/schemas/CraftPayload"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "taskId",
+                    "craft",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid craft",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Task moved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Craft"
+        ],
+        "operationId": "deleteTaskCraft",
+        "summary": "Reset task craft",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "taskId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reset task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "taskId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "taskId"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Task moved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/craft/workspace/{workspaceId}": {
+      "get": {
+        "tags": [
+          "Craft"
+        ],
+        "operationId": "getWorkspaceCraft",
+        "summary": "List accessible projects, relations and up to 300 tasks, craft first",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Studio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projects": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "icon": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "firstOpenStatus": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "doneStatus": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "slug",
+                          "icon",
+                          "firstOpenStatus",
+                          "doneStatus"
+                        ]
+                      }
+                    },
+                    "relations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "sourceTaskId": {
+                            "type": "string"
+                          },
+                          "targetTaskId": {
+                            "type": "string"
+                          },
+                          "relationType": {
+                            "type": "string",
+                            "enum": [
+                              "subtask",
+                              "blocks",
+                              "related",
+                              "boosts",
+                              "hinders",
+                              "reuses"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "sourceTaskId",
+                          "targetTaskId",
+                          "relationType"
+                        ]
+                      }
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "projectId": {
+                            "type": "string"
+                          },
+                          "projectName": {
+                            "type": "string"
+                          },
+                          "projectSlug": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "isCompleted": {
+                            "type": "boolean"
+                          },
+                          "dueDate": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "firstOpenStatus": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "doneStatus": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "subtaskCounts": {
+                            "type": "object",
+                            "properties": {
+                              "completed": {
+                                "type": "number"
+                              },
+                              "total": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "completed",
+                              "total"
+                            ]
+                          },
+                          "craft": {
+                            "$ref": "#/components/schemas/CraftPayload"
+                          },
+                          "craftUpdatedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "projectId",
+                          "projectName",
+                          "projectSlug",
+                          "title",
+                          "number",
+                          "status",
+                          "isCompleted",
+                          "dueDate",
+                          "firstOpenStatus",
+                          "doneStatus",
+                          "subtaskCounts",
+                          "craft",
+                          "craftUpdatedAt"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "projects",
+                    "relations",
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/task-relation/workspace/{workspaceId}": {
+      "get": {
+        "operationId": "getWorkspaceTaskRelations",
+        "tags": [
+          "Task Relations"
+        ],
+        "summary": "List visible workspace edges",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workspace edges",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "sourceTaskId": {
+                        "type": "string"
+                      },
+                      "targetTaskId": {
+                        "type": "string"
+                      },
+                      "relationType": {
+                        "type": "string",
+                        "enum": [
+                          "subtask",
+                          "blocks",
+                          "related",
+                          "boosts",
+                          "hinders",
+                          "reuses"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "sourceTaskId",
+                      "targetTaskId",
+                      "relationType"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
     "/task-relation/project/{projectId}": {
       "get": {
         "operationId": "getProjectTaskRelations",
@@ -23967,7 +24826,10 @@
                     "enum": [
                       "subtask",
                       "blocks",
-                      "related"
+                      "related",
+                      "boosts",
+                      "hinders",
+                      "reuses"
                     ]
                   }
                 },

@@ -51,12 +51,15 @@ export function useSubtaskCompletion({
     }
   }, [columns, clear]);
   const toggle = useCallback(
-    async (task: Task, done: boolean) => {
+    async (task: Task, done: boolean, restorePrevious = true) => {
       const { id, status } = task;
       if (pending.current.has(id)) return;
       const target = done
         ? (columns.find(
-            (c) => !c.isFinal && c.slug === previous.current.get(id),
+            (c) =>
+              restorePrevious &&
+              !c.isFinal &&
+              c.slug === previous.current.get(id),
           ) ?? columns.find((c) => !c.isFinal))
         : columns.find((c) => c.isFinal);
       if (!target) return;

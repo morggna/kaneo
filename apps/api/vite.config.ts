@@ -4,8 +4,10 @@ export default defineConfig({
   run: {
     tasks: {
       compile: {
+        // The custom overlay ships only API and Web dist. Include the local
+        // tool registry and its shared schemas even on an older base image.
         command:
-          "esbuild src/index.ts --bundle --platform=node --outdir=dist --format=esm --packages=external --external:fs --external:path --external:crypto --external:os --external:util --external:stream --external:buffer --external:events --external:url --external:querystring --external:http --external:https --external:net --external:tls --external:zlib --external:@modelcontextprotocol/sdk",
+          "esbuild src/index.ts --bundle --platform=node --outdir=dist --format=esm --packages=external --alias:@kaneo/mcp/tools=../../packages/mcp/dist/tools/register.js --external:fs --external:path --external:crypto --external:os --external:util --external:stream --external:buffer --external:events --external:url --external:querystring --external:http --external:https --external:net --external:tls --external:zlib --external:@modelcontextprotocol/sdk",
         dependsOn: [
           { task: "build", from: ["dependencies", "devDependencies"] },
         ],
@@ -15,6 +17,7 @@ export default defineConfig({
           input: [
             { auto: true },
             "src/**",
+            { pattern: "packages/mcp/src/**", base: "workspace" },
             "tsconfig.json",
             {
               pattern: "packages/typescript-config/base.json",

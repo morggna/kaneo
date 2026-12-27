@@ -15,6 +15,7 @@ export function useUpdateTaskStatus() {
     mutationFn: ({ onSaved: _onSaved, ...task }: UpdateTaskStatusInput) =>
       updateTaskStatus(task.id, task),
     onSuccess: (_, variables) => {
+      void queryClient.invalidateQueries({ queryKey: ["workspace-craft"] });
       variables.onSaved?.();
       invalidateMyWork(queryClient);
       queryClient.invalidateQueries({

@@ -85,6 +85,7 @@ import {
 } from "./task/description-pages";
 import { boardSchema, descriptionPageSchema } from "./task/response";
 import { descriptionPageQuery, listTasksQuery } from "./task/schema";
+import craft from "./craft";
 import taskRelation from "./task-relation";
 import telegramIntegration from "./telegram-integration";
 import timeEntry from "./time-entry";
@@ -872,6 +873,7 @@ export function createApp() {
     "/telegram-integration",
     telegramIntegration,
   );
+  const craftApi = api.route("/craft", craft);
   const taskRelationApi = api.route("/task-relation", taskRelation);
   const externalLinkApi = api.route("/external-link", externalLink);
   const workflowRuleApi = api.route("/workflow-rule", workflowRule);
@@ -1015,6 +1017,7 @@ export function createApp() {
     mattermostIntegrationApi,
     slackIntegrationApi,
     taskApi,
+    craftApi,
     taskRelationApi,
     telegramIntegrationApi,
     timeEntryApi,
@@ -1157,6 +1160,7 @@ const {
   searchApi,
   slackIntegrationApi,
   taskApi,
+  craftApi,
   taskRelationApi,
   telegramIntegrationApi,
   timeEntryApi,
@@ -1204,6 +1208,7 @@ export type AppType =
   | typeof mattermostIntegrationApi
   | typeof slackIntegrationApi
   | typeof telegramIntegrationApi
+  | typeof craftApi
   | typeof taskRelationApi
   | typeof externalLinkApi
   | typeof workflowRuleApi

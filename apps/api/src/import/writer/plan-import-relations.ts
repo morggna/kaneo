@@ -6,7 +6,14 @@ export type PlannedImportRelation = {
   relationType: ImportedRelation["type"];
 };
 
-const RELATION_TYPES = new Set<string>(["subtask", "blocks", "related"]);
+const RELATION_TYPES = new Set<string>([
+  "subtask",
+  "blocks",
+  "related",
+  "boosts",
+  "hinders",
+  "reuses",
+]);
 
 export function planImportRelations(
   relations: readonly ImportedRelation[],

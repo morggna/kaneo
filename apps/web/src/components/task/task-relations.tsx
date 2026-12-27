@@ -57,6 +57,9 @@ const relationOrder: Record<RelationKind, number> = {
   blocked_by: 0,
   blocks: 1,
   related: 2,
+  boosts: 3,
+  hinders: 4,
+  reuses: 5,
 };
 
 type TaskRelationsProps = {
@@ -135,8 +138,12 @@ export default function TaskRelations({
           ? isSource
             ? "blocks"
             : "blocked_by"
-          : "related";
-      return [{ id: rel.id, kind, task: linkedTask }];
+          : rel.relationType === "boosts" ||
+              rel.relationType === "hinders" ||
+              rel.relationType === "reuses"
+            ? rel.relationType
+            : "related";
+      return [{ id: rel.id, kind, task: linkedTask, isSource }];
     })
     .sort((a, b) => relationOrder[a.kind] - relationOrder[b.kind]);
 
@@ -228,10 +235,13 @@ export default function TaskRelations({
     deleteRelation.mutate(relationId);
   };
 
-  const handleNavigateToTask = (linkedTaskId: string) => {
+  const handleNavigateToTask = (
+    linkedTaskId: string,
+    linkedProjectId: string,
+  ) => {
     navigate({
       to: "/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId",
-      params: { workspaceId, projectId, taskId: linkedTaskId },
+      params: { workspaceId, projectId: linkedProjectId, taskId: linkedTaskId },
     });
   };
 
@@ -317,8 +327,16 @@ export default function TaskRelations({
                     )}
                     title={item.task.title}
                     done={isFinal}
-                    onOpen={() => handleNavigateToTask(item.task.id)}
-                    tag={<RelationTag kind={item.kind} />}
+                    onOpen={() =>
+                      handleNavigateToTask(item.task.id, item.task.projectId)
+                    }
+                    tag={
+                      <>
+                        {["boosts", "hinders", "reuses"].includes(item.kind) &&
+                          (item.isSource ? "↗" : "↙")}
+                        <RelationTag kind={item.kind} />
+                      </>
+                    }
                     assignee={
                       <ReferenceAssigneeButton
                         tasks={[taskObj]}
@@ -332,7 +350,9 @@ export default function TaskRelations({
 
                 <ContextMenuContent className="w-40">
                   <ContextMenuItem
-                    onClick={() => handleNavigateToTask(item.task.id)}
+                    onClick={() =>
+                      handleNavigateToTask(item.task.id, item.task.projectId)
+                    }
                   >
                     <span>{t("tasks:relations.openTask")}</span>
                   </ContextMenuItem>
@@ -418,8 +438,19 @@ export default function TaskRelations({
             </CommandPanel>
             <CommandFooter>
               <div
-                className={`flex items-center gap-3 ${selectedRelationType === "parent" ? "hidden" : ""}`}
+                className={`flex flex-wrap items-center gap-1 ${selectedRelationType === "parent" ? "hidden" : ""}`}
               >
+                {(["boosts", "hinders", "reuses"] as const).map((kind) => (
+                  <button
+                    type="button"
+                    key={kind}
+                    aria-pressed={selectedRelationType === kind}
+                    className="rounded-md p-1 aria-pressed:ring-1"
+                    onClick={() => setSelectedRelationType(kind)}
+                  >
+                    <RelationTag kind={kind} />
+                  </button>
+                ))}
                 <button
                   type="button"
                   className={`flex items-center gap-1.5 text-xs px-2 py-1 rounded-md transition-colors ${selectedRelationType === "related" ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground"}`}

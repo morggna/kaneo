@@ -1,3 +1,6 @@
+import { z } from "../openapi";
+import { edgeSchema } from "./response";
+import { getWorkspaceTaskRelations } from "./controllers/workspace";
 import { eq } from "drizzle-orm";
 import type { Context, Next } from "hono";
 import { HTTPException } from "hono/http-exception";
@@ -203,6 +206,29 @@ const deleteTaskRelationRoute = createRoute({
 });
 
 const taskRelation = apiRouter<BaseVariables & { workspaceId: string }>()
+  .openapi(
+    createRoute({
+      method: "get",
+      path: "/workspace/{workspaceId}",
+      operationId: "getWorkspaceTaskRelations",
+      tags: ["Task Relations"],
+      summary: "List visible workspace edges",
+      middleware: [
+        workspaceAccess.fromParam("workspaceId"),
+        requireWorkspacePermission({ task: ["read"] }),
+      ] as const,
+      request: { params: z.object({ workspaceId: z.string() }) },
+      responses: {
+        200: jsonResponse("Workspace edges", z.array(edgeSchema)),
+        403: errorResponse("Forbidden"),
+      },
+    }),
+    async (c) =>
+      c.json(
+        await getWorkspaceTaskRelations(c.get("workspaceId"), c.get("userId")),
+        200,
+      ),
+  )
   // Registered before "/{taskId}" so the literal segment is matched first.
   .openapi(getProjectTaskRelationsRoute, async (c) =>
     c.json(await getProjectTaskRelations(c.req.valid("param").projectId), 200),

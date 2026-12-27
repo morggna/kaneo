@@ -103,7 +103,9 @@ function TaskRow({
 
   const { project } = useProjectStore();
   const showCheckbox =
-    isNestedRepeat && task.status !== "archived" && completion;
+    (isNestedRepeat || (editable && project?.columns.some((c) => c.isFinal))) &&
+    task.status !== "archived" &&
+    completion;
   const taskIsCompleted =
     (showCheckbox ? completion.pending.get(task.id) : undefined) ??
     isTaskCompleted(task.status, project?.columns);
@@ -241,7 +243,7 @@ function TaskRow({
         isTaskFocused && "ring-1 ring-board-card-focus ring-inset",
       )}
     >
-      {showToggleColumn && (
+      {(showToggleColumn || showCheckbox) && (
         <div
           className={cn(
             "flex shrink-0 items-center pl-3.5",
@@ -286,7 +288,11 @@ function TaskRow({
             <CompletionCheckbox
               checked={taskIsCompleted}
               disabled={!canEdit || completion.pending.has(task.id)}
-              label={`${t("tasks:subtasks.completeAria")}: ${task.title}`}
+              label={
+                isNestedRepeat
+                  ? `${t("tasks:subtasks.completeAria")}: ${task.title}`
+                  : task.title
+              }
               onToggle={() => completion.toggle(task, taskIsCompleted)}
             />
           )}

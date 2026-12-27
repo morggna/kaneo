@@ -9,6 +9,7 @@ function useDeleteTaskRelation(taskId: string) {
   return useMutation({
     mutationFn: deleteTaskRelation,
     onSuccess: (deleted) => {
+      void queryClient.invalidateQueries({ queryKey: ["workspace-craft"] });
       void invalidateRelationTaskProject(queryClient, deleted.sourceTaskId);
       // Both ends go stale, and only one of them is the task this hook was
       // opened for. Queries default to refetchOnMount: false, so a closed but

@@ -1,7 +1,8 @@
+import { createTaskRelationBody } from "./schema";
 import { responseTimestamp, z } from "../openapi";
 
 const relationTypeDescription =
-  "How the two tasks relate: `subtask`, `blocks`, or `related`.";
+  "How the two tasks relate: `subtask`, `blocks`, `related`, `boosts`, `hinders`, or `reuses`.";
 
 const relatedTaskSchema = z
   .object({
@@ -25,7 +26,9 @@ export const taskRelationSchema = z
     id: z.string(),
     sourceTaskId: z.string(),
     targetTaskId: z.string(),
-    relationType: z.string().openapi({ description: relationTypeDescription }),
+    relationType: createTaskRelationBody.shape.relationType.openapi({
+      description: relationTypeDescription,
+    }) as z.ZodType<string>,
     createdAt: responseTimestamp,
   })
   .openapi("TaskRelation");
@@ -44,3 +47,7 @@ export const taskRelationWithTasksListSchema = z.array(
 );
 
 export const taskRelationListSchema = z.array(taskRelationSchema);
+
+export const edgeSchema = taskRelationSchema
+  .omit({ createdAt: true })
+  .extend({ relationType: createTaskRelationBody.shape.relationType });

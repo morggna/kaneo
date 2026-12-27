@@ -9,7 +9,13 @@ async function createTaskRelation({
 }: {
   sourceTaskId: string;
   targetTaskId: string;
-  relationType: "subtask" | "blocks" | "related";
+  relationType:
+    | "subtask"
+    | "blocks"
+    | "related"
+    | "boosts"
+    | "hinders"
+    | "reuses";
 }) {
   const response = await client["task-relation"].$post({
     json: {

@@ -9,6 +9,7 @@ function useCreateTaskRelation() {
   return useMutation({
     mutationFn: createTaskRelation,
     onSuccess: (_, variables) => {
+      void queryClient.invalidateQueries({ queryKey: ["workspace-craft"] });
       void invalidateRelationTaskProject(queryClient, variables.sourceTaskId);
       // Queries default to refetchOnMount: false, so a closed but cached end
       // must refetch now or reopening it shows the old relations.
