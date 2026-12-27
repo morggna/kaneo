@@ -3,6 +3,8 @@ import { ArrowUp, Paperclip, MessageSquareIcon } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import CommentEditor from "@/components/activity/comment-editor";
+import type { Editor } from "@tiptap/core";
+import { VoiceInputButton } from "@/components/craft/voice-input-button";
 import { Button } from "@/components/ui/button";
 import { ShortcutKeys } from "@/components/shortcuts/shortcut-keys";
 import {
@@ -23,6 +25,7 @@ type CommentInputProps = {
 export default function CommentInput({ taskId, projectId }: CommentInputProps) {
   const { t } = useTranslation();
   const [content, setContent] = useState("");
+  const [editor, setEditor] = useState<Editor | null>(null);
   const [attachAction, setAttachAction] = useState<(() => void) | null>(null);
   const { mutateAsync: createComment, isPending } = useCreateComment();
   const queryClient = useQueryClient();
@@ -60,6 +63,7 @@ export default function CommentInput({ taskId, projectId }: CommentInputProps) {
     <div className="w-full" data-task-action="comment">
       <div className="rounded-xl border border-border/80 bg-card/70 transition-colors focus-within:border-ring/60 focus-within:shadow-[0_0_0_2px_color-mix(in_srgb,var(--ring)_20%,transparent)]">
         <CommentEditor
+          onEditorChange={setEditor}
           value={content}
           onChange={setContent}
           placeholder={t("activity:comment.leavePlaceholder")}
@@ -72,6 +76,19 @@ export default function CommentInput({ taskId, projectId }: CommentInputProps) {
           onSubmitShortcut={handleSubmit}
         />
         <div className="flex items-center justify-end gap-2 border-border/70 border-t px-2 py-2">
+          {editor && !isPending && (
+            <VoiceInputButton
+              key={taskId}
+              onTranscript={(text) => {
+                if (!editor.isDestroyed)
+                  editor
+                    .chain()
+                    .focus()
+                    .insertContent({ type: "text", text })
+                    .run();
+              }}
+            />
+          )}
           <Button
             size="xs"
             variant="ghost"

@@ -3,16 +3,19 @@ import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus } from "lucide-react";
+import { VoiceInputButton } from "./voice-input-button";
 export function Composer({
   label,
   max,
   onAdd,
   disabled,
+  voice,
 }: {
   label: string;
   max: number;
   onAdd: (value: string) => void;
   disabled: boolean;
+  voice?: boolean;
 }) {
   const { t } = useTranslation();
   const [text, set] = useState("");
@@ -43,6 +46,13 @@ export function Composer({
           }
         }}
       />
+      {voice && !disabled && (
+        <VoiceInputButton
+          onTranscript={(chunk) =>
+            set((value) => (value + chunk).slice(0, max))
+          }
+        />
+      )}
       <Button
         variant="outline"
         size="xs"

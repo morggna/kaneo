@@ -76,6 +76,7 @@ const data = {
     { id: "r", relationType: "boosts", sourceTaskId: "a", targetTaskId: "b" },
   ],
 };
+vi.mock("@/lib/i18n", () => ({ i18n: { t: (key: string) => key } }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -205,6 +206,7 @@ it("drops orphan edges and rejects stale inspector and builder endpoints after a
       editable
       open={vi.fn()}
       data={{
+        aiEnabled: false,
         projects: [],
         items,
         relations: [edge, { ...edge, id: "hidden", targetTaskId: "orphan-id" }],
@@ -323,7 +325,11 @@ it("layers sources, hubs and sinks without stacking cards", () => {
     relationType: "boosts" as const,
   }));
   render(
-    <Graph editable open={vi.fn()} data={{ projects: [], items, relations }} />,
+    <Graph
+      editable
+      open={vi.fn()}
+      data={{ aiEnabled: false, projects: [], items, relations }}
+    />,
   );
   expect(screen.getByLabelText("T0")).toHaveAttribute("data-layer", "0");
   expect(screen.getByLabelText("T1")).toHaveAttribute("data-layer", "1");

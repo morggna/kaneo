@@ -161,7 +161,11 @@ export function MatterCard({
           );
         })}
         <span className="relative z-10 ml-auto">
-          <AiAction task={item} workspaceId={workspaceId} />
+          <AiAction
+            task={item}
+            enabled={editable && data.aiEnabled}
+            workspaceId={workspaceId}
+          />
         </span>
       </div>
       {save.isError && <p role="alert">{t("tasks:craft.error")}</p>}

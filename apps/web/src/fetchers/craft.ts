@@ -17,6 +17,43 @@ export async function getTaskCraft(taskId: string) {
 export type Overview = Awaited<ReturnType<typeof getWorkspaceCraft>>;
 export type Item = Overview["items"][number];
 export type Craft = NonNullable<Item["craft"]>;
+export async function planTask(
+  taskId: string,
+  mode: "iterate" | "plan",
+  locale: string,
+  focus: string,
+) {
+  const response = await client.craft.ai.plan[":taskId"].$post({
+    param: { taskId },
+    json: { mode, locale, focus },
+  });
+  if (!response.ok) throw await HttpError.fromResponse(response);
+  return (await response.json()).plan;
+}
+export async function triageIdeas(
+  workspaceId: string,
+  ideaIds: string[],
+  locale: string,
+) {
+  const response = await client.craft.ai.triage[":workspaceId"].$post({
+    param: { workspaceId },
+    json: { ideaIds, locale },
+  });
+  if (!response.ok) throw await HttpError.fromResponse(response);
+  return response.json();
+}
+export async function resetIdea(taskId: string) {
+  const response = await client.craft.task[":taskId"].$delete({
+    param: { taskId },
+  });
+  if (!response.ok) throw await HttpError.fromResponse(response);
+}
+export type Plan = Awaited<ReturnType<typeof planTask>>;
+export type Triage = Awaited<ReturnType<typeof triageIdeas>>;
+export type Promotion = Extract<
+  Triage["suggestions"][number],
+  { action: "promote_matter" }
+>;
 export async function saveCraft({
   taskId,
   craft,

@@ -1,0 +1,73 @@
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { HTTPException } from "hono/http-exception";
+import {
+  taskTable as t,
+  activityTable as a,
+  taskRelationTable as edge,
+} from "../database/schema";
+import { boundedTaskRead } from "../task/bounded-read";
+import { visibleTasks } from "../task-relation/controllers/workspace";
+import { readTask } from "./store";
+
+export async function planContext(
+  taskId: string,
+  workspaceId: string,
+  userId: string,
+) {
+  const { craft } = await readTask(taskId, workspaceId, userId, false);
+  const visible = visibleTasks(workspaceId, userId);
+  return boundedTaskRead(async (db) => {
+    const [task] = await db
+      .select({
+        title: t.title,
+        description: sql<string>`left(${t.description},2000)`,
+      })
+      .from(t)
+      .where(and(eq(t.id, taskId), inArray(t.id, visible)));
+    if (!task) throw new HTTPException(404, { message: "Task not found" });
+    const children = await db
+      .select({ title: t.title, status: t.status })
+      .from(edge)
+      .innerJoin(t, eq(t.id, edge.targetTaskId))
+      .where(
+        and(
+          eq(edge.sourceTaskId, taskId),
+          eq(edge.relationType, "subtask"),
+          inArray(edge.sourceTaskId, visible),
+          inArray(t.id, visible),
+        ),
+      )
+      .orderBy(desc(t.updatedAt))
+      .limit(20);
+    const comments = await db
+      .select({ text: sql<string>`left(${a.content},500)` })
+      .from(a)
+      .where(
+        and(
+          eq(a.taskId, taskId),
+          inArray(a.taskId, visible),
+          eq(a.type, "comment"),
+        ),
+      )
+      .orderBy(desc(a.createdAt))
+      .limit(10);
+    return {
+      taskId,
+      title: task.title.slice(0, 255),
+      description: task.description,
+      children: children.map((c) => ({
+        title: c.title.slice(0, 255),
+        status: c.status.slice(0, 64),
+      })),
+      comments,
+      craft: craft && {
+        ...craft,
+        materials: craft.materials.slice(-10),
+        discoveries: craft.discoveries.slice(-5),
+        precipitations: craft.precipitations.slice(-2),
+        quantMetrics: craft.quantMetrics.slice(0, 10),
+        qualCriteria: craft.qualCriteria.slice(0, 10),
+      },
+    };
+  }, "AI context timed out");
+}

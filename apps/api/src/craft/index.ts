@@ -11,6 +11,19 @@ import { requireWorkspacePermission } from "../utils/require-workspace-permissio
 import { craftPayloadSchema, overviewSchema } from "./schema";
 import { readTask, writeTask } from "./store";
 import { overview } from "./overview";
+import { isCraftAiEnabled } from "./ai-config";
+import {
+  plan,
+  triage,
+  planInput,
+  triageInput,
+  planOutput,
+  triageOutput,
+} from "./ai";
+const aiPermission = requireWorkspacePermission({
+  project: ["read"],
+  task: ["read", "update"],
+});
 const params = z.object({ taskId: z.string() });
 const task = {
   path: "/task/{taskId}",
@@ -26,9 +39,70 @@ const errors = {
   403: errorResponse("Forbidden"),
   404: errorResponse("Not found"),
 };
+const aiErrors = {
+  ...errors,
+  400: errorResponse("Invalid input"),
+  429: errorResponse("Too many requests"),
+  502: errorResponse("Invalid AI response"),
+  503: errorResponse("AI unavailable"),
+  504: errorResponse("AI timeout"),
+};
 const craft = apiRouter<
   BaseVariables & { workspaceId: string; authorizedProjectId?: string }
 >()
+  .openapi(
+    createRoute({
+      method: "post",
+      tags: ["Craft"],
+      path: "/ai/triage/{workspaceId}",
+      operationId: "triageWorkspaceCraftIdeas",
+      middleware: [
+        workspaceAccess.fromParam("workspaceId"),
+        aiPermission,
+      ] as const,
+      request: {
+        params: z.object({ workspaceId: z.string() }),
+        body: {
+          required: false,
+          content: { "application/json": { schema: triageInput } },
+        },
+      },
+      responses: {
+        ...aiErrors,
+        200: jsonResponse("Ideas proposal", triageOutput),
+      },
+    }),
+    async (c) => c.json(await triage(c.var, c.req.valid("json") ?? {}), 200),
+  )
+  .openapi(
+    createRoute({
+      method: "post",
+      tags: ["Craft"],
+      path: "/ai/plan/{taskId}",
+      operationId: "planTaskCraft",
+      middleware: [workspaceAccess.fromTaskId("taskId"), aiPermission] as const,
+      request: {
+        params,
+        body: {
+          required: false,
+          content: { "application/json": { schema: planInput } },
+        },
+      },
+      responses: {
+        ...aiErrors,
+        200: jsonResponse("Task proposal", planOutput),
+      },
+    }),
+    async (c) =>
+      c.json(
+        await plan(
+          c.var,
+          c.req.valid("param").taskId,
+          c.req.valid("json") ?? {},
+        ),
+        200,
+      ),
+  )
   .openapi(
     createRoute({
       ...task,
@@ -43,6 +117,7 @@ const craft = apiRouter<
           "Task craft",
           params.extend({
             exists: z.boolean(),
+            aiEnabled: z.boolean(),
             craft: craftPayloadSchema.nullable(),
             updatedAt: z.string().nullable(),
           }),
@@ -51,11 +126,14 @@ const craft = apiRouter<
     }),
     async (c) =>
       c.json(
-        await readTask(
-          c.req.valid("param").taskId,
-          c.var.workspaceId,
-          c.var.userId,
-        ),
+        {
+          aiEnabled: isCraftAiEnabled(),
+          ...(await readTask(
+            c.req.valid("param").taskId,
+            c.var.workspaceId,
+            c.var.userId,
+          )),
+        },
         200,
       ),
   )

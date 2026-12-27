@@ -16417,6 +16417,108 @@
 					"type": "object",
 					"additionalProperties": false,
 					"properties": {
+						"voiceStart": {
+							"type": "string"
+						},
+						"voiceStop": {
+							"type": "string"
+						},
+						"voiceDenied": {
+							"type": "string"
+						},
+						"voiceDevice": {
+							"type": "string"
+						},
+						"voiceNetwork": {
+							"type": "string"
+						},
+						"voiceSilent": {
+							"type": "string"
+						},
+						"listening": {
+							"type": "string"
+						},
+						"aiDisabled": {
+							"type": "string"
+						},
+						"aiPlan": {
+							"type": "string"
+						},
+						"aiIterate": {
+							"type": "string"
+						},
+						"deepChat": {
+							"type": "string"
+						},
+						"formalNote": {
+							"type": "string"
+						},
+						"focus": {
+							"type": "string"
+						},
+						"regenerate": {
+							"type": "string"
+						},
+						"planning": {
+							"type": "string"
+						},
+						"triaging": {
+							"type": "string"
+						},
+						"triage": {
+							"type": "string"
+						},
+						"attach_material": {
+							"type": "string"
+						},
+						"promote_matter": {
+							"type": "string"
+						},
+						"keep_todo": {
+							"type": "string"
+						},
+						"defer_or_drop": {
+							"type": "string"
+						},
+						"archiveIdea": {
+							"type": "string"
+						},
+						"confirm": {
+							"type": "string"
+						},
+						"appendMethod": {
+							"type": "string"
+						},
+						"write": {
+							"type": "string"
+						},
+						"aiError": {
+							"type": "string"
+						},
+						"applied": {
+							"type": "string"
+						},
+						"applied_zero": {
+							"type": "string"
+						},
+						"applied_one": {
+							"type": "string"
+						},
+						"applied_two": {
+							"type": "string"
+						},
+						"applied_few": {
+							"type": "string"
+						},
+						"applied_many": {
+							"type": "string"
+						},
+						"applied_other": {
+							"type": "string"
+						},
+						"applyError": {
+							"type": "string"
+						},
 						"title": {
 							"type": "string"
 						},
@@ -16668,6 +16770,33 @@
 						}
 					},
 					"required": [
+						"voiceStart",
+						"voiceStop",
+						"voiceDenied",
+						"voiceDevice",
+						"voiceNetwork",
+						"voiceSilent",
+						"listening",
+						"aiDisabled",
+						"aiPlan",
+						"aiIterate",
+						"deepChat",
+						"formalNote",
+						"focus",
+						"regenerate",
+						"planning",
+						"triaging",
+						"triage",
+						"attach_material",
+						"promote_matter",
+						"keep_todo",
+						"defer_or_drop",
+						"archiveIdea",
+						"confirm",
+						"appendMethod",
+						"write",
+						"aiError",
+						"applyError",
 						"title",
 						"matters",
 						"ideas",

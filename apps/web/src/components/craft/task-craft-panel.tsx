@@ -30,6 +30,7 @@ import { toast } from "@/lib/toast";
 import { met, stages } from "./model";
 import { Composer } from "./composer";
 import { AiAction } from "./ai-action";
+import { VoiceInputButton } from "./voice-input-button";
 import { MetricEditor } from "./metric-editor";
 export function TaskCraftPanel({
   task,
@@ -80,6 +81,7 @@ export function TaskCraftPanel({
   const editable = canUpdateTasks() && task.status !== "archived";
   const ai = project && (
     <AiAction
+      enabled={!!data?.aiEnabled && editable && !draft && !save.isPending}
       task={{ ...task, projectSlug: project.slug, craft: c ?? null }}
       workspaceId={workspaceId}
     />
@@ -256,19 +258,30 @@ export function TaskCraftPanel({
           disabled={!editable}
           className="min-w-0 space-y-4 [&_h4]:font-medium"
         >
-          <label
+          <div
             className={section === "basics" ? "block" : "hidden"}
             hidden={section !== "basics"}
           >
             01 · {t("tasks:craft.method")}
+            {expanded && editable && section === "basics" && (
+              <VoiceInputButton
+                onTranscript={(text) =>
+                  change(
+                    { methodology: (c.methodology + text).slice(0, 4000) },
+                    450,
+                  )
+                }
+              />
+            )}
             <Textarea
+              aria-label={t("tasks:craft.method")}
               className="mt-2 rounded-xl bg-muted/25 text-sm leading-relaxed [&_textarea]:p-3"
               rows={4}
               maxLength={4000}
               value={c.methodology}
               onChange={(e) => change({ methodology: e.target.value }, 450)}
             />
-          </label>
+          </div>
           {section === "basics" && (
             <p className="text-xs text-muted-foreground">
               {t("tasks:craft.steps")}
@@ -360,6 +373,12 @@ export function TaskCraftPanel({
                     </div>
                   ))}
                   <Composer
+                    voice={
+                      expanded &&
+                      editable &&
+                      key === "discoveries" &&
+                      section === "history"
+                    }
                     label={label}
                     max={
                       { materials: 500, discoveries: 1000, qualCriteria: 300 }[

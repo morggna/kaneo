@@ -41,8 +41,9 @@ export async function readTask(
   taskId: string,
   workspaceId: string,
   userId: string,
+  initialize = true,
 ) {
-  await ensureTaskCraftTable();
+  if (initialize) await ensureTaskCraftTable();
   return boundedTaskRead(async (tx) => {
     const [row] = await tx
       .select({ data: table.data, updatedAt: table.updatedAt })

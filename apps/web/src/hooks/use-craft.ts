@@ -33,7 +33,14 @@ export function useSaveCraft(workspaceId: string, taskId?: string) {
     onSuccess: async (saved) => {
       const queryKey = ["task-craft", saved.taskId];
       await cache.cancelQueries({ queryKey });
-      cache.setQueryData(queryKey, { ...saved, exists: true });
+      cache.setQueryData(
+        queryKey,
+        (old?: Awaited<ReturnType<typeof getTaskCraft>>) => ({
+          aiEnabled: old?.aiEnabled ?? false,
+          ...saved,
+          exists: true,
+        }),
+      );
       await cache.invalidateQueries({
         queryKey: ["workspace-craft", workspaceId],
       });

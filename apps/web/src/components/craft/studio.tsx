@@ -27,6 +27,8 @@ import { TaskCheck } from "./task-check";
 import { Graph } from "./graph";
 import { Archive } from "./archive";
 import { AiAction } from "./ai-action";
+import { VoiceInputButton } from "./voice-input-button";
+import { AiTriageDialog } from "./ai-triage-dialog";
 const tabs = ["matters", "ideas", "graph", "archive"] as const;
 export function Studio({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation();
@@ -170,6 +172,15 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
           }
         }}
       />
+      {project && !busy && (
+        <VoiceInputButton
+          key={tab}
+          onTranscript={(chunk) => {
+            setText((value) => (value + chunk).slice(0, 255));
+            input.current?.focus();
+          }}
+        />
+      )}
       <kbd className="hidden text-xs text-muted-foreground sm:block">
         ↵ Enter
       </kbd>
@@ -289,6 +300,13 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
       ) : tab === "ideas" ? (
         <>
           {form}
+          {ideas.length > 0 && editable && (
+            <AiTriageDialog
+              workspaceId={workspaceId}
+              data={data}
+              ideas={ideas.filter((i) => !i.isCompleted).slice(0, 15)}
+            />
+          )}
           <div className="divide-y divide-border/60 rounded-xl border bg-card [&>p]:p-5">
             {ideas.map((i) => (
               <div
@@ -309,7 +327,11 @@ export function Studio({ workspaceId }: { workspaceId: string }) {
                   {i.projectName} ·{" "}
                   {t(i.craft ? "tasks:craft.idea" : "tasks:craft.candidate")}
                 </small>
-                <AiAction task={i} workspaceId={workspaceId} />
+                <AiAction
+                  task={i}
+                  enabled={editable && data.aiEnabled}
+                  workspaceId={workspaceId}
+                />
                 {editable && (
                   <>
                     {promote(i)}

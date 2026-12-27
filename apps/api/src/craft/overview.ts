@@ -32,8 +32,13 @@ function status(final: boolean) {
     string | null
   >`(select ${col.slug} from ${col} where ${col.projectId}=${p.id} and ${col.isFinal}=${final} order by ${col.position},${col.createdAt},${col.id} limit 1)`;
 }
-export async function overview(workspaceId: string, userId: string) {
-  await ensureTaskCraftTable();
+import { isCraftAiEnabled } from "./ai-config";
+export async function overview(
+  workspaceId: string,
+  userId: string,
+  initialize = true,
+) {
+  if (initialize) await ensureTaskCraftTable();
   return boundedTaskRead(async (db) => {
     const accessible = and(
       eq(p.workspaceId, workspaceId),
@@ -121,6 +126,7 @@ export async function overview(workspaceId: string, userId: string) {
       userId,
     );
     return {
+      aiEnabled: isCraftAiEnabled(),
       projects,
       relations,
       items: rows.map((r, i) => ({

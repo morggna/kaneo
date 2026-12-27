@@ -17,6 +17,7 @@ const statuses = {
   doneStatus: z.string().nullable(),
 };
 export const overviewSchema = z.object({
+  aiEnabled: z.boolean(),
   projects: z.array(
     z.object({
       id: z.string(),

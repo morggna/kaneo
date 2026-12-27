@@ -59,6 +59,7 @@ import { toast } from "@/lib/toast";
 import { uploadTaskImage } from "@/lib/upload-task-image";
 
 type CommentEditorProps = {
+  onEditorChange?: (editor: Editor | null) => void;
   value?: string;
   onChange?: (value: string) => void;
   placeholder?: string;
@@ -155,6 +156,7 @@ export default function CommentEditor({
   uploadAsset,
   showQuickAttachButton = true,
   onAttachActionChange,
+  onEditorChange,
 }: CommentEditorProps) {
   const { t } = useTranslation();
   const resolvedPlaceholder =
@@ -793,6 +795,10 @@ export default function CommentEditor({
     slashMenuPosition,
   );
 
+  useEffect(() => {
+    onEditorChange?.(editor);
+    return () => onEditorChange?.(null);
+  }, [editor, onEditorChange]);
   useEffect(() => {
     if (!onAttachActionChange) return;
 
