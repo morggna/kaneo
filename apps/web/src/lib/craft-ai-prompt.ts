@@ -18,8 +18,8 @@ export function craftAiPrompt(
   return (
     context +
     (mode === "plan"
-      ? "升级为 matter，拟定原理与方法论、素材清单、可执行路线、定性体验标准和有目标值与单位的定量验收指标。"
+      ? "升级为 matter，拟定当前做法、准备清单、推进步骤、完成样子和带单位的数字目标。"
       : "用 get_workspace_craft 检查跨专题促进、干扰和复用关系，复盘本轮证据，记录 discoveries，规划下一轮并更新路线与指标。") +
-    "用 list_task_relations 检查重复，按需通过 create_task 和 create_task_relation 将路线写为子任务（本任务为 source），建立有依据的联动。保留已有字段与历史，用 upsert_task_craft 将完整结果直接写回成事工作台，再读取核对并简报。不要虚构成绩。"
+    "用 list_task_relations 检查重复，按需通过 create_task 和 create_task_relation 将路线写为子任务（本任务为 source），建立有依据的联动。保留已有字段与历史，用 upsert_task_craft 将完整结果直接写回 Kaneo，再读取核对并简报。不要虚构成绩。"
   );
 }

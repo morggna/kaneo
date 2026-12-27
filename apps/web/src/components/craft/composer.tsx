@@ -26,9 +26,11 @@ export function Composer({
     }
   }
   return (
-    <div className="flex gap-2">
+    <div className="flex items-center gap-2 text-muted-foreground">
+      <Plus className="size-4" />
       <Input
-        className="min-w-0 flex-1"
+        unstyled
+        className="min-w-0 flex-1 py-1 text-sm"
         aria-label={label}
         placeholder={disabled ? t("tasks:craft.limit") : label}
         disabled={disabled}
@@ -53,17 +55,19 @@ export function Composer({
           }
         />
       )}
-      <Button
-        variant="outline"
-        size="xs"
-        type="button"
+      {text.trim() && (
+        <Button
+          variant="outline"
+          size="xs"
+          type="button"
 
-        onClick={add}
-        disabled={disabled || !text.trim()}
-      >
-        <Plus />
-        {t("tasks:craft.add")}
-      </Button>
+          onClick={add}
+          disabled={disabled || !text.trim()}
+        >
+          <Plus />
+          {t("tasks:craft.add")}
+        </Button>
+      )}
     </div>
   );
 }

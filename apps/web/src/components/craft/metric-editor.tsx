@@ -1,18 +1,20 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
-import { Bar, Picker } from "./controls";
+import { Picker } from "./controls";
 import { Badge } from "@/components/ui/badge";
 import { Minus, Plus, Trash2, CheckCircle2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Craft } from "@/fetchers/craft";
-import { met, ratio } from "./model";
+import { met } from "./model";
 type Metrics = Craft["quantMetrics"];
 export function MetricEditor({
+  compact = false,
   metrics,
   change,
   celebrate,
 }: {
+  compact?: boolean;
   metrics: Metrics;
   change: (metrics: Metrics) => void;
   celebrate: (target: HTMLElement) => void;
@@ -21,12 +23,12 @@ export function MetricEditor({
   const [direction, setDirection] = useState("at_least");
   const { t } = useTranslation();
   return (
-    <section className="space-y-2">
-      <h4>
-        {t("tasks:craft.quant")} · {metrics.filter(met).length}/{metrics.length}
-      </h4>
+    <section className="flex flex-wrap items-center gap-2">
       {metrics.map((m, index) => (
-        <div className="space-y-2 rounded-xl border bg-muted/20 p-3" key={m.id}>
+        <div
+          className={`rounded-full border px-2 text-xs ${met(m) ? "border-emerald-600/30 text-emerald-600" : "border-border/70"}`}
+          key={m.id}
+        >
           <div className="flex flex-wrap items-center gap-2">
             <span className="mr-auto break-words tabular-nums">
               {m.label} · {m.current} / {m.direction === "at_least" ? "≥" : "≤"}
@@ -38,9 +40,9 @@ export function MetricEditor({
                 {t("tasks:craft.met")}
               </Badge>
             )}
-            {[-1, 1].map((sign) => (
+            {(compact ? [1] : [-1, 1]).map((sign) => (
               <Button
-                variant="outline"
+                variant="ghost"
                 size="icon-xs"
                 type="button"
                 key={sign}
@@ -60,96 +62,103 @@ export function MetricEditor({
                 {sign === 1 ? <Plus /> : <Minus />}
               </Button>
             ))}
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              type="button"
-              aria-label={t("common:actions.remove")}
-              onClick={() => change(metrics.filter((_, i) => i !== index))}
-            >
-              <Trash2 />
-            </Button>
+            {!compact && (
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                type="button"
+                aria-label={t("common:actions.remove")}
+                onClick={() => change(metrics.filter((_, i) => i !== index))}
+              >
+                <Trash2 />
+              </Button>
+            )}
           </div>
-          <Bar value={ratio(m)} />
         </div>
       ))}
-      <Button
-        variant="ghost"
-        size="xs"
-        type="button"
-        aria-expanded={adding}
-        onClick={() => setAdding(!adding)}
-      >
-        <Plus />
-        {t("tasks:craft.metric")}
-      </Button>
-      <div hidden={!adding}>
-        <form
-          className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const form = e.currentTarget;
-            const data = new FormData(form);
-            const label = String(data.get("label")).trim();
-            if (!label) return;
-            change([
-              ...metrics,
-              {
-                id: crypto.randomUUID(),
-                label,
-                target: Number(data.get("target")),
-                current: Number(data.get("current")),
-                step: Number(data.get("step")),
-                direction: direction === "at_most" ? "at_most" : "at_least",
-                unit: String(data.get("unit")),
-              },
-            ]);
-            form.reset();
-            setAdding(false);
-            setDirection("at_least");
-          }}
-        >
-          {(["label", "current", "target", "step", "unit"] as const).map(
-            (name) => (
-              <label className="text-xs" key={name}>
-                {t(`tasks:craft.${name}`)}
-                <Input
-                  className="mt-1"
-                  name={name}
-                  required={name !== "unit"}
-                  type={name === "label" || name === "unit" ? "text" : "number"}
-                  maxLength={name === "label" ? 200 : 32}
-                  min={
-                    name === "step" || name === "target"
-                      ? Number.MIN_VALUE
-                      : undefined
-                  }
-                  step="any"
-                  defaultValue={
-                    name === "step" ? 1 : name === "current" ? 0 : undefined
-                  }
-                />
-              </label>
-            ),
-          )}
-          <label className="text-xs">
-            {t("tasks:craft.direction")}
-            <Picker
-              className="mt-1"
-              label={t("tasks:craft.direction")}
-              value={direction}
-              change={setDirection}
-              options={(["at_least", "at_most"] as const).map((value) => ({
-                value,
-                label: t(`tasks:craft.${value}`),
-              }))}
-            />
-          </label>
-          <Button size="sm" disabled={metrics.length >= 30} type="submit">
+      {!compact && (
+        <>
+          <Button
+            variant="ghost"
+            size="xs"
+            type="button"
+            aria-expanded={adding}
+            onClick={() => setAdding(!adding)}
+          >
+            <Plus />
             {t("tasks:craft.metric")}
           </Button>
-        </form>
-      </div>
+          <div hidden={!adding}>
+            <form
+              className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const form = e.currentTarget;
+                const data = new FormData(form);
+                const label = String(data.get("label")).trim();
+                if (!label) return;
+                change([
+                  ...metrics,
+                  {
+                    id: crypto.randomUUID(),
+                    label,
+                    target: Number(data.get("target")),
+                    current: Number(data.get("current")),
+                    step: Number(data.get("step")),
+                    direction: direction === "at_most" ? "at_most" : "at_least",
+                    unit: String(data.get("unit")),
+                  },
+                ]);
+                form.reset();
+                setAdding(false);
+                setDirection("at_least");
+              }}
+            >
+              {(["label", "current", "target", "step", "unit"] as const).map(
+                (name) => (
+                  <label className="text-xs" key={name}>
+                    {t(`tasks:craft.${name}`)}
+                    <Input
+                      className="mt-1"
+                      name={name}
+                      required={name !== "unit"}
+                      type={
+                        name === "label" || name === "unit" ? "text" : "number"
+                      }
+                      maxLength={name === "label" ? 200 : 32}
+                      min={
+                        name === "step" || name === "target"
+                          ? Number.MIN_VALUE
+                          : undefined
+                      }
+                      step="any"
+                      defaultValue={
+                        name === "step" ? 1 : name === "current" ? 0 : undefined
+                      }
+                    />
+                  </label>
+                ),
+              )}
+              <label className="text-xs">
+                {t("tasks:craft.direction")}
+                <Picker
+                  className="mt-1"
+                  label={t("tasks:craft.direction")}
+                  value={direction}
+                  change={setDirection}
+                  options={(["at_least", "at_most"] as const).map((value) => ({
+                    value,
+                    label: t(`tasks:craft.${value}`),
+                  }))}
+                />
+              </label>
+              <Button size="sm" disabled={metrics.length >= 30} type="submit">
+                {t("tasks:craft.metric")}
+              </Button>
+            </form>
+          </div>
+        </>
+      )}
     </section>
   );
 }

@@ -16803,6 +16803,159 @@
 						},
 						"direction": {
 							"type": "string"
+						},
+						"showMap": {
+							"type": "string"
+						},
+						"captured": {
+							"type": "string"
+						},
+						"addPrep": {
+							"type": "string"
+						},
+						"addGoal": {
+							"type": "string"
+						},
+						"addMethod": {
+							"type": "string"
+						},
+						"ready": {
+							"type": "string"
+						},
+						"missing": {
+							"type": "string"
+						},
+						"missing_zero": {
+							"type": "string"
+						},
+						"missing_one": {
+							"type": "string"
+						},
+						"missing_two": {
+							"type": "string"
+						},
+						"missing_few": {
+							"type": "string"
+						},
+						"missing_many": {
+							"type": "string"
+						},
+						"missing_other": {
+							"type": "string"
+						},
+						"conflict": {
+							"type": "string"
+						},
+						"blocks": {
+							"type": "string"
+						},
+						"before": {
+							"type": "string"
+						},
+						"boost": {
+							"type": "string"
+						},
+						"support": {
+							"type": "string"
+						},
+						"uses": {
+							"type": "string"
+						},
+						"usedBy": {
+							"type": "string"
+						},
+						"synthesize": {
+							"type": "string"
+						},
+						"overview": {
+							"type": "string"
+						},
+						"overview_zero": {
+							"type": "string"
+						},
+						"overview_one": {
+							"type": "string"
+						},
+						"overview_two": {
+							"type": "string"
+						},
+						"overview_few": {
+							"type": "string"
+						},
+						"overview_many": {
+							"type": "string"
+						},
+						"overview_other": {
+							"type": "string"
+						},
+						"applyPlan": {
+							"type": "string"
+						},
+						"donePlan": {
+							"type": "string"
+						},
+						"groups": {
+							"type": "string"
+						},
+						"tight": {
+							"type": "string"
+						},
+						"now": {
+							"type": "string"
+						},
+						"skip": {
+							"type": "string"
+						},
+						"mergeInto": {
+							"type": "string"
+						},
+						"duplicate": {
+							"type": "string"
+						},
+						"move": {
+							"type": "string"
+						},
+						"preview": {
+							"type": "string"
+						},
+						"prepList": {
+							"type": "string"
+						},
+						"adjust": {
+							"type": "string"
+						},
+						"refine": {
+							"type": "string"
+						},
+						"unsorted": {
+							"type": "string"
+						},
+						"unsorted_zero": {
+							"type": "string"
+						},
+						"unsorted_one": {
+							"type": "string"
+						},
+						"unsorted_two": {
+							"type": "string"
+						},
+						"unsorted_few": {
+							"type": "string"
+						},
+						"unsorted_many": {
+							"type": "string"
+						},
+						"unsorted_other": {
+							"type": "string"
+						},
+						"discuss": {
+							"type": "string"
+						},
+						"complete": {
+							"type": "string"
+						},
+						"reuseNew": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -16927,7 +17080,37 @@
 						"intro",
 						"finish",
 						"inject",
-						"direction"
+						"direction",
+						"showMap",
+						"captured",
+						"addPrep",
+						"addGoal",
+						"addMethod",
+						"ready",
+						"conflict",
+						"blocks",
+						"before",
+						"boost",
+						"support",
+						"uses",
+						"usedBy",
+						"synthesize",
+						"applyPlan",
+						"donePlan",
+						"groups",
+						"tight",
+						"now",
+						"skip",
+						"mergeInto",
+						"duplicate",
+						"move",
+						"preview",
+						"prepList",
+						"adjust",
+						"refine",
+						"discuss",
+						"complete",
+						"reuseNew"
 					]
 				}
 			},

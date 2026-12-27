@@ -18,7 +18,7 @@ import {
 } from "@/fetchers/craft";
 
 export type Subject = Pick<Item, "id" | "projectId" | "craft" | "status">;
-async function assertCurrent(task: Subject) {
+export async function assertCurrent(task: Subject) {
   const latest = await getTask(task.id, "board");
   if (
     latest.projectId !== task.projectId ||
@@ -27,7 +27,7 @@ async function assertCurrent(task: Subject) {
   )
     throw new Error("Task changed");
 }
-async function newSteps(id: string, titles: string[]) {
+export async function newSteps(id: string, titles: string[]) {
   if (!titles.length) return [];
   const normalize = (title: string) => title.trim().toLowerCase();
   const seen = new Set(
@@ -69,7 +69,10 @@ function append<T>(
 }
 export function mergeDraft(
   c: Craft | null,
-  d: Plan | Promotion,
+  d:
+    | Plan
+    | Promotion
+    | Pick<Plan, "methodology" | "materials" | "quantMetrics" | "qualCriteria">,
   includeStage = true,
 ): Partial<Craft> {
   const note = "discoveryNote" in d && d.discoveryNote;

@@ -1,3 +1,6 @@
+import useCreateTask from "@/hooks/mutations/task/use-create-task";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { inboxOf } from "./model";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Picker } from "./controls";
@@ -21,6 +24,39 @@ export function Archive({
   const { t } = useTranslation();
   const [targets, setTargets] = useState<Record<string, string>>({});
   const save = useSaveCraft(workspaceId);
+  const { canCreateTasks } = useWorkspacePermission();
+  const create = useCreateTask();
+  const inbox = inboxOf(data);
+  async function start(item: Item, methodology: string) {
+    if (!inbox || !canCreateTasks() || !editable) return;
+    let created = false;
+    try {
+      const next = await create.mutateAsync({
+        projectId: inbox.id,
+        status: inbox.firstOpenStatus ?? "planned",
+        description: "",
+        title: item.title,
+        priority: "no-priority",
+      });
+      created = true;
+      await save.mutateAsync({
+        taskId: next.id,
+        craft: {
+          kind: "matter",
+          methodology,
+          materials:
+            item.craft?.materials.map(({ text }) => ({
+              id: crypto.randomUUID(),
+              text,
+              done: false,
+            })) ?? [],
+        },
+      });
+      toast.success(t("tasks:craft.saved"));
+    } catch {
+      toast.error(t(created ? "tasks:craft.partial" : "tasks:craft.error"));
+    }
+  }
   const link = useCreateTaskRelation();
   async function reuse(item: Item, targetId: string, text: string) {
     const target = data.items.find((i) => i.id === targetId);
@@ -99,29 +135,34 @@ export function Archive({
         const target =
           options.find((o) => o.value === targets[key])?.value ?? "";
         const busy =
-          save.isPending || link.isPending || !r.methodTakeaway.trim();
+          create.isPending ||
+          save.isPending ||
+          link.isPending ||
+          !r.methodTakeaway.trim();
         return (
           <article
             key={key}
             className="min-w-0 space-y-3 rounded-xl border bg-card p-5 text-sm"
           >
             <header className="flex flex-wrap items-center gap-2">
-              <Badge variant="success">v{r.version}</Badge>
+              <Badge variant="secondary">v{r.version}</Badge>
               <h3 className="break-words font-semibold">{item.title}</h3>
               <time className="ml-auto text-xs tabular-nums text-muted-foreground">
                 {r.archivedAt.slice(0, 10)}
               </time>
             </header>
-            <div className="space-y-1 rounded-lg bg-muted/50 p-3">
-              <h4 className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Target size={14} />
-                {t("tasks:craft.summary")}
-              </h4>
-              <p className="whitespace-pre-wrap break-words tabular-nums">
-                {r.quantSummary}
-              </p>
-            </div>
-            <blockquote className="space-y-1 border-l-2 border-teal-500/60 pl-3">
+            {r.quantSummary && (
+              <div className="space-y-1 text-muted-foreground">
+                <h4 className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Target size={14} />
+                  {t("tasks:craft.summary")}
+                </h4>
+                <p className="whitespace-pre-wrap break-words tabular-nums">
+                  {r.quantSummary}
+                </p>
+              </div>
+            )}
+            <blockquote className="space-y-1 border-l-2 border-border pl-3">
               <h4 className="text-xs text-muted-foreground">
                 {t("tasks:craft.takeaway")}
               </h4>
@@ -134,7 +175,18 @@ export function Archive({
                 {t("tasks:craft.hint")} · {r.nextHint}
               </p>
             )}
-            {editable && (
+            {editable && inbox && canCreateTasks() && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => void start(item, r.methodTakeaway)}
+              >
+                <BookOpen />
+                {t("tasks:craft.reuseNew")}
+              </Button>
+            )}
+            {editable && options.length > 0 && (
               <div className="flex items-center gap-2 border-t pt-3">
                 <Picker
                   label={t("tasks:craft.reuse")}

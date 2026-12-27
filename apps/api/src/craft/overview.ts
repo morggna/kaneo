@@ -74,6 +74,7 @@ export async function overview(
     const rows = await db
       .select({
         id: t.id,
+        isRoot: root,
         title: t.title,
         projectId: p.id,
         projectName: p.name,
@@ -121,17 +122,25 @@ export async function overview(
       workspaceId,
       false,
       userId,
+      true,
     );
     return {
       aiEnabled: isCraftAiEnabled(),
       projects,
       relations,
-      items: rows.map((r, i) => ({
+      items: rows.map(({ isRoot, ...r }, i) => ({
         ...r,
         craft: documents[i] ? redactSources(documents[i], visible) : null,
         dueDate: r.dueDate?.toISOString() ?? null,
         craftUpdatedAt: r.craftUpdatedAt?.toISOString() ?? null,
-        subtaskCounts: counts.get(r.id) ?? { completed: 0, total: 0 },
+        nextStep:
+          documents[i]?.kind === "matter" && isRoot
+            ? (counts.get(r.id)?.nextStep ?? null)
+            : null,
+        subtaskCounts: {
+          completed: counts.get(r.id)?.completed ?? 0,
+          total: counts.get(r.id)?.total ?? 0,
+        },
       })),
     };
   };

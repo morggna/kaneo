@@ -35,7 +35,7 @@ export function ProposalButton({
           type="button"
           size="xs"
           variant="outline"
-          className="text-violet-700 dark:text-violet-300"
+          className="text-foreground"
           disabled={!enabled}
           onClick={() => set(true)}
         >
@@ -80,6 +80,7 @@ export function useProposal<T>(request: () => Promise<T>) {
   return { data, failed, generate };
 }
 export function Preview({
+  success,
   title,
   close,
   children,
@@ -95,6 +96,7 @@ export function Preview({
   disabled: boolean;
   apply: () => Promise<void>;
   count: number;
+  success?: string;
 }) {
   const { t } = useTranslation();
   const [busy, set] = useState(false);
@@ -105,7 +107,7 @@ export function Preview({
     try {
       await apply();
       playCompleteSound();
-      toast.success(t("tasks:craft.applied", { count }));
+      toast.success(success ?? t("tasks:craft.applied", { count }));
       if (!reduced) {
         // Applying can remove the last idea (and its dialog) before the mutation resolves.
         const root = createRoot(document.createDocumentFragment());
@@ -133,7 +135,7 @@ export function Preview({
         if (!next && !busy) close();
       }}
     >
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>

@@ -27,7 +27,7 @@ export function AiAction({
       toast.error(t("tasks:craft.error"));
     }
   }
-  const style = "text-violet-700 dark:text-violet-300 hover:bg-violet-500/10";
+  const style = "text-muted-foreground";
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       <AiPlanDialog
@@ -36,25 +36,18 @@ export function AiAction({
         workspaceId={workspaceId}
         enabled={enabled}
       />
-      <Button
-        variant="ghost"
-        size="xs"
-        type="button"
-        className={style}
-        onClick={() => void copy(matter ? "review" : "plan")}
-      >
-        <Copy />
-        {t("tasks:craft.deepChat")}
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="xs"
-        className={style}
-        onClick={() => void copy("note")}
-      >
-        {t("tasks:craft.formalNote")}
-      </Button>
+      {matter && (
+        <Button
+          variant="ghost"
+          size="xs"
+          type="button"
+          className={style}
+          onClick={() => void copy(matter ? "review" : "plan")}
+        >
+          <Copy />
+          {t("tasks:craft.deepChat")}
+        </Button>
+      )}
     </span>
   );
 }

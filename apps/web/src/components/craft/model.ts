@@ -1,4 +1,4 @@
-import type { Craft, Item } from "@/fetchers/craft";
+import type { Craft, Item, Overview } from "@/fetchers/craft";
 export const stages = [
   "principle",
   "materials",
@@ -31,3 +31,18 @@ export const active = (i: Item) =>
   !i.craft.dormant &&
   !i.isCompleted &&
   i.status !== "archived";
+
+export const inboxOf = (data: Overview) =>
+  data.projects.find(
+    (p) => p.name.toLowerCase() === "inbox" || p.slug.toLowerCase() === "inb",
+  );
+export function openIdeas(data: Overview) {
+  const inbox = inboxOf(data);
+  return data.items.filter(
+    (i) =>
+      !i.isCompleted &&
+      i.status !== "archived" &&
+      (i.craft?.kind === "idea" ||
+        (!i.craft && i.status === "planned" && i.projectId === inbox?.id)),
+  );
+}

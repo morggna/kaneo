@@ -1,7 +1,8 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
   CircleCheck,
-  Compass,
+  Lightbulb,
+  BookOpen,
   House,
   Inbox,
   type LucideIcon,
@@ -23,11 +24,12 @@ import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { cn } from "@/lib/cn";
 
 import { useGetWorkspaceCraft } from "@/hooks/use-craft";
-import { active } from "./craft/model";
+import { openIdeas } from "./craft/model";
 type NavItem = {
   title: string;
   icon: LucideIcon;
   url: string;
+  view?: "ideas" | "library";
   count?: number;
   emphasizeCount?: boolean;
 };
@@ -37,7 +39,11 @@ export function NavMain() {
   const { data: workspace } = useActiveWorkspace();
   const navigate = useNavigate();
   const pathname = useLocation({
-    select: (location) => location.pathname.replace(/\/+$/, ""),
+    select: (location) =>
+      location.pathname.replace(/\/+$/, "") +
+      (location.pathname.endsWith("/craft")
+        ? `?view=${location.search?.view ?? "ideas"}`
+        : ""),
   });
   const { data: invitations = [] } = usePendingInvitations();
   const { data: notifications = [] } = useGetNotifications(workspace?.id);
@@ -58,10 +64,22 @@ export function NavMain() {
   const navItems: NavItem[] = [
     { title: t("navigation:sidebar.home"), icon: House, url: homeUrl },
     {
-      title: t("tasks:craft.title"),
-      icon: Compass,
-      url: `${homeUrl}/craft`,
-      count: studio?.items.filter(active).length || undefined,
+      title: t("tasks:craft.ideas"),
+      icon: Lightbulb,
+      url: `${homeUrl}/craft?view=ideas`,
+      view: "ideas",
+      count: studio ? openIdeas(studio).length || undefined : undefined,
+    },
+    {
+      title: t("tasks:craft.archive"),
+      icon: BookOpen,
+      url: `${homeUrl}/craft?view=library`,
+      view: "library",
+      count:
+        studio?.items.reduce(
+          (n, i) => n + (i.craft?.precipitations.length ?? 0),
+          0,
+        ) || undefined,
     },
     {
       title: t("navigation:sidebar.inbox"),
@@ -105,7 +123,15 @@ export function NavMain() {
                 isActive={pathname === item.url}
                 size="default"
                 className="h-8 text-sm"
-                onClick={() => navigate({ to: item.url })}
+                onClick={() =>
+                  item.view
+                    ? navigate({
+                        to: "/dashboard/workspace/$workspaceId/craft",
+                        params: { workspaceId: workspace.id },
+                        search: { view: item.view },
+                      })
+                    : navigate({ to: item.url })
+                }
               >
                 <item.icon aria-hidden="true" />
                 <span>{item.title}</span>

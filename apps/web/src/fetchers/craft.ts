@@ -17,6 +17,30 @@ export async function getTaskCraft(taskId: string) {
 export type Overview = Awaited<ReturnType<typeof getWorkspaceCraft>>;
 export type Item = Overview["items"][number];
 export type Craft = NonNullable<Item["craft"]>;
+export async function fetchCraftSynthesize(
+  workspaceId: string,
+  input: {
+    locale: string;
+    instruction?: string;
+    currentClusters?: {
+      id: string;
+      title: string;
+      bucket: "focus" | "later" | "drop";
+      itemIds: string[];
+      existingMatterId?: string;
+      why: string;
+    }[];
+  },
+  signal?: AbortSignal,
+) {
+  const response = await client.craft.ai.synthesize[":workspaceId"].$post(
+    { param: { workspaceId }, json: input },
+    { init: { signal } },
+  );
+  if (!response.ok) throw await HttpError.fromResponse(response);
+  return response.json();
+}
+export type Synthesis = Awaited<ReturnType<typeof fetchCraftSynthesize>>;
 export async function planTask(
   taskId: string,
   mode: "iterate" | "plan",

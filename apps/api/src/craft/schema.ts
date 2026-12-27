@@ -40,6 +40,16 @@ export const overviewSchema = z.object({
       isCompleted: z.boolean(),
       dueDate: z.string().nullable(),
       ...statuses,
+      nextStep: z
+        .object({
+          id: z.string(),
+          title: z.string(),
+          projectId: z.string(),
+          status: z.string(),
+          doneStatus: z.string().nullable(),
+        })
+        .nullable()
+        .optional(),
       subtaskCounts: z.object({ completed: z.number(), total: z.number() }),
       craft: craftPayloadSchema.nullable(),
       craftUpdatedAt: z.string().nullable(),

@@ -4,7 +4,12 @@ import { useUpdateTaskStatus } from "@/hooks/mutations/task/use-update-task-stat
 import type { Item } from "@/fetchers/craft";
 import { toast } from "@/lib/toast";
 import { CompletionCheckbox } from "../task-chips/completion-checkbox";
-export function TaskCheck({ item }: { item: Item }) {
+export function TaskCheck({
+  item,
+}: {
+  item: Pick<Item, "title" | "status" | "id" | "projectId" | "doneStatus"> &
+    Partial<Pick<Item, "isCompleted" | "firstOpenStatus">>;
+}) {
   const { t } = useTranslation();
   const mutation = useUpdateTaskStatus();
   const [preview, set] = useState<boolean>();
@@ -12,7 +17,7 @@ export function TaskCheck({ item }: { item: Item }) {
   return (
     <CompletionCheckbox
       label={item.title}
-      checked={preview ?? item.isCompleted}
+      checked={preview ?? item.isCompleted ?? false}
       disabled={!status || mutation.isPending || item.status === "archived"}
       onToggle={() => {
         if (!status) return;

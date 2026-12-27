@@ -10,11 +10,11 @@ import { Link2, Trash2, ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 const styles = {
-  boosts: ["#10b981", ""],
-  hinders: ["#d97706", "8 5"],
-  reuses: ["#3b82f6", "2 4"],
-  blocks: ["#f43f5e", ""],
-  related: ["#94a3b8", ""],
+  boosts: ["var(--muted-foreground)", ""],
+  hinders: ["var(--muted-foreground)", "8 5"],
+  reuses: ["var(--muted-foreground)", "2 4"],
+  blocks: ["var(--muted-foreground)", ""],
+  related: ["var(--muted-foreground)", ""],
 } as const;
 const kinds = Object.keys(styles) as (keyof typeof styles)[];
 export function Graph({
@@ -127,7 +127,7 @@ export function Graph({
           {t("tasks:craft.include")}
         </label>
       </div>
-      <div className="max-h-[540px] overflow-auto rounded-2xl border bg-muted/20">
+      <div className="max-h-[540px] overflow-auto rounded-xl border bg-muted/20">
         <div
           className="relative mx-auto"
           style={{
@@ -217,7 +217,7 @@ export function Graph({
                 title={task.title}
                 aria-pressed={selected === id}
                 style={{ left: p.x - 104, top: p.y - 43 }}
-                className="absolute grid h-[86px] w-[208px] grid-cols-1 gap-1 rounded-xl border-border bg-card px-3.5 py-2.5 text-left shadow-xs transition-all hover:bg-card hover:shadow-sm aria-pressed:ring-2 aria-pressed:ring-teal-500 sm:h-[86px] dark:bg-card"
+                className="absolute grid h-[86px] w-[208px] grid-cols-1 gap-1 rounded-xl border-border bg-card px-3.5 py-2.5 text-left shadow-xs transition-all hover:bg-card hover:shadow-sm aria-pressed:ring-2 aria-pressed:ring-ring sm:h-[86px] dark:bg-card"
                 onMouseEnter={() => setHover(id)}
                 onMouseLeave={() => setHover("")}
                 onClick={() => {

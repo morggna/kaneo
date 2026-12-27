@@ -20,15 +20,13 @@ export function Thinking({
   return (
     <div
       className={
-        batch
-          ? ""
-          : "space-y-2 rounded-xl border border-violet-500/20 bg-violet-500/5 p-4"
+        batch ? "" : "space-y-2 rounded-xl border border-border/70 bg-card p-4"
       }
     >
       <div className="flex items-center gap-2 font-medium tabular-nums">
         <LoaderCircle
           aria-hidden
-          className="size-4 text-violet-500 motion-safe:animate-spin"
+          className="size-4 text-muted-foreground motion-safe:animate-spin"
         />
         {batch
           ? t("tasks:craft.batchThinking", { ...batch, seconds })

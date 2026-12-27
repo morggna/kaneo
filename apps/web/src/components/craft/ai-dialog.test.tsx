@@ -1,3 +1,4 @@
+import { AiSynthesizeDialog } from "./ai-synthesize-dialog";
 import {
   cleanup,
   fireEvent,
@@ -12,6 +13,8 @@ import { mergeDraft } from "./use-apply-proposal";
 import { AiTriageDialog } from "./ai-triage-dialog";
 import type { Item, Overview } from "@/fetchers/craft";
 const m = vi.hoisted(() => ({
+  fresh: vi.fn(),
+  synth: vi.fn(),
   plan: vi.fn(),
   triage: vi.fn(),
   save: vi.fn(),
@@ -31,7 +34,10 @@ vi.mock("@/fetchers/task-relation/get-task-relations", () => ({
   default: m.relations,
 }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
-  useWorkspacePermission: () => ({ canCreateTasks: m.canCreate }),
+  useWorkspacePermission: () => ({
+    canUpdateTasks: () => true,
+    canCreateTasks: m.canCreate,
+  }),
 }));
 vi.mock("@/lib/i18n", () => ({ i18n: { t: (key: string) => key } }));
 vi.mock("react-i18next", () => ({
@@ -44,11 +50,12 @@ vi.mock("@/hooks/use-craft", () => ({
   useSaveCraft: () => ({ mutateAsync: m.save }),
 }));
 vi.mock("@/fetchers/craft", () => ({
+  fetchCraftSynthesize: m.synth,
   planTask: m.plan,
   triageIdeas: m.triage,
   getTaskCraft: m.get,
   resetIdea: m.reset,
-  getWorkspaceCraft: async () => data,
+  getWorkspaceCraft: async () => m.fresh() ?? data,
 }));
 vi.mock("@/hooks/mutations/task/use-create-task", () => ({
   default: () => ({ mutateAsync: m.create }),
@@ -108,6 +115,114 @@ function show(dialog: React.ReactNode) {
     </QueryClientProvider>,
   );
 }
+it("merges existing plans, preserves checked prep, cleans only empty markers and links confirmed groups", async () => {
+  const marker = {
+    kind: "idea" as const,
+    stage: "principle" as const,
+    version: 1,
+    progress: 0,
+    dormant: false,
+    dormantReason: "",
+    methodology: "",
+    materials: [],
+    qualCriteria: [],
+    quantMetrics: [],
+    discoveries: [],
+    precipitations: [],
+  };
+  const saved = {
+    ...marker,
+    kind: "matter" as const,
+    methodology: "Original",
+    materials: [{ id: "old", text: "Shoes", done: true }],
+  };
+  const preview: Overview = {
+    ...data,
+    items: [
+      { ...item, craft: marker },
+      ideas[1],
+      { ...item, id: "duplicate", title: "Spare" },
+      { ...item, id: "existing", title: "Training", craft: saved },
+      { ...item, id: "skip", title: "Not yet" },
+    ],
+  };
+  m.fresh.mockReturnValue(preview);
+  m.get.mockImplementation(async (id: string) => ({
+    craft: id === "existing" ? saved : null,
+  }));
+  const first = {
+    id: "one",
+    title: "Walk more",
+    bucket: "focus",
+    why: "fitness",
+    existingMatterId: "existing",
+    itemIds: ["i", "duplicate"],
+    duplicateIds: ["duplicate"],
+    approach: "Daily",
+    prepItems: ["Shoes", "Water"],
+    qualGoal: "Feel better",
+    quantMetric: {
+      label: "Distance",
+      unit: "km",
+      direction: "at_least",
+      target: 2,
+    },
+  };
+  m.synth.mockResolvedValue({
+    summary: "Merge draft",
+    clusters: [
+      first,
+      {
+        id: "two",
+        title: "Read",
+        why: "rest",
+        bucket: "later",
+        itemIds: ["j"],
+        duplicateIds: [],
+      },
+      {
+        id: "three",
+        title: "Skip",
+        why: "optional",
+        bucket: "drop",
+        itemIds: ["skip"],
+        duplicateIds: ["skip"],
+      },
+    ],
+    relations: [
+      {
+        fromClusterId: "one",
+        toClusterId: "two",
+        relationType: "boosts",
+        reason: "Connected",
+      },
+    ],
+  });
+  show(<AiSynthesizeDialog workspaceId="w" data={preview} />);
+  fireEvent.click(screen.getByText("tasks:craft.synthesize"));
+  await screen.findByText("Merge draft");
+  expect(m.reset).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("tasks:craft.applyPlan"));
+  await waitFor(() => expect(m.sound).toHaveBeenCalledOnce());
+  expect(m.save).toHaveBeenCalledTimes(2);
+  expect(m.save.mock.calls[0][0].craft).toMatchObject({
+    methodology: "Original\n\nDaily",
+    materials: [saved.materials[0], { text: "Water", done: false }],
+    qualCriteria: [{ text: "Feel better", done: false }],
+    quantMetrics: [{ current: 0, step: 1, target: 2 }],
+  });
+  expect(m.reset).toHaveBeenCalledExactlyOnceWith("i");
+  expect(m.status).toHaveBeenCalledExactlyOnceWith({
+    id: "duplicate",
+    projectId: "p",
+    status: "archived",
+  });
+  expect(m.link).toHaveBeenCalledWith({
+    sourceTaskId: "existing",
+    targetTaskId: "j",
+    relationType: "boosts",
+  });
+});
 it.each([
   [504, "aiTimeout"],
   [429, "aiRateLimit"],
@@ -339,4 +454,101 @@ it("keeps deferrals unchecked and archives only the confirmed material source", 
       ],
     }),
   });
+});
+
+it("moves ideas, changes buckets and refines before applying a synthesis", async () => {
+  const a = {
+    id: "a",
+    title: "Fitness",
+    bucket: "focus",
+    why: "routine",
+    itemIds: ["i"],
+    duplicateIds: [],
+  };
+  const b = {
+    ...a,
+    id: "b",
+    title: "Books",
+    itemIds: ["j"],
+    prepItems: ["Library card"],
+    approach: "Read daily",
+    steps: ["Borrow"],
+  };
+  m.synth
+    .mockResolvedValueOnce({
+      summary: "First draft",
+      clusters: [a, b],
+      relations: [],
+    })
+    .mockResolvedValueOnce({
+      summary: "Revised",
+      clusters: [{ ...b, bucket: "later", itemIds: ["j", "i"] }],
+      relations: [],
+    });
+  m.create.mockResolvedValue({ id: "step" });
+  show(<AiSynthesizeDialog workspaceId="w" data={data} />);
+  fireEvent.click(screen.getByText("tasks:craft.synthesize"));
+  await screen.findByText("First draft");
+  fireEvent.click(screen.getAllByText("tasks:craft.pause")[1]);
+  fireEvent.click(screen.getByLabelText("tasks:craft.move Walk"));
+  fireEvent.click(screen.getByRole("button", { name: "Books" }));
+  fireEvent.change(screen.getByPlaceholderText("tasks:craft.adjust"), {
+    target: { value: "combine" },
+  });
+  fireEvent.click(screen.getByText("tasks:craft.refine"));
+  await screen.findByText("Revised");
+  expect(m.synth.mock.calls[1][1]).toMatchObject({
+    instruction: "combine",
+    currentClusters: [{ id: "b", bucket: "later", itemIds: ["j", "i"] }],
+  });
+  expect(m.save).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("tasks:craft.applyPlan"));
+  await waitFor(() => expect(m.sound).toHaveBeenCalledOnce());
+  expect(m.save.mock.calls[0][0]).toMatchObject({
+    taskId: "j",
+    craft: {
+      dormant: true,
+      kind: "matter",
+      methodology: "Read daily",
+      materials: [{ text: "Library card", done: false }],
+    },
+  });
+  expect(m.link).toHaveBeenCalledWith({
+    sourceTaskId: "j",
+    targetTaskId: "i",
+    relationType: "subtask",
+  });
+  expect(m.link).toHaveBeenCalledWith({
+    sourceTaskId: "j",
+    targetTaskId: "step",
+    relationType: "subtask",
+  });
+});
+it("rejects changed ideas before writing a synthesis", async () => {
+  m.synth.mockResolvedValue({
+    summary: "Draft",
+    clusters: [
+      {
+        id: "a",
+        title: "Read",
+        bucket: "focus",
+        why: "routine",
+        itemIds: ["i"],
+        duplicateIds: [],
+      },
+    ],
+    relations: [],
+  });
+  show(
+    <AiSynthesizeDialog
+      workspaceId="w"
+      data={{ ...data, items: [{ ...item, title: "Outdated" }] }}
+    />,
+  );
+  fireEvent.click(screen.getByText("tasks:craft.synthesize"));
+  await screen.findByText("Draft");
+  fireEvent.click(screen.getByText("tasks:craft.applyPlan"));
+  await waitFor(() => expect(m.error).toHaveBeenCalled());
+  expect(m.save).not.toHaveBeenCalled();
+  expect(m.status).not.toHaveBeenCalled();
 });

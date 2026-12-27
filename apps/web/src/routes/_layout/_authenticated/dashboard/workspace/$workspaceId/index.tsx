@@ -5,6 +5,8 @@ import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TrialExpiredCallout } from "@/components/billing/trial-expired-callout";
 import WorkspaceLayout from "@/components/common/workspace-layout";
+import { ActiveMatters } from "@/components/home/active-matters";
+import { QuickCapture } from "@/components/craft/quick-capture";
 import { ActivityFeed } from "@/components/home/activity-feed";
 import { toLocalDateKey } from "@/components/home/build-week";
 import { getDayPart } from "@/components/home/day-part";
@@ -134,6 +136,7 @@ function RouteComponent() {
               )}
             </header>
 
+            <QuickCapture workspaceId={workspaceId} />
             <WeekStrip
               tasks={assigned?.tasks ?? []}
               workspaceId={workspaceId}
@@ -165,6 +168,7 @@ function RouteComponent() {
                 completingTaskIds={completingTaskIds}
               />
 
+              <ActiveMatters workspaceId={workspaceId} />
               <HomeProjects
                 workspaceId={workspaceId}
                 onCreateProject={openCreateProject}

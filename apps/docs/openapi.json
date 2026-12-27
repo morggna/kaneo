@@ -25579,6 +25579,39 @@
                               "null"
                             ]
                           },
+                          "nextStep": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "doneStatus": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "title",
+                              "projectId",
+                              "status",
+                              "doneStatus"
+                            ]
+                          },
                           "subtaskCounts": {
                             "type": "object",
                             "properties": {

@@ -86,38 +86,40 @@ export default function TaskDetailsContent({
 
       {properties}
 
-      {task && (
-        <TaskCraftPanel key={taskId} task={task} workspaceId={workspaceId} />
-      )}
-      <TaskDescription taskId={taskId} />
-
-      <div className="mt-6 flex flex-col gap-6">
-        {task && (
-          <TaskSubtasks
+      <TaskCraftPanel
+        key={taskId}
+        task={task}
+        workspaceId={workspaceId}
+        description={<TaskDescription taskId={taskId} />}
+      >
+        <div className="mt-6 flex flex-col gap-6">
+          {task && (
+            <TaskSubtasks
+              taskId={taskId}
+              projectId={projectId}
+              workspaceId={workspaceId}
+              parentStatus={task.status}
+            />
+          )}
+          <TaskRelations
             taskId={taskId}
             projectId={projectId}
             workspaceId={workspaceId}
-            parentStatus={task.status}
           />
-        )}
-        <TaskRelations
+          <TaskTimeTracking key={taskId} taskId={taskId} />
+          <ExternalLinksAccordion
+            taskId={taskId}
+            externalLinks={externalLinks as ExternalLink[]}
+            isLoading={isLoadingExternalLinks}
+          />
+        </div>
+
+        <TaskActivity
           taskId={taskId}
           projectId={projectId}
-          workspaceId={workspaceId}
+          className="mt-8 border-border border-t pt-6"
         />
-        <TaskTimeTracking key={taskId} taskId={taskId} />
-        <ExternalLinksAccordion
-          taskId={taskId}
-          externalLinks={externalLinks as ExternalLink[]}
-          isLoading={isLoadingExternalLinks}
-        />
-      </div>
-
-      <TaskActivity
-        taskId={taskId}
-        projectId={projectId}
-        className="mt-8 border-border border-t pt-6"
-      />
+      </TaskCraftPanel>
     </div>
   );
 }
