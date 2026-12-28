@@ -17128,6 +17128,142 @@
 						"nextStep",
 						"reviewGoal"
 					]
+				},
+				"deck": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"cards": {
+							"type": "string"
+						},
+						"ideas": {
+							"type": "string"
+						},
+						"library": {
+							"type": "string"
+						},
+						"capture": {
+							"type": "string"
+						},
+						"boards": {
+							"type": "string"
+						},
+						"new": {
+							"type": "string"
+						},
+						"position": {
+							"type": "string"
+						},
+						"proposal": {
+							"type": "string"
+						},
+						"prev": {
+							"type": "string"
+						},
+						"next": {
+							"type": "string"
+						},
+						"pause": {
+							"type": "string"
+						},
+						"resume": {
+							"type": "string"
+						},
+						"ready": {
+							"type": "string"
+						},
+						"expand": {
+							"type": "string"
+						},
+						"collapse": {
+							"type": "string"
+						},
+						"step": {
+							"type": "string"
+						},
+						"prepared": {
+							"type": "string"
+						},
+						"detail": {
+							"type": "string"
+						},
+						"ai": {
+							"type": "string"
+						},
+						"quant": {
+							"type": "string"
+						},
+						"method": {
+							"type": "string"
+						},
+						"upgrade": {
+							"type": "string"
+						},
+						"criteria": {
+							"type": "string"
+						},
+						"save": {
+							"type": "string"
+						},
+						"full": {
+							"type": "string"
+						},
+						"count": {
+							"type": "string"
+						},
+						"merge": {
+							"type": "string"
+						},
+						"copy": {
+							"type": "string"
+						},
+						"front": {
+							"type": "string"
+						},
+						"confirm": {
+							"type": "string"
+						},
+						"prep": {
+							"type": "string"
+						},
+						"spawn": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"cards",
+						"ideas",
+						"library",
+						"capture",
+						"boards",
+						"new",
+						"position",
+						"proposal",
+						"prev",
+						"next",
+						"pause",
+						"resume",
+						"ready",
+						"expand",
+						"collapse",
+						"step",
+						"prepared",
+						"detail",
+						"ai",
+						"quant",
+						"method",
+						"upgrade",
+						"criteria",
+						"save",
+						"full",
+						"count",
+						"merge",
+						"copy",
+						"front",
+						"confirm",
+						"prep",
+						"spawn"
+					]
 				}
 			},
 			"required": [
@@ -17181,7 +17317,8 @@
 				"dateFilter",
 				"timeTracking",
 				"inline",
-				"craft"
+				"craft",
+				"deck"
 			]
 		},
 		"invitations": {

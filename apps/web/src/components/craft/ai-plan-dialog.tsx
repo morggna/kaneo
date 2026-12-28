@@ -10,7 +10,12 @@ import { Thinking } from "./thinking";
 import { DraftRows, Preview, ProposalButton, useProposal } from "./proposal";
 import { useApplyProposal, type Subject } from "./use-apply-proposal";
 
-type Props = { workspaceId: string; task: Subject; enabled: boolean };
+type Props = {
+  deck?: boolean;
+  workspaceId: string;
+  task: Subject;
+  enabled: boolean;
+};
 export function AiPlanDialog(props: Props) {
   const { t } = useTranslation();
   const title = t(
@@ -19,7 +24,11 @@ export function AiPlanDialog(props: Props) {
       : "tasks:craft.aiPlan",
   );
   return (
-    <ProposalButton title={title} enabled={props.enabled}>
+    <ProposalButton
+      ghost={props.deck}
+      title={props.deck ? t("tasks:deck.ai") : title}
+      enabled={props.enabled}
+    >
       {(close) => <PlanPreview {...props} title={title} close={close} />}
     </ProposalButton>
   );

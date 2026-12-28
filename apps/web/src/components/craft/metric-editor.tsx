@@ -10,11 +10,13 @@ import { met, ratio } from "./model";
 type Metrics = Craft["quantMetrics"];
 export function MetricEditor({
   onIncrement,
+  onNudge,
   metrics,
   change,
   celebrate,
 }: {
   metrics: Metrics;
+  onNudge?: (id: string, sign: number, node: HTMLElement) => void;
 } & (
   | {
       onIncrement: (id: string, node: HTMLElement) => void;
@@ -74,6 +76,7 @@ export function MetricEditor({
                 className="h-6 w-6 rounded-md border border-border bg-background hover:bg-accent"
                 aria-label={`${m.label} ${sign === 1 ? "+" : "−"}`}
                 onClick={(e) => {
+                  if (onNudge) return onNudge(m.id, sign, e.currentTarget);
                   if (onIncrement) return onIncrement(m.id, e.currentTarget);
                   const next = {
                     ...m,

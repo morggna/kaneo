@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { CardDeckApp } from "@/components/deck/card-deck-app";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { isSameDay } from "date-fns";
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
@@ -37,6 +38,19 @@ function parseLocalDateKey(dateKey: string): Date {
 }
 
 function RouteComponent() {
+  const { workspaceId } = Route.useParams();
+  const { t } = useTranslation();
+  const search = useLocation({ select: (location) => location.searchStr });
+  if (new URLSearchParams(search).get("classic") === "1")
+    return <ClassicHome />;
+  return (
+    <>
+      <PageTitle title={t("tasks:deck.cards")} />
+      <CardDeckApp key={workspaceId} workspaceId={workspaceId} />
+    </>
+  );
+}
+function ClassicHome() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const day = useLocalDay();

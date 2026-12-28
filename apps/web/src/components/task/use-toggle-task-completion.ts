@@ -11,7 +11,10 @@ export function useToggleTaskCompletion() {
   const { mutateAsync: updateTaskStatus } = useUpdateTaskStatus();
 
   const [pending, setPending] = useState(new Map<string, boolean>());
-  const toggle = async (task: Task, isCompleted: boolean) => {
+  const toggle = async (
+    task: Pick<Task, "id" | "projectId" | "status">,
+    isCompleted: boolean,
+  ) => {
     if (task.status === "archived" || pending.has(task.id)) return;
     setPending((current) => new Map(current).set(task.id, !isCompleted));
     try {

@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import Layout from "@/components/common/layout";
 import WorkspaceArchived from "@/components/common/workspace-archived";
 import useWorkspaceArchived from "@/hooks/queries/workspace/use-workspace-archived";
@@ -13,8 +13,14 @@ function RouteComponent() {
   const { workspaceId } = Route.useParams();
   const isArchived = useWorkspaceArchived(workspaceId);
 
+  const { pathname, searchStr } = useLocation();
   if (isArchived) return <WorkspaceArchived />;
 
+  if (
+    pathname.replace(/\/$/, "") === `/dashboard/workspace/${workspaceId}` &&
+    new URLSearchParams(searchStr).get("classic") !== "1"
+  )
+    return <Outlet />;
   return (
     <Layout>
       <Outlet />

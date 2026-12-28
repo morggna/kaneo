@@ -18,10 +18,12 @@ import { toast } from "@/lib/toast";
 import type { Item, Plan, Promotion } from "@/fetchers/craft";
 
 export function ProposalButton({
+  ghost,
   enabled,
   title,
   children,
 }: {
+  ghost?: boolean;
   enabled: boolean;
   title: string;
   children: (close: () => void) => ReactNode;
@@ -34,7 +36,7 @@ export function ProposalButton({
         <Button
           type="button"
           size="xs"
-          variant="outline"
+          variant={ghost ? "ghost" : "outline"}
           className="text-foreground"
           disabled={!enabled}
           onClick={() => set(true)}
