@@ -17151,9 +17151,6 @@
 						"new": {
 							"type": "string"
 						},
-						"position": {
-							"type": "string"
-						},
 						"proposal": {
 							"type": "string"
 						},
@@ -17172,19 +17169,7 @@
 						"ready": {
 							"type": "string"
 						},
-						"expand": {
-							"type": "string"
-						},
-						"collapse": {
-							"type": "string"
-						},
 						"step": {
-							"type": "string"
-						},
-						"prepared": {
-							"type": "string"
-						},
-						"detail": {
 							"type": "string"
 						},
 						"ai": {
@@ -17228,6 +17213,51 @@
 						},
 						"spawn": {
 							"type": "string"
+						},
+						"focus": {
+							"type": "string"
+						},
+						"through": {
+							"type": "string"
+						},
+						"reflect": {
+							"type": "string"
+						},
+						"sort": {
+							"type": "string"
+						},
+						"waiting": {
+							"type": "string"
+						},
+						"combine": {
+							"type": "string"
+						},
+						"remaining": {
+							"type": "string"
+						},
+						"addPrep": {
+							"type": "string"
+						},
+						"setMetric": {
+							"type": "string"
+						},
+						"experience": {
+							"type": "string"
+						},
+						"paused": {
+							"type": "string"
+						},
+						"held": {
+							"type": "string"
+						},
+						"later": {
+							"type": "string"
+						},
+						"outcome": {
+							"type": "string"
+						},
+						"linked": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -17237,18 +17267,13 @@
 						"capture",
 						"boards",
 						"new",
-						"position",
 						"proposal",
 						"prev",
 						"next",
 						"pause",
 						"resume",
 						"ready",
-						"expand",
-						"collapse",
 						"step",
-						"prepared",
-						"detail",
 						"ai",
 						"quant",
 						"method",
@@ -17262,7 +17287,22 @@
 						"front",
 						"confirm",
 						"prep",
-						"spawn"
+						"spawn",
+						"focus",
+						"through",
+						"reflect",
+						"sort",
+						"waiting",
+						"combine",
+						"remaining",
+						"addPrep",
+						"setMetric",
+						"experience",
+						"paused",
+						"held",
+						"later",
+						"outcome",
+						"linked"
 					]
 				}
 			},

@@ -170,13 +170,7 @@ export function Review({
               {t("tasks:craft.groups", { focus, later })}{" "}
               {focus > 3 && t("tasks:craft.tight")}
             </p>
-            <Stack
-              enabled={deck}
-              cards={clusters}
-              index={index}
-              select={flip}
-              proposal
-            >
+            <Stack enabled={deck} cards={clusters} index={index} select={flip}>
               {(deck ? clusters.slice(index, index + 1) : clusters).map((c) => (
                 <article
                   className="space-y-2 rounded-xl border border-border/70 bg-card p-4"

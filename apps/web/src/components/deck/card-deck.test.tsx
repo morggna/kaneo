@@ -1,5 +1,6 @@
 import {
   cleanup,
+  within,
   fireEvent,
   render,
   screen,
@@ -133,6 +134,9 @@ vi.mock("@/fetchers/craft", () => ({
   getTaskCraft: m.fresh,
   fetchCraftSynthesize: m.synthesize,
 }));
+vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
+  default: () => ({ data: { name: "Home" } }),
+}));
 vi.mock("@/hooks/use-craft", () => ({
   useGetWorkspaceCraft: () => ({ data }),
   useSaveCraft: () => ({ mutateAsync: m.save }),
@@ -183,10 +187,13 @@ vi.mock("@/lib/completion-sound", () => ({
   playUncompleteSound: vi.fn(),
 }));
 beforeEach(() => {
-  vi.stubGlobal("__APP_VERSION__", "2.53.0 (r12)");
+  vi.stubGlobal("__APP_VERSION__", "2.53.0 (r13)");
   data = structuredClone(initial);
-  m.fresh.mockImplementation(() =>
-    Promise.resolve({ craft: data.items[0].craft }),
+  m.fresh.mockImplementation((id: string) =>
+    Promise.resolve({
+      craft: data.items.find((i) => i.id === id)?.craft ?? null,
+      exists: id !== "created",
+    }),
   );
   m.create.mockResolvedValue({ id: "created" });
   m.save.mockImplementation(
@@ -206,10 +213,14 @@ afterEach(() => {
 function click(name: string) {
   fireEvent.click(screen.getByText("tasks:deck." + name));
 }
-function heading(title: string) {
-  expect(
-    screen.getByRole("heading", { level: 1, hidden: true }),
-  ).toHaveTextContent(title);
+function widget(name: RegExp) {
+  return within(screen.getByRole("article", { name }));
+}
+function pop() {
+  fireEvent.click(
+    widget(/deck.focus/).getByRole("button", { name: /deck.focus/ }),
+  );
+  return within(screen.getByRole("dialog"));
 }
 function enter(label: string, text: string) {
   const input = screen.getByPlaceholderText(label);
@@ -217,6 +228,45 @@ function enter(label: string, text: string) {
   fireEvent.keyDown(input, { key: "Enter" });
 }
 const app = <CardDeckApp workspaceId="w" />;
+it("opens the first incomplete preparation's owner and limits the preview to three rows", () => {
+  data.items[0].craft!.materials[0].done = true;
+  data.items[2].craft!.materials = Array.from({ length: 4 }, (_, i) => ({
+    id: String(i),
+    text: `Kit ${i}`,
+    done: false,
+  }));
+  render(app);
+  const prep = widget(/craft.pool/);
+  expect(prep.getAllByRole("checkbox")).toHaveLength(3);
+  expect(prep.queryByText("Shoes")).toBeNull();
+  fireEvent.click(prep.getByText("tasks:craft.pool"));
+  expect(screen.getByRole("dialog", { name: "Run" })).toBeVisible();
+});
+it("opens the focused matter when no active metric exists", () => {
+  for (const i of data.items) i.craft!.quantMetrics = [];
+  render(app);
+  expect(widget(/deck.quant/).getByText("tasks:deck.setMetric")).toBeVisible();
+  click("quant");
+  expect(screen.getByRole("dialog", { name: "Walk" })).toBeVisible();
+});
+it("keeps the selected experience when popping the library open", () => {
+  data.items[2].craft!.precipitations = [
+    {
+      ...craft.precipitations[0],
+      archivedAt: "2026-12-25",
+      methodTakeaway: "Try again",
+    },
+  ];
+  render(app);
+  const library = widget(/deck.experience/);
+  fireEvent.click(library.getByLabelText("tasks:deck.next"));
+  expect(library.getByText("Try again")).toBeVisible();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  fireEvent.click(library.getByText(/deck.experience/));
+  expect(
+    within(screen.getByRole("dialog")).getByText("Try again"),
+  ).toBeVisible();
+});
 it("reviews synthesis one card at a time before applying the chosen buckets", async () => {
   const clusters = ["First", "Second"].map((title) => ({
     title,
@@ -234,7 +284,9 @@ it("reviews synthesis one card at a time before applying the chosen buckets", as
   click("merge");
   await screen.findByText("First step");
   expect(screen.queryByText("Second prep")).toBeNull();
-  fireEvent.click(screen.getByLabelText("tasks:deck.next"));
+  fireEvent.click(
+    within(screen.getByRole("dialog")).getByLabelText("tasks:deck.next"),
+  );
   expect(screen.getByText("Second prep")).toBeVisible();
   click("pause");
   expect(m.apply).not.toHaveBeenCalled();
@@ -248,44 +300,90 @@ it("reviews synthesis one card at a time before applying the chosen buckets", as
     ),
   );
 });
-it("stacks active cards before dormant ones and flips via previews, arrows, dots, swipe and relations", () => {
+it("renders five interactive widgets, shows only active matters and flips stacks in place", () => {
   render(app);
-  heading("Walk");
-  fireEvent.click(screen.getByText("Run"));
-  heading("Run");
-  fireEvent.click(screen.getByLabelText("tasks:deck.prev"));
-  heading("Walk");
+  expect(screen.getAllByRole("article")).toHaveLength(5);
+  expect(screen.getByText("Home")).toBeVisible();
+  expect(screen.getByText("v2.53.0 (r13)")).toBeVisible();
+  const focus = widget(/deck.focus/);
+  expect(focus.getByRole("heading")).toHaveTextContent("Walk");
+  expect(focus.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "33");
+  expect(focus.queryByTitle("Swim")).toBeNull();
+  expect(widget(/deck.ideas/).getByText("1")).toBeVisible();
+  expect(widget(/craft.pool/).getAllByRole("checkbox")).toHaveLength(1);
+  expect(widget(/deck.experience/).getByText("repeat")).toBeVisible();
+  fireEvent.click(focus.getByLabelText("tasks:deck.next"));
+  expect(focus.getByText("Next walk")).toBeVisible();
+  fireEvent.click(focus.getByTitle("Walk"));
+  expect(focus.getByRole("heading")).toHaveTextContent("Walk");
+  fireEvent.keyDown(window, { key: "ArrowLeft" });
+  expect(focus.getByRole("heading")).toHaveTextContent("Run");
   fireEvent.keyDown(window, { key: "ArrowRight" });
-  heading("Run");
-  fireEvent.keyDown(screen.getByPlaceholderText("tasks:deck.step"), {
-    key: "ArrowLeft",
-  });
-  heading("Run");
-  fireEvent.click(screen.getByTitle("Walk"));
-  fireEvent.click(screen.getByText(/tasks:craft.boost/));
-  heading("Swim");
-  const card = screen.getByRole("article");
-  fireEvent.touchStart(card, { touches: [{ clientX: 180, clientY: 5 }] });
-  fireEvent.touchEnd(card, { changedTouches: [{ clientX: 100, clientY: 5 }] });
-  heading("Walk");
-  fireEvent.click(screen.getByLabelText("tasks:deck.next"));
-  heading("Run");
+  expect(focus.getByRole("heading")).toHaveTextContent("Walk");
+  const metric = widget(/deck.quant/);
+  fireEvent.click(metric.getByLabelText("tasks:deck.next"));
+  expect(metric.getByText(/Run/)).toBeVisible();
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
-it("merges fresh prep and switches to direct steps, toggles and links a new step", async () => {
-  const view = render(app);
-  expect(screen.getByText("tasks:craft.pool")).toBeVisible();
-  expect(screen.queryByText("Direct step")).toBeNull();
-  m.fresh.mockResolvedValueOnce({ craft: { ...craft, methodology: "remote" } });
-  fireEvent.click(screen.getByLabelText("Shoes"));
-  await waitFor(() =>
-    expect(m.success).toHaveBeenCalledWith("tasks:deck.ready"),
-  );
-  expect(m.sound).toHaveBeenCalled();
-  expect(data.items[0].craft?.methodology).toBe("remote");
-  view.rerender(<CardDeckApp workspaceId="w" />);
-  expect(screen.queryByText("tasks:craft.pool")).toBeNull();
-  expect(screen.queryByText("Other step")).toBeNull();
-  fireEvent.click(screen.getByLabelText("Direct step"));
+it.each([/deck.focus/, /craft.pool/])(
+  "merges fresh prep from %s without opening a card",
+  async (name) => {
+    render(app);
+    m.fresh.mockResolvedValueOnce({
+      craft: { ...craft, methodology: "remote" },
+    });
+    fireEvent.click(widget(name).getByLabelText("Shoes"));
+    await waitFor(() => expect(m.save).toHaveBeenCalled());
+    expect(m.fresh).toHaveBeenCalledWith("a");
+    expect(data.items[0].craft).toMatchObject({
+      methodology: "remote",
+      materials: [{ done: true, sourceTaskId: "source" }],
+    });
+    expect(m.sound).toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  },
+);
+it("nudges from the latest metric and celebrates crossing its target in place", async () => {
+  render(app);
+  m.fresh.mockResolvedValueOnce({
+    craft: {
+      ...craft,
+      methodology: "latest",
+      quantMetrics: [{ ...craft.quantMetrics[0], current: 5, target: 6 }],
+    },
+  });
+  fireEvent.click(widget(/deck.quant/).getByLabelText("distance +"));
+  await waitFor(() => expect(m.sound).toHaveBeenCalled());
+  expect(m.fresh).toHaveBeenCalledWith("a");
+  expect(data.items[0].craft).toMatchObject({
+    methodology: "latest",
+    quantMetrics: [{ current: 6 }],
+  });
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+it("opens method and links before prep, steps and numbers, switches related matters directly", () => {
+  render(app);
+  const card = pop();
+  const headings = [
+    /deck.method/,
+    /craft.pool/,
+    /craft.steps/,
+    /deck.quant/,
+  ].map((name) => card.getByRole("heading", { name }));
+  for (const [i, h] of headings.slice(1).entries())
+    expect(
+      headings[i].compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  fireEvent.keyDown(window, { key: "ArrowRight" });
+  expect(card.getByRole("heading", { name: "Walk" })).toBeVisible();
+  fireEvent.click(card.getByText(/tasks:craft.boost/));
+  expect(screen.getByRole("dialog", { name: "Swim" })).toBeVisible();
+});
+it("toggles only direct steps and links a new step", async () => {
+  render(app);
+  const card = pop();
+  expect(card.queryByText("Other step")).toBeNull();
+  fireEvent.click(card.getByLabelText("Direct step"));
   expect(m.toggle).toHaveBeenCalled();
   enter("tasks:deck.step", "Another");
   await waitFor(() =>
@@ -295,23 +393,34 @@ it("merges fresh prep and switches to direct steps, toggles and links a new step
       relationType: "subtask",
     }),
   );
-  click("prepared");
-  expect(screen.getByLabelText("Shoes")).toBeChecked();
+});
+it("falls back to paused matters and restores them from the library with a fresh merge", async () => {
+  data.items = data.items.filter((i) => i.id === "d");
+  render(app);
+  expect(widget(/deck.focus/).getByRole("heading")).toHaveTextContent("Swim");
+  fireEvent.click(screen.getByText("tasks:deck.paused"));
+  click("resume");
+  await waitFor(() =>
+    expect(m.save).toHaveBeenCalledWith({
+      taskId: "d",
+      craft: expect.objectContaining({ dormant: false }),
+    }),
+  );
+  expect(m.fresh).toHaveBeenCalledWith("d");
 });
 it("keeps secondary details in the dialog and saves a fresh nudge, discovery and takeaway", async () => {
   const view = render(app);
-  expect(screen.queryByText("distance")).toBeNull();
-  click("detail");
+  const card = pop();
   await screen.findByRole("dialog");
   fireEvent.keyDown(window, { key: "ArrowRight" });
-  heading("Walk");
+  expect(card.getByRole("heading", { name: "Walk" })).toBeVisible();
   m.fresh.mockResolvedValueOnce({
     craft: {
       ...craft,
       quantMetrics: [{ ...craft.quantMetrics[0], current: 5 }],
     },
   });
-  fireEvent.click(screen.getByLabelText("distance +"));
+  fireEvent.click(card.getByLabelText("distance +"));
   await waitFor(() =>
     expect(data.items[0].craft?.quantMetrics[0].current).toBe(6),
   );
@@ -354,7 +463,7 @@ it("captures an inbox idea from the pop-out", async () => {
 it("spawns a new front card with fresh prep IDs and retained sources", async () => {
   data.items[0].craft!.materials[0].done = true;
   render(app);
-  click("library");
+  fireEvent.click(screen.getByText(/tasks:deck.experience/));
   click("spawn");
   await waitFor(() => expect(m.save).toHaveBeenCalled());
   const row = m.save.mock.calls[0][0].craft.materials[0];
@@ -364,7 +473,7 @@ it("spawns a new front card with fresh prep IDs and retained sources", async () 
     text: "Shoes",
   });
   expect(row.id).not.toBe("prep");
-  await screen.findByRole("heading", { level: 1 });
-  expect(screen.getByLabelText("Shoes")).not.toBeChecked();
-  expect(screen.getByLabelText("tasks:deck.prev")).toBeVisible();
+  expect(m.fresh).toHaveBeenCalledWith("created");
+  const dialog = await screen.findByRole("dialog", { name: "Walk" });
+  expect(within(dialog).getByLabelText("Shoes")).not.toBeChecked();
 });

@@ -1,57 +1,29 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useArrows } from "./widget";
 import { Button } from "../ui/button";
 
 export function Stack({
   cards,
   index,
   select,
-  action,
   children,
-  proposal = false,
   enabled = true,
-  depth = 1,
 }: {
-  cards: { id: string; title: string; pct?: number }[];
+  cards: { id: string; title: string }[];
   index: number;
   select: (i: number) => void;
-  action?: ReactNode;
   children: ReactNode;
-  proposal?: boolean;
   enabled?: boolean;
-  depth?: number;
 }) {
   const { t } = useTranslation();
   const total = cards.length;
   const start = useRef<{ clientX: number; clientY: number } | null>(null);
   const offset = (by: number) => (index + by + total) % total;
-  useEffect(() => {
-    if (!enabled || total < 2) return;
-    function key(e: KeyboardEvent) {
-      if (
-        e.defaultPrevented ||
-        e.altKey ||
-        e.metaKey ||
-        e.ctrlKey ||
-        e.isComposing ||
-        document.querySelector(
-          '[role="dialog"],[role="menu"],[role="listbox"]',
-        ) ||
-        (e.target instanceof Element &&
-          e.target.closest("input,textarea,select,[contenteditable]"))
-      )
-        return;
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-        e.preventDefault();
-        select((index + total + (e.key === "ArrowRight" ? 1 : -1)) % total);
-      }
-    }
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [index, total, select, enabled]);
+  useArrows(enabled, total, index, select);
   if (!enabled || !total) return children;
-  const layers = Math.min(total - 1, depth);
+  const next = total > 1 ? cards[offset(1)] : undefined;
   return (
     <div className="w-full min-w-0 space-y-6">
       <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
@@ -74,17 +46,16 @@ export function Stack({
             ))}
           </div>
           <span aria-live="polite" className="shrink-0 tabular-nums">
-            {t(proposal ? "tasks:deck.proposal" : "tasks:deck.position", {
+            {t("tasks:deck.proposal", {
               index: index + 1,
               total,
             })}
           </span>
         </div>
-        {action}
       </div>
       <div
         className="relative isolate w-full"
-        style={{ paddingTop: layers * 28 }}
+        style={{ paddingTop: next ? 28 : 0 }}
         onTouchStart={(e) => {
           start.current = e.touches.length === 1 ? e.touches[0] : null;
         }}
@@ -101,21 +72,15 @@ export function Stack({
             select(offset(dx < 0 ? 1 : -1));
         }}
       >
-        {Array.from({ length: layers }, (_, i) => layers - i).map((n) => {
-          const card = cards[offset(n)];
-          return (
-            <button
-              type="button"
-              key={card.id}
-              onClick={() => select(offset(n))}
-              className={`absolute inset-x-0 bottom-0 flex origin-top justify-between gap-3 rounded-2xl border border-border bg-card px-5 pt-1.5 text-xs text-muted-foreground shadow-sm transition-all hover:text-foreground hover:opacity-100 ${n === 2 ? "-translate-y-6 scale-[0.92] opacity-55" : "-translate-y-3 scale-[0.96] opacity-85"}`}
-              style={{ top: layers * 28 - n * 16 }}
-            >
-              <span className="truncate">{card.title}</span>
-              {card.pct !== undefined && <span>{card.pct}%</span>}
-            </button>
-          );
-        })}
+        {next && (
+          <button
+            type="button"
+            onClick={() => select(offset(1))}
+            className="absolute inset-x-0 top-3 bottom-0 flex origin-top rounded-2xl border border-border bg-card px-5 pt-1.5 text-xs text-muted-foreground shadow-sm transition-all hover:text-foreground hover:opacity-100 -translate-y-3 scale-[0.96] opacity-85"
+          >
+            <span className="truncate">{next.title}</span>
+          </button>
+        )}
         <div
           key={cards[index].id}
           className="relative motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 duration-300"

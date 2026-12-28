@@ -1,3 +1,4 @@
+import { DialogTitle } from "../ui/dialog";
 import { ArrowUpRight, Copy } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,7 +11,7 @@ import { TaskCheck } from "../craft/task-check";
 import { Review } from "../craft/ai-synthesize-dialog";
 import type { DeckProps } from "./card-deck-app";
 
-export function IdeasDeck({
+export function IdeasPopCard({
   data,
   workspaceId,
   ideas,
@@ -42,11 +43,11 @@ export function IdeasDeck({
     }
   }
   return (
-    <article className="w-full space-y-5 rounded-2xl border border-border bg-card p-6 shadow-md">
+    <article className="w-full space-y-5">
       <header className="flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto font-semibold">
+        <DialogTitle className="mr-auto w-full pr-6">
           {t("tasks:deck.count", { total: ideas.length })}
-        </h2>
+        </DialogTitle>
         <Button
           size="sm"
           disabled={
