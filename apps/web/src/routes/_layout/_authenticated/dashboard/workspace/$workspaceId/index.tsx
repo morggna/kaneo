@@ -78,6 +78,13 @@ function RouteComponent() {
     setSelectedDateKey(null);
   }, []);
 
+  const mattersFirst =
+    selectedDateKey === null &&
+    !assigned?.tasks.some(({ dueDate }) => {
+      if (!dueDate) return false;
+      const due = new Date(dueDate);
+      return isSameDay(due, selectedDate) || due < today;
+    });
   const isTruncated = Boolean(
     assigned && assigned.total > assigned.tasks.length,
   );
@@ -137,6 +144,7 @@ function RouteComponent() {
             </header>
 
             <QuickCapture workspaceId={workspaceId} />
+            {mattersFirst && <ActiveMatters workspaceId={workspaceId} />}
             <WeekStrip
               tasks={assigned?.tasks ?? []}
               workspaceId={workspaceId}
@@ -168,7 +176,7 @@ function RouteComponent() {
                 completingTaskIds={completingTaskIds}
               />
 
-              <ActiveMatters workspaceId={workspaceId} />
+              {!mattersFirst && <ActiveMatters workspaceId={workspaceId} />}
               <HomeProjects
                 workspaceId={workspaceId}
                 onCreateProject={openCreateProject}

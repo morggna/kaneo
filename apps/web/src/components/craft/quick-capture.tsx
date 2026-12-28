@@ -42,7 +42,7 @@ export function QuickCapture({ workspaceId }: { workspaceId: string }) {
     }
   };
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-border/80 bg-card/60 px-3 py-1.5 focus-within:border-ring">
+    <div className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3.5 py-2 shadow-2xs transition-colors focus-within:border-ring">
       <Lightbulb className="size-4 shrink-0 text-muted-foreground" />
       <Input
         unstyled
@@ -76,6 +76,7 @@ export function QuickCapture({ workspaceId }: { workspaceId: string }) {
         <Button
           type="button"
           size="icon-xs"
+          className="rounded-full"
           aria-label={t("tasks:craft.add")}
           disabled={busy}
           onClick={() => void capture()}

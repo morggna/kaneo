@@ -40,7 +40,13 @@ function Loading({ count }: { count: number }) {
   return (
     <div className="space-y-2 py-4 text-muted-foreground">
       <p role="status">{t("tasks:craft.overview", { count, seconds })}</p>
-      <progress className="h-1 w-full accent-foreground" />
+      <div
+        role="progressbar"
+        aria-label={t("tasks:craft.synthesize")}
+        className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+      >
+        <div className="h-full w-2/5 rounded-full bg-foreground/70 motion-safe:animate-pulse" />
+      </div>
     </div>
   );
 }
@@ -157,12 +163,18 @@ function Review({ workspaceId, data, close }: Props & { close: () => void }) {
             </p>
             {clusters.map((c) => (
               <article
-                className="space-y-2 rounded-xl border border-border/70 p-4"
+                className="space-y-2 rounded-xl border border-border/70 bg-card p-4"
                 key={c.id}
               >
                 <header className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-medium">{c.title}</h3>
-                  <div className="flex rounded-lg bg-muted p-0.5">
+                  <h3 className="flex items-center gap-2 font-medium">
+                    <span
+                      aria-hidden
+                      className={`size-2 shrink-0 rounded-full ${c.bucket === "focus" ? "bg-emerald-500" : c.bucket === "later" ? "bg-amber-500" : "bg-muted-foreground"}`}
+                    />
+                    {c.title}
+                  </h3>
+                  <div className="flex rounded-lg bg-muted/60 p-0.5">
                     {(["focus", "later", "drop"] as const).map((bucket) => (
                       <Button
                         variant="ghost"
@@ -252,10 +264,7 @@ function Review({ workspaceId, data, close }: Props & { close: () => void }) {
                     </span>
                   ))}
                 </div>
-                <details className="space-y-1 text-xs leading-relaxed">
-                  <summary className="cursor-pointer text-muted-foreground">
-                    {t("tasks:craft.preview")}
-                  </summary>
+                <div className="space-y-2 border-t border-border/60 pt-2 text-xs leading-relaxed">
                   {c.approach && <p>{c.approach}</p>}
                   {c.qualGoal && (
                     <p>
@@ -263,14 +272,34 @@ function Review({ workspaceId, data, close }: Props & { close: () => void }) {
                     </p>
                   )}
                   {!!c.prepItems?.length && (
-                    <p>
-                      {t("tasks:craft.prepList")} · {c.prepItems.join(" · ")}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-medium">
+                        {t("tasks:craft.pool")}
+                      </span>
+                      {Array.from(new Set(c.prepItems)).map((text) => (
+                        <span
+                          key={text}
+                          className="rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 px-2 py-1"
+                        >
+                          {text}
+                        </span>
+                      ))}
+                    </div>
                   )}
                   {!!c.steps?.length && (
-                    <p>
-                      {t("tasks:craft.steps")} · {c.steps.join(" · ")}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-medium">
+                        {t("tasks:craft.steps")}
+                      </span>
+                      {Array.from(new Set(c.steps)).map((text) => (
+                        <span
+                          key={text}
+                          className="rounded-md bg-primary/10 text-primary px-2 py-1"
+                        >
+                          {text}
+                        </span>
+                      ))}
+                    </div>
                   )}
                   {c.quantMetric && (
                     <p>
@@ -294,7 +323,7 @@ function Review({ workspaceId, data, close }: Props & { close: () => void }) {
                         {e.reason}
                       </p>
                     ))}
-                </details>
+                </div>
               </article>
             ))}
             <div className="flex items-center gap-2 border-t pt-3">

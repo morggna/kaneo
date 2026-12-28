@@ -16956,6 +16956,18 @@
 						},
 						"reuseNew": {
 							"type": "string"
+						},
+						"workTab": {
+							"type": "string"
+						},
+						"methodTab": {
+							"type": "string"
+						},
+						"nextStep": {
+							"type": "string"
+						},
+						"reviewGoal": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -17110,7 +17122,11 @@
 						"refine",
 						"discuss",
 						"complete",
-						"reuseNew"
+						"reuseNew",
+						"workTab",
+						"methodTab",
+						"nextStep",
+						"reviewGoal"
 					]
 				}
 			},

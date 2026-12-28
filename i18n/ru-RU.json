@@ -4276,7 +4276,11 @@
 			"unsorted": "Ideas to organize: {{count}}",
 			"discuss": "Read ideas and plans in workspace {{workspaceId}} through Kaneo MCP. Group them by goal and suggest what to start or set aside. Discuss first and make no changes.",
 			"complete": "Mark done",
-			"reuseNew": "Create a plan from this lesson"
+			"reuseNew": "Create a plan from this lesson",
+			"workTab": "Work & preparation",
+			"methodTab": "Method & evolution",
+			"nextStep": "Next step",
+			"reviewGoal": "Review goals"
 		}
 	},
 	"invitations": {

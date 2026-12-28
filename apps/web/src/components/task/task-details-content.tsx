@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ExternalLinksAccordion } from "@/components/external-links/external-links-accordion";
 import useExternalLinks from "@/hooks/queries/external-link/use-external-links";
@@ -35,11 +35,18 @@ export default function TaskDetailsContent({
   properties,
 }: TaskDetailsContentProps) {
   const { t } = useTranslation();
+  const steps = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const { data: task } = useGetTask(taskId ?? "");
   const { data: externalLinks = [], isLoading: isLoadingExternalLinks } =
     useExternalLinks(taskId ?? "");
-  const { data: relations = [] } = useGetTaskRelations(taskId ?? "");
+  const { data: relations = [], isSuccess } = useGetTaskRelations(taskId ?? "");
+  const subtasks = relations.filter(
+    (rel) =>
+      rel.relationType === "subtask" &&
+      rel.sourceTaskId === taskId &&
+      rel.targetTask,
+  );
 
   const parentTask = relations.find(
     (rel) => rel.relationType === "subtask" && rel.targetTaskId === taskId,
@@ -89,10 +96,22 @@ export default function TaskDetailsContent({
       <TaskCraftPanel
         key={taskId}
         task={task}
+        subtaskCounts={
+          isSuccess
+            ? {
+                total: subtasks.length,
+                completed: subtasks.filter((rel) => rel.targetTask?.isCompleted)
+                  .length,
+              }
+            : undefined
+        }
         workspaceId={workspaceId}
+        onSteps={() =>
+          steps.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+        }
         description={<TaskDescription taskId={taskId} />}
       >
-        <div className="mt-6 flex flex-col gap-6">
+        <div ref={steps} className="mt-6 flex flex-col gap-6">
           {task && (
             <TaskSubtasks
               taskId={taskId}

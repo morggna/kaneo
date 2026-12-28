@@ -90,7 +90,12 @@ const data = {
   aiEnabled: true,
   items: [
     task,
-    { ...task, id: "b", title: "Run", craft: { ...craft, precipitations: [] } },
+    {
+      ...task,
+      id: "b",
+      title: "Run",
+      craft: { ...craft, materials: [], precipitations: [] },
+    },
     { ...task, id: "c", title: "Read", craft: { ...craft, kind: "idea" } },
   ],
   projects: [{ id: "p", name: "Inbox", slug: "INB" }],
@@ -303,7 +308,6 @@ it("reuses a snapshot with an edge and provenance", async () => {
       taskId: "b",
       craft: expect.objectContaining({
         materials: [
-          craft.materials[0],
           expect.objectContaining({ sourceTaskId: "a", text: "repeat" }),
         ],
       }),
@@ -365,11 +369,11 @@ async function choose(key: string, name: string) {
 it("saves a lesson without changing the current version", () => {
   render(<TaskCraftPanel task={task} workspaceId="w" />);
 
-  fireEvent.click(screen.getByText("tasks:craft.snapshot"));
+  fireEvent.click(screen.getByText("tasks:craft.precipitate"));
   fireEvent.change(screen.getByPlaceholderText("tasks:craft.takeaway"), {
     target: { value: "Short walks" },
   });
-  fireEvent.click(screen.getByText("tasks:craft.save"));
+  fireEvent.click(screen.getByText("tasks:craft.snapshot"));
   expect(m.save).toHaveBeenCalledWith(
     expect.objectContaining({
       craft: expect.objectContaining({
@@ -416,9 +420,9 @@ it("adds an upper-bound metric via the native picker", async () => {
 });
 it("checks prep independently and keeps the step cue accurate", () => {
   render(<TaskCraftPanel task={task} workspaceId="w" />);
-  expect(screen.getByText("tasks:craft.missing")).toBeVisible();
+  expect(screen.getByText(/tasks:craft.materials 0\/1/)).toBeVisible();
   fireEvent.click(screen.getByRole("checkbox", { name: "Shoes" }));
-  expect(screen.queryByText("tasks:craft.missing")).toBeNull();
+  expect(screen.getByText(/tasks:craft.materials 1\/1/)).toBeVisible();
   expect(m.save.mock.calls[0][0].craft.materials[0].done).toBe(true);
   expect(m.sound).toHaveBeenCalledOnce();
   const input = screen.getByPlaceholderText("tasks:craft.addPrep");
@@ -541,4 +545,74 @@ it("layers sources, hubs and sinks without stacking cards", () => {
   );
   expect(new Set(sinks.map((n) => n.style.top)).size).toBe(5);
   expect(document.querySelector("select,progress")).toBeNull();
+});
+
+it("prioritizes preparation on Home and merges only its fresh row", async () => {
+  const latest = {
+    ...craft,
+    methodology: "Changed",
+    materials: [
+      { id: "new", text: "Water", done: false },
+      { id: "prep", text: "Revised", done: false },
+    ],
+  };
+  m.fresh.mockResolvedValue({ craft: latest });
+  render(<ActiveMatters workspaceId="w" />);
+  expect(screen.getAllByRole("article")[0].parentElement).toHaveClass(
+    "sm:grid-cols-2",
+  );
+  expect(screen.getByRole("progressbar", { name: "Walk" })).toHaveAttribute(
+    "aria-valuenow",
+    "33",
+  );
+  expect(screen.getAllByRole("checkbox", { name: "Next walk" })).toHaveLength(
+    1,
+  );
+  fireEvent.click(screen.getByRole("checkbox", { name: "Shoes" }));
+  await waitFor(() =>
+    expect(m.save).toHaveBeenCalledWith({
+      taskId: "a",
+      craft: {
+        ...latest,
+        materials: [
+          latest.materials[0],
+          { ...latest.materials[1], done: true },
+        ],
+      },
+    }),
+  );
+  expect(m.sound).toHaveBeenCalledOnce();
+  expect(document.querySelector("details")).toBeNull();
+});
+it("expands dormant cards without native details", () => {
+  data.items.push({
+    ...task,
+    id: "later",
+    title: "Later",
+    craft: { ...craft, dormant: true, dormantReason: "Spring" },
+  });
+  render(<ActiveMatters workspaceId="w" />);
+  expect(screen.queryByText("Spring")).toBeNull();
+  fireEvent.click(screen.getByText(/tasks:craft.dormant/));
+  expect(screen.getByText("Spring")).toBeVisible();
+  expect(document.querySelector("details")).toBeNull();
+});
+it("navigates four journey steps and three segmented views", () => {
+  const onSteps = vi.fn();
+  render(<TaskCraftPanel task={task} workspaceId="w" onSteps={onSteps} />);
+  expect(screen.getAllByRole("listitem")).toHaveLength(4);
+  fireEvent.click(screen.getByText("tasks:craft.principle v1"));
+  expect(screen.getByText("tasks:craft.history")).toBeVisible();
+  expect(document.querySelector("details")).toBeNull();
+  fireEvent.click(screen.getByText("tasks:craft.precipitate"));
+  expect(screen.getByText("repeat")).toBeVisible();
+  fireEvent.click(screen.getByText("tasks:craft.iterate 1/2"));
+  expect(onSteps).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByText("tasks:craft.verify"));
+  expect(screen.getByText("tasks:craft.workTab").parentElement).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  expect(screen.getByText("tasks:craft.criterion")).toBeVisible();
+  expect(document.querySelector("details")).toBeNull();
 });

@@ -2,11 +2,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { Picker } from "./controls";
-import { Badge } from "@/components/ui/badge";
-import { Minus, Plus, Trash2, CheckCircle2 } from "lucide-react";
+
+import { Minus, Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Craft } from "@/fetchers/craft";
-import { met } from "./model";
+import { met, ratio } from "./model";
 type Metrics = Craft["quantMetrics"];
 export function MetricEditor({
   onIncrement,
@@ -32,29 +32,46 @@ export function MetricEditor({
   const [direction, setDirection] = useState("at_least");
   const { t } = useTranslation();
   return (
-    <section className="flex flex-wrap items-center gap-2">
+    <section className="space-y-2">
       {metrics.map((m, index) => (
         <div
-          className={`rounded-full border px-2 text-xs ${met(m) ? "border-emerald-600/30 text-emerald-600" : "border-border/70"}`}
           key={m.id}
+          className={
+            compact
+              ? "text-xs"
+              : "space-y-1.5 rounded-lg border border-border/70 bg-background p-2.5 text-xs"
+          }
         >
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-auto break-words tabular-nums">
-              {m.label} · {m.current} / {m.direction === "at_least" ? "≥" : "≤"}
-              {m.target} {m.unit}
-            </span>
-            {met(m) && (
-              <Badge variant="success">
-                <CheckCircle2 />
-                {t("tasks:craft.met")}
-              </Badge>
-            )}
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <span className="break-all font-medium">{m.label}</span>
+                <span
+                  className={
+                    met(m)
+                      ? "break-all tabular-nums text-emerald-600"
+                      : "break-all tabular-nums text-muted-foreground"
+                  }
+                >
+                  {m.current} /{" "}
+                  {!compact && (m.direction === "at_least" ? "≥" : "≤")}
+                  {m.target} {m.unit}
+                </span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                <div
+                  className={`h-full rounded-full transition-[width] ${met(m) ? "bg-emerald-600" : "bg-foreground/70"}`}
+                  style={{ width: `${ratio(m)}%` }}
+                />
+              </div>
+            </div>
             {(compact ? [1] : [-1, 1]).map((sign) => (
               <Button
                 variant="ghost"
                 size="icon-xs"
                 type="button"
                 key={sign}
+                className="h-6 w-6 rounded-md border border-border bg-background hover:bg-accent"
                 aria-label={`${m.label} ${sign === 1 ? "+" : "−"}`}
                 onClick={(e) => {
                   if (onIncrement) return onIncrement(m.id, e.currentTarget);
@@ -100,7 +117,7 @@ export function MetricEditor({
           </Button>
           <div hidden={!adding}>
             <form
-              className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3"
+              className="mt-2 grid rounded-lg border border-border/70 bg-background p-3 grid-cols-2 gap-2 sm:grid-cols-3"
               onSubmit={(e) => {
                 e.preventDefault();
                 const form = e.currentTarget;

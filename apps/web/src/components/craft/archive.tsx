@@ -124,7 +124,7 @@ export function Archive({
     .sort((a, b) => b.record.archivedAt.localeCompare(a.record.archivedAt));
   if (!records.length) return <p>{t("tasks:craft.noData")}</p>;
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-3.5 sm:grid-cols-2">
       {records.map(({ item, record: r }) => {
         const key = `${item.id}-${r.id}`;
         const options = data.items
@@ -143,7 +143,7 @@ export function Archive({
         return (
           <article
             key={key}
-            className="min-w-0 space-y-3 rounded-xl border bg-card p-5 text-sm"
+            className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card p-5 text-sm"
           >
             <header className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary">v{r.version}</Badge>
@@ -151,6 +151,11 @@ export function Archive({
               <time className="ml-auto text-xs tabular-nums text-muted-foreground">
                 {r.archivedAt.slice(0, 10)}
               </time>
+              {!!item.craft?.materials.length && (
+                <Badge variant="outline">
+                  {t("tasks:craft.prepList")} · {item.craft.materials.length}
+                </Badge>
+              )}
             </header>
             {r.quantSummary && (
               <div className="space-y-1 text-muted-foreground">
@@ -176,38 +181,42 @@ export function Archive({
                 {t("tasks:craft.hint")} · {r.nextHint}
               </p>
             )}
-            {editable && inbox && canCreateTasks() && (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={busy}
-                onClick={() => void start(item, r.methodTakeaway)}
-              >
-                <BookOpen />
-                {t("tasks:craft.reuseNew")}
-              </Button>
-            )}
-            {editable && options.length > 0 && (
-              <div className="flex items-center gap-2 border-t pt-3">
-                <Picker
-                  label={t("tasks:craft.reuse")}
-                  value={target}
-                  change={(v) => setTargets((prev) => ({ ...prev, [key]: v }))}
-                  options={options}
-                  disabled={busy}
-                  className="flex-1"
-                />
+            <footer className="mt-auto space-y-2 border-t border-border/70 pt-3">
+              {editable && inbox && canCreateTasks() && (
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={busy || !target}
-                  onClick={() => void reuse(item, target, r.methodTakeaway)}
+                  disabled={busy}
+                  onClick={() => void start(item, r.methodTakeaway)}
                 >
                   <BookOpen />
-                  {t("tasks:craft.inject")}
+                  {t("tasks:craft.reuseNew")}
                 </Button>
-              </div>
-            )}
+              )}
+              {editable && options.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <Picker
+                    label={t("tasks:craft.reuse")}
+                    value={target}
+                    change={(v) =>
+                      setTargets((prev) => ({ ...prev, [key]: v }))
+                    }
+                    options={options}
+                    disabled={busy}
+                    className="flex-1"
+                  />
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={busy || !target}
+                    onClick={() => void reuse(item, target, r.methodTakeaway)}
+                  >
+                    <BookOpen />
+                    {t("tasks:craft.inject")}
+                  </Button>
+                </div>
+              )}
+            </footer>
           </article>
         );
       })}

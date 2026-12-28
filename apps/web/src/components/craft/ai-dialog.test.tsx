@@ -536,7 +536,11 @@ it("moves ideas, changes buckets and refines before applying a synthesis", async
   m.create.mockResolvedValue({ id: "step" });
   show(<AiSynthesizeDialog workspaceId="w" data={data} />);
   fireEvent.click(screen.getByText("tasks:craft.synthesize"));
+  expect(screen.getByRole("progressbar")).toBeVisible();
   await screen.findByText("First draft");
+  expect(document.querySelector("progress,details")).toBeNull();
+  expect(screen.getByText("Library card")).toBeVisible();
+  expect(screen.getByText("Borrow")).toBeVisible();
   fireEvent.click(screen.getAllByText("tasks:craft.pause")[1]);
   fireEvent.click(screen.getByLabelText("tasks:craft.move Walk"));
   fireEvent.click(screen.getByRole("button", { name: "Books" }));
